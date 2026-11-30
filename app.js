@@ -138,6 +138,7 @@ function dataAwal() {
       nama: 'Toko Man Jadda Wajada Kubu', jenis: 'Toko Pecah Belah',
       alamat: 'Jln. Jend Sudirman, Pasar Pelita Kubu', telepon: '0813-7189-7171',
       whatsapp: '0813-7189-7171',
+      facebook: '', jamBuka: '', peta: '',
       catatanStruk: 'Terima kasih sudah berbelanja', tema: 'terang',
       urutBarang: 'nama-az'
     },
@@ -263,6 +264,7 @@ function lengkapi(data) {
     b.deskripsiPublik ??= '';
     b.hargaPublikMode ??= 'harga';
     b.hargaPublik ??= 0;
+    b.katalogStokMode ??= 'otomatis';
     b.supplier ??= '';               // dari mana harga modal yang berlaku sekarang
     b.riwayatModal ??= [];           // { tanggal, supplier, harga, asal }
     b.gambar ??= '';   // kosong berarti ikon ditebak dari nama barang
@@ -2132,17 +2134,17 @@ function formBarang(id = null) {
           <label class="lebar-penuh">Keterangan singkat
             <input id="f-deskripsi-publik" class="input" type="text" value="${aman(b?.deskripsiPublik || '')}"
               placeholder="Contoh: tersedia berbagai warna"></label>
-          <label>Harga yang ditampilkan
-            <select id="f-harga-publik-mode" class="input">
-              <option value="harga" ${b?.hargaPublikMode !== 'mulai' && b?.hargaPublikMode !== 'tanya' ? 'selected' : ''}>Tampilkan harga</option>
-              <option value="mulai" ${b?.hargaPublikMode === 'mulai' ? 'selected' : ''}>Mulai dari</option>
-              <option value="tanya" ${b?.hargaPublikMode === 'tanya' ? 'selected' : ''}>Tanyakan harga</option>
+          <label>Status ketersediaan publik
+            <select id="f-katalog-stok-mode" class="input">
+              <option value="otomatis" ${!b || !['tersedia', 'konfirmasi', 'sembunyikan'].includes(b.katalogStokMode) ? 'selected' : ''}>Ikuti stok toko (status saja)</option>
+              <option value="tersedia" ${b?.katalogStokMode === 'tersedia' ? 'selected' : ''}>Tampilkan “Tersedia”</option>
+              <option value="konfirmasi" ${b?.katalogStokMode === 'konfirmasi' ? 'selected' : ''}>Perlu konfirmasi</option>
+              <option value="sembunyikan" ${b?.katalogStokMode === 'sembunyikan' ? 'selected' : ''}>Sembunyikan status</option>
             </select></label>
-          <label>Harga publik <span class="lemah kecil">(kosong = harga jual)</span>
-            <input id="f-harga-publik" class="input uang" type="text" inputmode="numeric"
-              value="${b?.hargaPublik ? angka(b.hargaPublik) : ''}"></label>
+          <label>Harga publik
+            <select id="f-harga-publik-mode" class="input"><option value="tanya" selected>Tanyakan harga</option></select></label>
         </div>
-        <p class="lemah kecil">Katalog hanya menerima nama, gambar, keterangan, status tersedia, dan harga publik.
+        <p class="lemah kecil">Katalog hanya menerima nama, gambar, keterangan, dan status ketersediaan.
           Harga modal, supplier, jumlah stok, transaksi, dan laporan tidak pernah dikirim.</p>
       </details>`,
     aksi: [
@@ -2170,9 +2172,10 @@ function simpanBarang(id) {
     publik: $('#f-publik').checked,
     namaPublik: $('#f-nama-publik').value.trim(),
     deskripsiPublik: $('#f-deskripsi-publik').value.trim(),
-    hargaPublikMode: ['harga', 'mulai', 'tanya'].includes($('#f-harga-publik-mode').value)
-      ? $('#f-harga-publik-mode').value : 'harga',
-    hargaPublik: nilaiAngka($('#f-harga-publik')),
+    hargaPublikMode: 'tanya',
+    hargaPublik: 0,
+    katalogStokMode: ['otomatis', 'tersedia', 'konfirmasi', 'sembunyikan'].includes($('#f-katalog-stok-mode').value)
+      ? $('#f-katalog-stok-mode').value : 'otomatis',
     satuan: $('#f-satuan').value.trim() || satuanBawaan(),
     hargaBeli: nilaiAngka($('#f-beli')),
     hargaJual: nilaiAngka($('#f-jual')),
@@ -3182,16 +3185,17 @@ function formTampilanKatalog(id) {
           <input id="ka-nama" class="input" value="${aman(b.namaPublik || '')}"></label>
         <label class="lebar-penuh">Keterangan singkat
           <input id="ka-deskripsi" class="input" value="${aman(b.deskripsiPublik || '')}" placeholder="Contoh: tersedia berbagai warna"></label>
-        <label>Harga yang ditampilkan
-          <select id="ka-mode" class="input">
-            <option value="tanya" ${b.hargaPublikMode === 'tanya' ? 'selected' : ''}>Tanyakan harga</option>
-            <option value="harga" ${b.hargaPublikMode !== 'tanya' && b.hargaPublikMode !== 'mulai' ? 'selected' : ''}>Tampilkan harga</option>
-            <option value="mulai" ${b.hargaPublikMode === 'mulai' ? 'selected' : ''}>Mulai dari</option>
+        <label>Status ketersediaan
+          <select id="ka-stok-mode" class="input">
+            <option value="otomatis" ${b.katalogStokMode !== 'tersedia' && b.katalogStokMode !== 'konfirmasi' && b.katalogStokMode !== 'sembunyikan' ? 'selected' : ''}>Ikuti stok toko (status saja)</option>
+            <option value="tersedia" ${b.katalogStokMode === 'tersedia' ? 'selected' : ''}>Tampilkan “Tersedia”</option>
+            <option value="konfirmasi" ${b.katalogStokMode === 'konfirmasi' ? 'selected' : ''}>Perlu konfirmasi</option>
+            <option value="sembunyikan" ${b.katalogStokMode === 'sembunyikan' ? 'selected' : ''}>Sembunyikan status</option>
           </select></label>
-        <label>Harga publik <span class="lemah kecil">(kosong = harga jual)</span>
-          <input id="ka-harga" class="input uang" inputmode="numeric" value="${b.hargaPublik ? angka(b.hargaPublik) : ''}"></label>
+        <label>Harga publik
+          <select id="ka-mode" class="input"><option value="tanya" selected>Tanyakan harga</option></select></label>
       </div>
-      <p class="lemah kecil" style="margin-top:12px">Pembeli akan memilih barang ini lalu mengirim pertanyaan melalui WhatsApp toko.</p>`,
+      <p class="lemah kecil" style="margin-top:12px">Angka stok dan harga internal tidak pernah ditampilkan. Pembeli memilih barang lalu bertanya melalui WhatsApp toko.</p>`,
     aksi: [
       { label: 'Batal', kelas: 'tombol-netral', saatKlik: tutupModal },
       { label: 'Simpan Tampilan', kelas: 'tombol-utama', saatKlik: () => simpanTampilanKatalog(id) }
@@ -3205,9 +3209,11 @@ function simpanTampilanKatalog(id) {
   b.publik = $('#ka-publik').checked && b.statusBarang !== 'tidak-dijual';
   b.namaPublik = $('#ka-nama').value.trim();
   b.deskripsiPublik = $('#ka-deskripsi').value.trim();
-  b.hargaPublikMode = ['harga', 'mulai', 'tanya'].includes($('#ka-mode').value) ? $('#ka-mode').value : 'tanya';
-  b.hargaPublik = nilaiAngka($('#ka-harga'));
-  tandaiUbah(b, 'publik', 'namaPublik', 'deskripsiPublik', 'hargaPublikMode', 'hargaPublik');
+  b.hargaPublikMode = 'tanya';
+  b.hargaPublik = 0;
+  b.katalogStokMode = ['otomatis', 'tersedia', 'konfirmasi', 'sembunyikan'].includes($('#ka-stok-mode').value)
+    ? $('#ka-stok-mode').value : 'otomatis';
+  tandaiUbah(b, 'publik', 'namaPublik', 'deskripsiPublik', 'hargaPublikMode', 'hargaPublik', 'katalogStokMode');
   catat('barang', `Mengatur tampilan katalog ${namaLengkap(b)}`);
   simpanData();
   tutupModal();
@@ -3221,6 +3227,9 @@ function gambarPengaturan() {
   $('#set-telepon').value = db.toko.telepon || '';
   $('#set-whatsapp').value = db.toko.whatsapp || db.toko.telepon || '';
   $('#set-alamat').value = db.toko.alamat || '';
+  $('#set-facebook').value = db.toko.facebook || '';
+  $('#set-jam-buka').value = db.toko.jamBuka || '';
+  $('#set-peta').value = db.toko.peta || '';
   $('#set-catatan').value = db.toko.catatanStruk || '';
   const jumlahPublik = db.barang.filter(b => b.publik && b.statusBarang !== 'tidak-dijual').length;
   $('#ringkas-katalog').innerHTML = `<b>${angka(jumlahPublik)} barang ditampilkan.</b> ` +
@@ -3260,6 +3269,9 @@ function simpanToko() {
   db.toko.telepon = $('#set-telepon').value.trim();
   db.toko.whatsapp = $('#set-whatsapp').value.trim();
   db.toko.alamat = $('#set-alamat').value.trim();
+  db.toko.facebook = $('#set-facebook').value.trim();
+  db.toko.jamBuka = $('#set-jam-buka').value.trim();
+  db.toko.peta = $('#set-peta').value.trim();
   db.toko.catatanStruk = $('#set-catatan').value.trim();
   tandaiMeta();
   catat('sistem', `Mengubah identitas toko (nama toko sekarang "${db.toko.nama}")`);

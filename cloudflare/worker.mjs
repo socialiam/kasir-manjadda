@@ -153,13 +153,26 @@ async function publicCatalog(env) {
       tipe: String(b.tipe || ''),
       satuan: String(b.satuan || 'pcs'),
       gambar: String(b.gambar || ''),
+      statusKetersediaan: (() => {
+        const mode = ['otomatis', 'tersedia', 'konfirmasi', 'sembunyikan'].includes(b.katalogStokMode) ? b.katalogStokMode : 'otomatis';
+        if (mode === 'sembunyikan') return '';
+        if (mode === 'tersedia') return 'tersedia';
+        if (mode === 'konfirmasi') return 'konfirmasi';
+        if (b.stokDiperiksa !== true) return 'konfirmasi';
+        if (Number(b.stok) <= 0) return 'habis';
+        if (Number(b.stok) <= Math.max(1, Number(b.stokMinimum) || 5)) return 'terbatas';
+        return 'tersedia';
+      })(),
       tersedia: b.stokDiperiksa === true && Number(b.stok) > 0
     }));
   return new Response(JSON.stringify({
     toko: {
       nama: String(data.toko?.nama || 'Toko Man Jadda Wajada Kubu'),
       alamat: String(data.toko?.alamat || ''),
-      whatsapp: String(data.toko?.whatsapp || data.toko?.telepon || '')
+      whatsapp: String(data.toko?.whatsapp || data.toko?.telepon || ''),
+      facebook: String(data.toko?.facebook || ''),
+      jamBuka: String(data.toko?.jamBuka || ''),
+      peta: String(data.toko?.peta || '')
     },
     barang,
     diperbaruiPada: data.diperbaruiPada || null

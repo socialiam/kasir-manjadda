@@ -49,7 +49,7 @@ function gambarBarang() {
   }
   $('#grid').innerHTML = daftar.map(b => `<article class="produk">
       <div class="gambar" data-detail="${aman(b.id)}" role="button" tabindex="0" aria-label="Lihat detail ${aman(b.nama)}">${ikonBarang(b)}</div><div class="produk-isi">
-      <span class="tersedia ${b.tersedia ? '' : 'habis'}">${b.tersedia ? 'Tersedia · konfirmasi lewat WhatsApp' : 'Ketersediaan perlu ditanyakan'}</span>
+      <span class="tersedia ${b.statusKetersediaan === 'habis' ? 'habis' : ''}">${b.statusKetersediaan === 'tersedia' ? 'Tersedia · konfirmasi lewat WhatsApp' : b.statusKetersediaan === 'terbatas' ? 'Stok terbatas · konfirmasi' : b.statusKetersediaan === 'habis' ? 'Sedang habis' : b.statusKetersediaan === 'konfirmasi' ? 'Perlu konfirmasi' : 'Hubungi toko untuk ketersediaan'}</span>
       <h3>${aman(b.nama)}</h3><p>${aman(b.deskripsi || [b.merek, b.tipe].filter(Boolean).join(' · ') || 'Pilihan barang rumah tangga.')}</p>
       <button data-detail="${aman(b.id)}" class="tombol-detail">Lihat detail</button>
       <button data-pilih="${aman(b.id)}" class="${dipilih.has(b.id) ? 'dipilih' : ''}">${dipilih.has(b.id) ? '✓ Dipilih untuk ditanyakan' : '+ Tanya barang ini'}</button>
@@ -71,7 +71,7 @@ function bukaDetail(id) {
   const b = data.barang.find(x => x.id === id); if (!b) return;
   $('#detail-isi').innerHTML = `<div class="detail-gambar">${ikonBarang(b)}</div>
     <span class="eyebrow">${aman(kategoriBarang(b))}</span><h2>${aman(b.nama)}</h2>
-    <div class="detail-meta"><span>${b.tersedia ? 'Tersedia, perlu konfirmasi' : 'Tanyakan ketersediaan'}</span>${b.merek ? `<span>${aman(b.merek)}</span>` : ''}${b.tipe ? `<span>${aman(b.tipe)}</span>` : ''}</div>
+    <div class="detail-meta">${b.statusKetersediaan ? `<span>${b.statusKetersediaan === 'tersedia' ? 'Tersedia, perlu konfirmasi' : b.statusKetersediaan === 'terbatas' ? 'Stok terbatas' : b.statusKetersediaan === 'habis' ? 'Sedang habis' : 'Perlu konfirmasi'}</span>` : ''}${b.merek ? `<span>${aman(b.merek)}</span>` : ''}${b.tipe ? `<span>${aman(b.tipe)}</span>` : ''}</div>
     <p>${aman(b.deskripsi || 'Silakan tanyakan pilihan, ukuran, warna, dan harga terbaik melalui WhatsApp.')}</p>
     <a class="tombol-wa besar" href="${aman(tautanWa(`Assalamu'alaikum Pak Kamal. Saya ingin menanyakan ${b.nama}. Apakah masih tersedia dan berapa harga terbaiknya?`))}">Tanyakan lewat WhatsApp</a>`;
   $('#detail-dialog').showModal();
@@ -86,6 +86,7 @@ async function mulai() {
     $('#nama-toko').textContent = data.toko.nama || 'Man Jadda Wajada';
     $('#nama-footer').textContent = data.toko.nama || 'Toko Man Jadda Wajada Kubu';
     $('#alamat-toko').textContent = data.toko.alamat || 'Kubu, Rokan Hilir';
+    $('#jam-toko').textContent = data.toko.jamBuka ? `Jam buka: ${data.toko.jamBuka}` : '';
     const wa = tautanWa(pesanUmum());
     $('#wa-atas').href = $('#wa-umum').href = $('#wa-footer').href = wa;
     const nomor = nomorWa(data.toko.whatsapp);
@@ -93,7 +94,8 @@ async function mulai() {
     // Jika nomor toko diganti, QR disembunyikan sampai dibuat ulang dari Pengaturan.
     if (nomor !== '6281371897171') $('#qr-wa').closest('.qr-wa').hidden = true;
     const alamat = data.toko.alamat || 'Pasar Pelita Kubu, Rokan Hilir';
-    $('#maps-footer').href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(alamat)}`;
+    $('#maps-footer').href = data.toko.peta || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(alamat)}`;
+    if (data.toko.facebook) { $('#fb-footer').href = data.toko.facebook; $('#fb-footer').hidden = false; }
     gambarKategori(); gambarBarang();
   } catch (e) {
     $('#status').textContent = 'Katalog belum dapat dimuat. Silakan coba lagi atau hubungi toko melalui WhatsApp.';
