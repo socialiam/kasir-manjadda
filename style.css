@@ -772,6 +772,35 @@ label .input, label select{ margin-top:6px; font-weight:500; color:var(--teks); 
 @media(max-width:700px){.baris-katalog-admin{grid-template-columns:48px minmax(0,1fr)}.baris-katalog-admin .saklar-katalog,.baris-katalog-admin .tombol{grid-column:2}.katalog-alat{grid-template-columns:1fr}.kepala-katalog-admin{position:static}}
 @media(max-width:600px){.kelompok-judul{align-items:flex-start;flex-direction:column;gap:2px}.menu-grid-utama{grid-template-columns:1fr}.kepala-opname,.kartu-katalog-pengaturan,.ajakan-katalog-admin{align-items:stretch;flex-direction:column}.aksi-katalog-beranda{justify-content:stretch}.aksi-katalog-beranda>*{flex:1;text-align:center}}
 
+/* ---------- dashboard internal: hierarki tenang dan konsisten ----------
+   Tombol persediaan adalah alat kerja, bukan kartu promosi. Warna hanya
+   menjadi aksen untuk mengenali tindakan; permukaan tetap netral agar mata
+   mengikuti urutan kerja toko. */
+.kelompok-judul{margin-top:22px;margin-bottom:10px}
+.menu-grid-utama{gap:12px}
+.menu-grid-utama .menu-btn,.menu-grid-sekunder .menu-btn{
+  color:var(--teks);background:var(--kartu);border:1px solid var(--garis);
+  border-left:4px solid var(--utama);box-shadow:var(--bayang-1);padding:15px 14px;
+}
+.menu-grid-utama .menu-btn:hover,.menu-grid-sekunder .menu-btn:hover{
+  background:var(--sorot);border-color:color-mix(in srgb,var(--utama) 40%,var(--garis));box-shadow:var(--bayang-2);transform:translateY(-1px)
+}
+.menu-grid-utama .menu-btn::after,.menu-grid-sekunder .menu-btn::after{display:none}
+.menu-grid-utama .menu-ikon,.menu-grid-sekunder .menu-ikon{width:40px;height:40px;border-radius:11px;background:var(--utama-muda)}
+.menu-grid-utama .menu-ikon svg,.menu-grid-sekunder .menu-ikon svg{width:22px;height:22px;stroke:var(--utama)}
+.menu-grid-utama .menu-teks b,.menu-grid-sekunder .menu-teks b{font-size:14px;color:var(--teks)}
+.menu-grid-utama .menu-teks small,.menu-grid-sekunder .menu-teks small{color:var(--lemah);opacity:1;font-size:11.5px}
+.menu-grid-utama .menu-btn.ungu{border-left-color:var(--ungu)}
+.menu-grid-utama .menu-btn.ungu .menu-ikon{background:#ede9fe}.menu-grid-utama .menu-btn.ungu .menu-ikon svg{stroke:var(--ungu)}
+.menu-grid-utama .menu-btn.toska{border-left-color:#0d9488}.menu-grid-utama .menu-btn.toska .menu-ikon{background:#ccfbf1}.menu-grid-utama .menu-btn.toska .menu-ikon svg{stroke:#0f766e}
+.menu-grid-utama .menu-btn.opname{border-left-color:var(--sukses)}.menu-grid-utama .menu-btn.opname .menu-ikon{background:#dcfce7}.menu-grid-utama .menu-btn.opname .menu-ikon svg{stroke:var(--sukses)}
+.menu-lainnya{margin-top:18px;background:color-mix(in srgb,var(--kartu) 78%,var(--bg));box-shadow:none}
+.menu-lainnya>summary{padding:13px 16px}.menu-grid-sekunder{gap:10px;padding:0 10px 10px}
+.menu-grid-sekunder .menu-btn.hijau{border-left-color:var(--sukses)}.menu-grid-sekunder .menu-btn.jingga{border-left-color:var(--jingga)}.menu-grid-sekunder .menu-btn.merah{border-left-color:var(--bahaya)}.menu-grid-sekunder .menu-btn.coklat{border-left-color:var(--coklat)}.menu-grid-sekunder .menu-btn.abu{border-left-color:var(--abu)}
+.menu-grid-sekunder .menu-btn.hijau .menu-ikon{background:#dcfce7}.menu-grid-sekunder .menu-btn.jingga .menu-ikon{background:#ffedd5}.menu-grid-sekunder .menu-btn.merah .menu-ikon{background:#ffe4e6}.menu-grid-sekunder .menu-btn.coklat .menu-ikon{background:#fef3c7}.menu-grid-sekunder .menu-btn.abu .menu-ikon{background:#e2e8f0}
+.menu-grid-sekunder .menu-btn.hijau .menu-ikon svg{stroke:var(--sukses)}.menu-grid-sekunder .menu-btn.jingga .menu-ikon svg{stroke:var(--jingga)}.menu-grid-sekunder .menu-btn.merah .menu-ikon svg{stroke:var(--bahaya)}.menu-grid-sekunder .menu-btn.coklat .menu-ikon svg{stroke:var(--coklat)}.menu-grid-sekunder .menu-btn.abu .menu-ikon svg{stroke:var(--abu)}
+.ajakan-katalog-admin{margin-top:18px;border-left-width:4px;background:var(--kartu);box-shadow:var(--bayang-1)}
+
 .kosong{
   text-align:center; color:var(--lemah); padding:26px 12px; font-size:14.5px;
   background:var(--kartu-2); border-radius:var(--lengkung-kecil); border:1px dashed var(--garis);
