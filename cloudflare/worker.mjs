@@ -41,6 +41,64 @@ function d1Store(db) {
   };
 }
 
+const keHeks = bytes => Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+
+async function buatSidikCloudflare(pin) {
+  const garam = crypto.getRandomValues(new Uint8Array(16));
+  const kunci = await crypto.subtle.importKey(
+    'raw', new TextEncoder().encode(String(pin)), 'PBKDF2', false, ['deriveBits']);
+  const bit = await crypto.subtle.deriveBits(
+    { name: 'PBKDF2', salt: garam, iterations: 100000, hash: 'SHA-256' },
+    kunci, 256);
+  return `v2$${keHeks(garam)}$100000$${keHeks(new Uint8Array(bit))}`;
+}
+
+/**
+ * Cadangan lama memakai PBKDF2 200.000 putaran, sedangkan Workers membatasi
+ * Web Crypto pada 100.000. Hanya pada login pertama, minta backend lama
+ * memeriksa PIN. Jika benar, simpan ulang SIDIK untuk PIN yang sama dengan
+ * 100.000 putaran. Angka PIN tidak pernah dicatat atau dikirim ke browser.
+ */
+async function migrasikanSidikLama(payload, env, store) {
+  if (payload.aksi !== 'masuk') return null;
+  const data = await store.get('toko', { type: 'json' });
+  const petugas = (data?.petugas || []).find(p => p.id === payload.petugasId);
+  const bagian = String(petugas?.pin || '').split('$');
+  if (bagian[0] !== 'v2' || Number(bagian[2]) <= 100000) return null;
+
+  const legacyUrl = env.LEGACY_AUTH_URL
+    || 'https://kasir-manjadda.netlify.app/.netlify/functions/kasir';
+  let lama;
+  try {
+    lama = await fetch(legacyUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+  } catch {
+    return { statusCode: 503, body: JSON.stringify({ galat: 'Pemeriksaan PIN lama belum tersedia. Coba lagi.' }) };
+  }
+  if (lama.status !== 200) {
+    let isi = {};
+    try { isi = await lama.json(); } catch { /* jawaban generik di bawah */ }
+    return {
+      statusCode: lama.status === 429 ? 429 : 401,
+      body: JSON.stringify({
+        galat: isi.galat || 'PIN salah',
+        sisaPercobaan: isi.sisaPercobaan,
+        tungguDetik: isi.tungguDetik || 0
+      })
+    };
+  }
+
+  petugas.pin = await buatSidikCloudflare(payload.pin || '');
+  petugas.panjangPin = String(payload.pin || '').length;
+  petugas.gagalPin = 0;
+  petugas.kunciSampai = 0;
+  await store.setJSON('toko', data);
+  return { migrated: true };
+}
+
 async function importBackup(request, env) {
   if (env.MIGRATION_ENABLED !== 'true') {
     return new Response(JSON.stringify({ galat: 'Migrasi tidak aktif' }), {
@@ -102,8 +160,16 @@ async function routeRequest(request, env) {
         status: 400, headers: { ...JSON_HEADERS, ...cors }
       });
     }
+    const store = d1Store(env.DB);
+    const migration = await migrasikanSidikLama(payload, env, store);
+    if (migration && !migration.migrated) {
+      return new Response(migration.body, {
+        status: migration.statusCode,
+        headers: { ...JSON_HEADERS, ...cors }
+      });
+    }
     const result = await tangani(payload, {
-      toko: d1Store(env.DB),
+      toko: store,
       lingkungan: env
     });
     return new Response(result.body, {

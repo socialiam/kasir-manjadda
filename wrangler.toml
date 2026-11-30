@@ -10,6 +10,7 @@ workers_dev = true
 ALLOWED_ORIGINS = "https://kasir-manjadda.netlify.app"
 MIGRATION_ENABLED = "false"
 PIN_CHANGE_ENABLED = "false"
+LEGACY_AUTH_URL = "https://kasir-manjadda.netlify.app/.netlify/functions/kasir"
 
 [[d1_databases]]
 binding = "DB"

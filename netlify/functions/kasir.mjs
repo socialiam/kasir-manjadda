@@ -103,16 +103,26 @@ async function cadangkanBilaPerlu(toko, data) {
    Bentuknya sengaja sama persis dengan yang dipakai aplikasi:
    v2$garam$putaran$sidik. Dengan begitu PIN yang dibuat di browser bisa
    diperiksa di sini, dan sebaliknya, tanpa penerjemahan apa pun. */
-function sidikPbkdf2(pin, garamHeks, putaran) {
-  const garam = Buffer.from(garamHeks, 'hex');
-  return crypto.pbkdf2Sync(String(pin), garam, putaran, 32, 'sha256').toString('hex');
+async function sidikPbkdf2(pin, garamHeks, putaran) {
+  /* Web Crypto tersedia sama-sama di Node dan Cloudflare Workers. Hindari
+     pbkdf2Sync dari node:crypto: API itu ada saat pengujian Node, tetapi
+     tidak diimplementasikan penuh oleh runtime Workers. */
+  const webcrypto = globalThis.crypto?.subtle ? globalThis.crypto : crypto.webcrypto;
+  const teks = new TextEncoder();
+  const garam = Uint8Array.from(garamHeks.match(/../g) || [], h => parseInt(h, 16));
+  const kunci = await webcrypto.subtle.importKey(
+    'raw', teks.encode(String(pin)), 'PBKDF2', false, ['deriveBits']);
+  const bit = await webcrypto.subtle.deriveBits(
+    { name: 'PBKDF2', salt: garam, iterations: Number(putaran), hash: 'SHA-256' },
+    kunci, 256);
+  return Buffer.from(bit).toString('hex');
 }
 
-function sidikCocok(pin, tersimpan) {
+async function sidikCocok(pin, tersimpan) {
   if (!tersimpan) return false;
   const bagian = String(tersimpan).split('$');
   if (bagian.length !== 4 || bagian[0] !== 'v2') return false;
-  const dihitung = sidikPbkdf2(pin, bagian[1], Number(bagian[2]));
+  const dihitung = await sidikPbkdf2(pin, bagian[1], Number(bagian[2]));
   // Dibandingkan dengan waktu tetap, supaya lamanya menjawab tidak
   // membocorkan seberapa dekat tebakan itu.
   const a = Buffer.from(dihitung, 'hex');
@@ -351,7 +361,7 @@ export async function tangani(minta, layanan = {}) {
       /* Petugas tanpa PIN tetap bisa masuk, sama seperti di aplikasi.
          Itu keputusan pemilik, bukan kelalaian: PIN karyawan diberikan
          oleh pemilik lewat Pengaturan. */
-      if (p.pin && !sidikCocok(minta.pin || '', p.pin)) {
+      if (p.pin && !await sidikCocok(minta.pin || '', p.pin)) {
         catatGagal(p);
         await toko.setJSON(KUNCI_DATA, data);
         const baru = sisaKunci(p);
@@ -441,7 +451,7 @@ export async function tangani(minta, layanan = {}) {
       if (giliran.peran !== 'pemilik' && giliran.petugasId !== sasaran.id) {
         return jawab(403, { galat: 'Hanya pemilik yang boleh mengganti PIN orang lain' });
       }
-      if (giliran.petugasId === sasaran.id && sasaran.pin && !sidikCocok(minta.pinLama || '', sasaran.pin)) {
+      if (giliran.petugasId === sasaran.id && sasaran.pin && !await sidikCocok(minta.pinLama || '', sasaran.pin)) {
         return jawab(401, { galat: 'PIN Anda sekarang salah' });
       }
       if (minta.sidikBaru && !/^v2\$[0-9a-f]+\$\d+\$[0-9a-f]+$/.test(minta.sidikBaru)) {
