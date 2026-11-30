@@ -593,6 +593,18 @@ label .input, label select{ margin-top:6px; font-weight:500; color:var(--teks); 
 .ajakan ol{ margin:0 0 14px; padding-left:20px; color:var(--lemah); font-size:14px; line-height:1.9; }
 .ajakan .baris-alat{ margin:0; }
 
+.ringkas-perubahan{
+  min-height:54px; display:flex; align-items:center; margin:4px 0 14px;
+  padding:12px 15px; border:1px solid var(--garis); border-radius:var(--lengkung-kecil);
+  background:var(--kartu-2); color:var(--lemah); font-size:14px;
+}
+.ringkas-perubahan b{ color:var(--teks); }
+.ringkas-perubahan .panah-stok{ color:var(--utama); font-weight:800; padding:0 8px; }
+.ringkas-perubahan.berbahaya{
+  color:var(--bahaya); background:var(--bahaya-muda);
+  border-color:color-mix(in srgb, var(--bahaya) 28%, var(--garis));
+}
+
 /* Tombol berupa tulisan saja, untuk pintu bantuan yang tidak boleh
    bersaing perhatian dengan papan angka di sebelahnya. */
 .tombol-teks{

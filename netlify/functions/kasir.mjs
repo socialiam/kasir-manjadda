@@ -30,7 +30,7 @@ const JEDA_MAKS_DETIK = 900;
 /* Daftar yang hanya pernah bertambah. Dua perangkat yang berjualan
    bersamaan tidak boleh saling menghapus nota, jadi yang ini disatukan
    menurut id, bukan ditimpa. */
-const DAFTAR_TAMBAH = ['transaksi', 'barangMasuk', 'catatan', 'tutupKasir', 'tertahan'];
+const DAFTAR_TAMBAH = ['transaksi', 'barangMasuk', 'barangKeluar', 'catatan', 'tutupKasir', 'tertahan'];
 /* Daftar catatan yang bisa diubah dan dihapus. Disatukan menurut id juga,
    dengan isi dari pengirim yang menang bila id-nya sama. */
 const DAFTAR_CATATAN = ['barang', 'petugas'];

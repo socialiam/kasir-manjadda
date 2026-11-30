@@ -42,7 +42,7 @@ test('alur inti tetap sama: pasang, masuk, ambil, dan simpan', async () => {
     toko: { nama: 'Toko Uji' },
     petugas: [{ id: 'p1', nama: 'Pemilik', peran: 'pemilik', pin: '' }],
     barang: [{ id: 'b1', nama: 'Beras', stok: 2 }],
-    transaksi: [], barangMasuk: [], catatan: [], tutupKasir: [], tertahan: []
+    transaksi: [], barangMasuk: [], barangKeluar: [], catatan: [], tutupKasir: [], tertahan: []
   };
 
   let hasil = await tangani({ aksi: 'keadaan' }, layanan);
@@ -117,7 +117,7 @@ test('koordinator mengantrekan dua penulisan yang tiba bersamaan', async () => {
     toko: { nama: 'Toko Serentak' },
     petugas: [{ id: 'p1', nama: 'Pemilik', peran: 'pemilik', pin: '' }],
     barang: [{ id: 'b1', nama: 'Beras', stok: 2, hargaJual: 12000 }],
-    transaksi: [], barangMasuk: [], catatan: [], tutupKasir: [], tertahan: []
+    transaksi: [], barangMasuk: [], barangKeluar: [], catatan: [], tutupKasir: [], tertahan: []
   };
   let response = await coordinator.fetch(new Request('https://uji.workers.dev/admin/import', {
     method: 'POST',
@@ -151,7 +151,7 @@ test('PIN diperiksa di server, kesalahan pulih, dan rahasia tidak bocor', async 
       { id: 'pemilik', nama: 'Pemilik', peran: 'pemilik', pin: hashPin('2468'), panjangPin: 4 },
       { id: 'kasir', nama: 'Kasir', peran: 'kasir', pin: hashPin('1357'), panjangPin: 4 }
     ],
-    barang: [], transaksi: [], barangMasuk: [], catatan: [], tutupKasir: [], tertahan: []
+    barang: [], transaksi: [], barangMasuk: [], barangKeluar: [], catatan: [], tutupKasir: [], tertahan: []
   };
   await tangani({ aksi: 'pasang', kunci: env.KASIR_KUNCI_PASANG, data }, layanan);
 
@@ -187,7 +187,7 @@ test('perubahan dua perangkat pada kolom berbeda tetap menyatu', async () => {
     toko: { nama: 'Toko Sinkron' },
     petugas: [{ id: 'p1', nama: 'Pemilik', peran: 'pemilik', pin: '' }],
     barang: [{ id: 'b1', nama: 'Beras', stok: 2, hargaJual: 12000 }],
-    transaksi: [], barangMasuk: [], catatan: [], tutupKasir: [], tertahan: []
+    transaksi: [], barangMasuk: [], barangKeluar: [], catatan: [], tutupKasir: [], tertahan: []
   };
   await tangani({ aksi: 'pasang', kunci: env.KASIR_KUNCI_PASANG, data }, layanan);
   const masuk = await tangani({ aksi: 'masuk', petugasId: 'p1', pin: '' }, layanan);
@@ -195,7 +195,10 @@ test('perubahan dua perangkat pada kolom berbeda tetap menyatu', async () => {
 
   let hasil = await tangani({
     aksi: 'kirimPerubahan', token, dariVersi: 1,
-    perubahan: { barang: [{ id: 'b1', stok: 7, _ubah: ['stok'] }] }
+    perubahan: {
+      barang: [{ id: 'b1', stok: 7, _ubah: ['stok'] }],
+      barangKeluar: [{ id: 'k1', idBarang: 'b1', nama: 'Beras', jumlah: 1, alasan: 'rusak' }]
+    }
   }, layanan);
   assert.equal(hasil.statusCode, 200);
   hasil = await tangani({
@@ -209,6 +212,8 @@ test('perubahan dua perangkat pada kolom berbeda tetap menyatu', async () => {
   assert.equal(barang.stok, 7);
   assert.equal(barang.hargaJual, 15000);
   assert.equal(barang.nama, 'Beras');
+  assert.equal(body(hasil).data.barangKeluar.length, 1);
+  assert.equal(body(hasil).data.barangKeluar[0].alasan, 'rusak');
 });
 
 test('cadangan harian dibuat satu kali dan dapat didaftarkan', async () => {
@@ -218,7 +223,7 @@ test('cadangan harian dibuat satu kali dan dapat didaftarkan', async () => {
     toko: { nama: 'Toko Cadangan' },
     petugas: [{ id: 'p1', nama: 'Pemilik', peran: 'pemilik', pin: '' }],
     barang: [{ id: 'b1', nama: 'Beras', stok: 2 }],
-    transaksi: [], barangMasuk: [], catatan: [], tutupKasir: [], tertahan: []
+    transaksi: [], barangMasuk: [], barangKeluar: [], catatan: [], tutupKasir: [], tertahan: []
   };
   await tangani({ aksi: 'pasang', kunci: env.KASIR_KUNCI_PASANG, data }, layanan);
   const masuk = await tangani({ aksi: 'masuk', petugasId: 'p1', pin: '' }, layanan);

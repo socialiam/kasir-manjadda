@@ -156,7 +156,7 @@ function awanSatukanDaftar(diSini = [], dariServer = [], serverMenang) {
 
 function awanSatukanKeDb(dariServer) {
   if (!dariServer) return;
-  ['transaksi', 'barangMasuk', 'catatan', 'tutupKasir', 'tertahan'].forEach(k => {
+  ['transaksi', 'barangMasuk', 'barangKeluar', 'catatan', 'tutupKasir', 'tertahan'].forEach(k => {
     db[k] = awanSatukanDaftar(db[k], dariServer[k], false);
   });
   db.barang = awanSatukanDaftar(db.barang, dariServer.barang, true);
@@ -336,7 +336,7 @@ const awanJam = () => new Date().toLocaleTimeString('id-ID', { hour: '2-digit', 
    bertanda. Dari situlah dua hal sekaligus didapat: kiriman jadi ringan,
    dan dua perangkat yang mengubah kolom berbeda pada barang yang sama bisa
    menang dua-duanya. */
-const DAFTAR_TAMBAH_AWAN = ['transaksi', 'barangMasuk', 'catatan', 'tutupKasir', 'tertahan'];
+const DAFTAR_TAMBAH_AWAN = ['transaksi', 'barangMasuk', 'barangKeluar', 'catatan', 'tutupKasir', 'tertahan'];
 
 function susunPerubahan() {
   const p = {};

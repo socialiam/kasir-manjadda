@@ -116,7 +116,7 @@ const KUNCI_SIMPAN = 'kasirToko.v1';
    benar-benar yang terbaru: angkanya terlihat di layar Pengaturan paling bawah.
    Kalau angka di layar tidak sama dengan yang disebutkan, berarti browser masih
    memakai simpanan lama dan perlu dimuat ulang dengan Ctrl+Shift+R. */
-const VERSI_APLIKASI = '30 November 2026 - pembaruan 44 (sinkronisasi lebih aman)';
+const VERSI_APLIKASI = '30 November 2026 - pembaruan 45 (barang keluar lebih mudah)';
 
 /** Isi awal saat aplikasi pertama kali dibuka. Semua bisa diubah dari dalam aplikasi. */
 function dataAwal() {
@@ -177,6 +177,7 @@ function dataAwal() {
     ],
     transaksi: [],
     barangMasuk: [],
+    barangKeluar: [],
     tertahan: [],     // keranjang yang ditahan sementara
     arsip: {},        // rekap bulanan dari nota yang sudah diringkas
     catatan: [],      // buku catatan: siapa mengubah apa, kapan
@@ -205,7 +206,7 @@ function lengkapi(data) {
     });
     hasil.petugas = [pemilik];
   }
-  ['petugas', 'barang', 'transaksi', 'barangMasuk', 'catatan', 'tutupKasir',
+  ['petugas', 'barang', 'transaksi', 'barangMasuk', 'barangKeluar', 'catatan', 'tutupKasir',
     'tertahan'].forEach(k => {
     if (!Array.isArray(hasil[k])) hasil[k] = [];
   });
@@ -535,6 +536,7 @@ function rapikanPenyimpanan(paksa = false) {
     diarsipkan += arsipkanSebelum(Date.now() - bulan * 30 * 86400000);
   }
   pangkas('barangMasuk', 1500);
+  pangkas('barangKeluar', 1500);
   pangkas('catatan', 3000);
   pangkas('tutupKasir', 500);
 
@@ -600,10 +602,16 @@ const saatTampil = {
     gambarKategoriJual(); gambarPilihanBarang(); gambarKeranjang(); gambarTertahan();
     setTimeout(() => $('#cari-barang-jual').focus(), 80);
   },
-  'layar-barang': () => gambarTabelBarang(),
+  'layar-barang': () => {
+    gambarTabelBarang();
+    setTimeout(() => $('#cari-barang').focus(), 80);
+  },
   'layar-masuk-barang': () => {
     gambarPilihanMasuk(); gambarRiwayatMasuk();
     $('#saran-supplier').innerHTML = daftarSaranSupplier();
+  },
+  'layar-keluar-barang': () => {
+    gambarPilihanKeluar(); gambarRiwayatKeluar(); perbaruiRingkasKeluar();
   },
   'layar-laporan': () => gambarLaporan(),
   'layar-tutup-kasir': () => gambarTutupKasir(),
@@ -2257,6 +2265,97 @@ function gambarRiwayatMasuk() {
 }
 
 
+/* ========== 7B. BARANG KELUAR DI LUAR PENJUALAN ========== */
+
+const ALASAN_KELUAR = {
+  rusak: 'Rusak / pecah',
+  dipakai: 'Dipakai sendiri',
+  hilang: 'Hilang',
+  retur: 'Retur ke pemasok',
+  koreksi: 'Koreksi hasil hitung',
+  lain: 'Lainnya'
+};
+
+function gambarPilihanKeluar() {
+  const pilih = $('#keluar-barang');
+  const terpilih = pilih.value;
+  const daftar = db.barang.slice()
+    .sort((a, b) => namaLengkap(a).localeCompare(namaLengkap(b), 'id', { numeric: true }));
+  pilih.innerHTML = '<option value="">-- Pilih barang --</option>' +
+    daftar.map(b => `<option value="${b.id}">${aman(namaLengkap(b))} (stok ${angka(b.stok)})</option>`).join('');
+  if (terpilih) pilih.value = terpilih;
+}
+
+function perbaruiRingkasKeluar() {
+  const barang = cariBarang($('#keluar-barang').value);
+  const jumlah = Math.max(0, parseInt($('#keluar-jumlah').value, 10) || 0);
+  const kotak = $('#keluar-ringkas');
+  kotak.classList.remove('berbahaya');
+  if (!barang) {
+    kotak.innerHTML = 'Pilih barang untuk melihat stok sebelum dan sesudah.';
+    return;
+  }
+  const sesudah = barang.stok - jumlah;
+  if (jumlah > barang.stok) {
+    kotak.classList.add('berbahaya');
+    kotak.innerHTML = `Jumlah terlalu banyak. Stok <b>${aman(barang.nama)}</b> hanya ` +
+      `<b>${angka(barang.stok)} ${aman(barang.satuan)}</b>.`;
+    return;
+  }
+  kotak.innerHTML = `<span>Stok <b>${aman(barang.nama)}</b>:</span>` +
+    `<span class="panah-stok">${angka(barang.stok)} &rarr; ${angka(sesudah)}</span>` +
+    `<span>${aman(barang.satuan)}</span>`;
+}
+
+function catatBarangKeluar() {
+  const barang = cariBarang($('#keluar-barang').value);
+  const jumlah = parseInt($('#keluar-jumlah').value, 10) || 0;
+  const alasan = $('#keluar-alasan').value;
+  const catatan = $('#keluar-catatan').value.trim();
+  if (!barang) { pesan('Pilih barangnya dulu.', 'peringatan'); return; }
+  if (jumlah <= 0) { pesan('Jumlah keluar harus lebih dari 0.', 'peringatan'); return; }
+  if (jumlah > barang.stok) {
+    pesan(`Stok ${barang.nama} hanya ${barang.stok} ${barang.satuan}.`, 'bahaya', 4500);
+    perbaruiRingkasKeluar();
+    return;
+  }
+
+  const stokLama = barang.stok;
+  barang.stok -= jumlah;
+  tandaiUbah(barang, 'stok');
+  const label = ALASAN_KELUAR[alasan] || ALASAN_KELUAR.lain;
+  db.barangKeluar.push(tandaiBaru({
+    id: idBaru(), waktu: new Date().toISOString(), idBarang: barang.id,
+    nama: barang.nama, jumlah, alasan, catatan,
+    petugas: petugasSekarang?.nama || '-'
+  }));
+  catat('stok', `Barang keluar: ${barang.nama} -${angka(jumlah)} (${label}), ` +
+    `stok ${angka(stokLama)} jadi ${angka(barang.stok)}` + (catatan ? ` — ${catatan}` : ''));
+  simpanData();
+
+  $('#keluar-jumlah').value = 1;
+  $('#keluar-catatan').value = '';
+  gambarPilihanKeluar();
+  gambarRiwayatKeluar();
+  perbaruiRingkasKeluar();
+  pesan(`${barang.nama} berkurang ${jumlah}. Stok sekarang ${barang.stok}.`, 'sukses', 4000);
+}
+
+function gambarRiwayatKeluar() {
+  const daftar = db.barangKeluar.slice().reverse().slice(0, 30);
+  $('#tabel-keluar tbody').innerHTML = daftar.map(k => `<tr>
+      <td class="lemah">${waktuSingkat(k.waktu)}</td>
+      <td>${aman(k.nama)}</td>
+      <td class="tengah"><b>-${angka(k.jumlah)}</b></td>
+      <td>${aman(ALASAN_KELUAR[k.alasan] || k.alasan || '-')}</td>
+      <td class="lemah">${aman(k.catatan || '-')}</td>
+      <td class="lemah">${aman(k.petugas || '-')}</td>
+    </tr>`).join('');
+  $('#keluar-kosong').textContent = daftar.length ? '' : 'Belum ada catatan barang keluar.';
+  $('#tabel-keluar').classList.toggle('tersembunyi', daftar.length === 0);
+}
+
+
 /* ========== 8. LAYAR LAPORAN ========== */
 
 const labaTransaksi = trx =>
@@ -3117,6 +3216,11 @@ function pasangPendengar() {
 
   /* --- barang masuk --- */
   $('#btn-tambah-stok').onclick = tambahStok;
+
+  /* --- barang keluar di luar penjualan --- */
+  $('#btn-catat-keluar').onclick = catatBarangKeluar;
+  $('#keluar-barang').addEventListener('change', perbaruiRingkasKeluar);
+  $('#keluar-jumlah').addEventListener('input', perbaruiRingkasKeluar);
 
   /* --- laporan --- */
   $$('#layar-laporan .chip').forEach(c => c.onclick = () => {
