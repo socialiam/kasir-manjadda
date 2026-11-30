@@ -961,8 +961,20 @@ label .input, label select{ margin-top:6px; font-weight:500; color:var(--teks); 
   body{ font-size:15px; }
   .aplikasi{ padding:0 12px 34px; }
   .pemilih-bahasa{ top:8px; right:8px; }
-  .bilah-kanan{ padding-right:66px; }
-  .bilah-atas{ margin:0 -12px; padding:10px 12px; }
+  .bilah-atas{
+    margin:0 -12px; padding:9px 12px 10px;
+    display:grid; grid-template-columns:1fr; gap:8px; align-items:stretch;
+  }
+  .bilah-kiri{padding-right:86px;gap:8px;min-height:42px}
+  .bilah-kiri>div:last-child{min-width:0;flex:1}
+  .bilah-kiri .tombol-ikon{width:34px;height:34px;flex:0 0 34px}
+  .bilah-logo{width:34px;height:34px}
+  .bilah-toko{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bilah-identitas{margin-top:1px}.bilah-kecil{font-size:11px}
+  .bilah-kanan{padding:0;justify-content:space-between;gap:8px}
+  .bilah-kanan .penanda-awan .hanya-besar{display:inline}
+  .bilah-kanan #btn-ganti-petugas{margin-left:auto;white-space:nowrap;padding:7px 10px;font-size:11.5px}
+  .penanda-awan{padding:5px 9px;font-size:11px}
   .kartu{ padding:15px; border-radius:16px; }
   h1{ font-size:25px; }
   .masuk-kotak{ margin-top:4vh; padding:30px 20px 26px; border-radius:22px; }
@@ -972,7 +984,7 @@ label .input, label select{ margin-top:6px; font-weight:500; color:var(--teks); 
   .menu-btn{ padding:15px; }
   .ringkas-grid{ grid-template-columns:repeat(auto-fit, minmax(145px,1fr)); gap:11px; }
   .ringkas{ padding:13px 15px; }
-  .ringkas .nilai{ font-size:21px; }
+  .ringkas .nilai{ font-size:19px; line-height:1.22; overflow-wrap:anywhere; }
   .bilah-kanan #bilah-tanggal{ display:none; }
   .tumpukan-pesan{ right:12px; left:12px; bottom:12px; }
   .toast{ max-width:none; }
