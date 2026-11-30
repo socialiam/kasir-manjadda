@@ -9,6 +9,7 @@ workers_dev = true
 [vars]
 ALLOWED_ORIGINS = "https://kasir-manjadda.netlify.app"
 MIGRATION_ENABLED = "false"
+PIN_CHANGE_ENABLED = "false"
 
 [[d1_databases]]
 binding = "DB"

@@ -9,7 +9,8 @@ const env = {
   KASIR_KUNCI_PASANG: 'kunci-pasang-uji',
   ALLOWED_ORIGINS: 'https://kasir-manjadda.netlify.app',
   MIGRATION_ENABLED: 'true',
-  MIGRATION_SECRET: 'rahasia-migrasi-uji'
+  MIGRATION_SECRET: 'rahasia-migrasi-uji',
+  PIN_CHANGE_ENABLED: 'false'
 };
 
 function memoryStore() {
@@ -136,6 +137,12 @@ test('PIN diperiksa di server, kesalahan pulih, dan rahasia tidak bocor', async 
     aksi: 'gantiPin', token: kasirToken, petugasId: 'pemilik', sidikBaru: hashPin('9999'), panjangBaru: 4
   }, layanan);
   assert.equal(hasil.statusCode, 403);
+  hasil = await tangani({
+    aksi: 'gantiPin', token: pemilikToken, petugasId: 'pemilik', pinLama: '2468',
+    sidikBaru: hashPin('9999'), panjangBaru: 4
+  }, layanan);
+  assert.equal(hasil.statusCode, 403);
+  assert.match(body(hasil).galat, /PIN tetap dikunci/);
 });
 
 test('perubahan dua perangkat pada kolom berbeda tetap menyatu', async () => {

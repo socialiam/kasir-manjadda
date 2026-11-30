@@ -2578,15 +2578,12 @@ function gambarPin() {
   const p = pemilikToko();
   let teks;
   if (!p || !p.pin) {
-    teks = `<span class="lencana lencana-bahaya">Perlu diisi</span>
-      Kasir ini <b>belum punya PIN</b>. Karena datanya bisa dibuka dari mana saja,
-      siapa pun yang tahu alamatnya bisa melihat seluruh penjualan toko.`;
-  } else if (pinBawaanMasih(p)) {
-    teks = `<span class="lencana lencana-peringatan">Masih bawaan</span>
-      PIN masih angka bawaan pabrik, yang paling mudah ditebak di dunia.
-      Gantilah dengan angka Bapak sendiri.`;
+    teks = `<span class="lencana lencana-bahaya">Perlu bantuan</span>
+      Kasir ini <b>belum punya PIN</b>. Hubungi pengelola sistem untuk pemasangan
+      PIN tanpa mengubah data toko.`;
   } else {
-    teks = 'PIN sudah diganti dengan angka sendiri.';
+    teks = `<span class="lencana lencana-sukses">Terkunci</span>
+      PIN yang sekarang tetap berlaku dan tidak dapat diganti dari aplikasi.`;
   }
   $('#ringkas-pin').innerHTML = teks;
 }

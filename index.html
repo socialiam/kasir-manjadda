@@ -436,11 +436,13 @@
         <p class="lemah">PIN adalah satu-satunya yang menjaga data toko ini. Karena datanya
           bisa dibuka dari mana saja, siapa pun yang tahu alamatnya tetap tidak bisa melihat
           apa pun tanpa PIN yang benar.</p>
-        <p class="lemah kecil"><b>Ingat baik-baik:</b> kalau PIN pemilik lupa, jalan masuk kembali
-          hanya lewat pemulihan cadangan, atau bantuan yang memasang aplikasi ini.</p>
+        <p class="lemah kecil"><b>PIN tetap:</b> angka PIN yang sudah berlaku dipertahankan dan
+          tidak dapat diganti dari aplikasi. Kebijakan ini mencegah perubahan tanpa sepengetahuan
+          pemilik dan menjaga kepercayaan pengguna.</p>
         <div id="ringkas-pin" class="lemah kecil" style="margin:12px 0"></div>
         <div class="baris-alat">
-          <button id="btn-ganti-pin" class="tombol tombol-utama">&#128273; Ganti PIN</button>
+          <button id="btn-ganti-pin" class="tombol tombol-netral" disabled
+                  aria-disabled="true">&#128274; PIN tetap</button>
           <button id="btn-lupa-pin" class="tombol tombol-netral kecil">Lupa PIN?</button>
         </div>
       </div>

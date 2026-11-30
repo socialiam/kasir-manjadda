@@ -428,6 +428,12 @@ export async function tangani(minta, layanan = {}) {
 
     /* --- mengganti PIN. Hanya diri sendiri, atau pemilik untuk siapa pun. */
     if (minta.aksi === 'gantiPin') {
+      /* Pada backend Cloudflare PIN dikunci setelah migrasi. Sidik PIN lama
+         tetap dipakai persis seperti semula; tidak ada reset diam-diam dan
+         tidak ada perangkat yang dapat menggantinya sendiri. */
+      if (lingkungan.PIN_CHANGE_ENABLED !== 'true') {
+        return jawab(403, { galat: 'PIN tetap dikunci dan tidak dapat diubah dari aplikasi' });
+      }
       const data = await toko.get(KUNCI_DATA, { type: 'json' });
       if (!data) return jawab(404, { galat: 'Toko ini belum dipasang' });
       const sasaran = (data.petugas || []).find(x => x.id === minta.petugasId);
