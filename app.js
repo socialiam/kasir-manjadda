@@ -138,7 +138,7 @@ function dataAwal() {
       nama: 'Toko Man Jadda Wajada Kubu', jenis: 'Toko Pecah Belah',
       alamat: 'Jln. Jend Sudirman, Pasar Pelita Kubu', telepon: '0813-7189-7171',
       whatsapp: '0813-7189-7171',
-      facebook: '', jamBuka: '', peta: '',
+      facebook: 'https://facebook.com/tokopecahbelahkubu/', jamBuka: '', peta: '',
       catatanStruk: 'Terima kasih sudah berbelanja', tema: 'terang',
       urutBarang: 'nama-az'
     },
@@ -3227,7 +3227,7 @@ function gambarPengaturan() {
   $('#set-telepon').value = db.toko.telepon || '';
   $('#set-whatsapp').value = db.toko.whatsapp || db.toko.telepon || '';
   $('#set-alamat').value = db.toko.alamat || '';
-  $('#set-facebook').value = db.toko.facebook || '';
+  $('#set-facebook').value = db.toko.facebook || 'https://facebook.com/tokopecahbelahkubu/';
   $('#set-jam-buka').value = db.toko.jamBuka || '';
   $('#set-peta').value = db.toko.peta || '';
   $('#set-catatan').value = db.toko.catatanStruk || '';

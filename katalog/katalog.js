@@ -103,7 +103,8 @@ async function mulai() {
     else { $('#qr-wa-link').href = `https://wa.me/${nomor}`; $('#qr-wa-teks').href = `https://wa.me/${nomor}`; }
     const alamat = data.toko.alamat || 'Pasar Pelita Kubu, Rokan Hilir';
     $('#maps-footer').href = data.toko.peta || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(alamat)}`;
-    if (data.toko.facebook) { $('#fb-footer').href = data.toko.facebook; $('#fb-footer').hidden = false; }
+    const facebook = data.toko.facebook || 'https://facebook.com/tokopecahbelahkubu/';
+    $('#fb-footer').href = facebook; $('#fb-footer').hidden = false;
     gambarKategori(); gambarBarang();
   } catch (e) {
     $('#status').textContent = 'Katalog belum dapat dimuat. Silakan coba lagi atau hubungi toko melalui WhatsApp.';
