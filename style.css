@@ -310,6 +310,14 @@ label .input, label select{ margin-top:6px; font-weight:500; color:var(--teks); 
   border-radius:26px; box-shadow:var(--bayang-3); padding:34px 26px 30px;
   position:relative; overflow:hidden;
 }
+#layar-kunci.aktif{
+  position:relative; isolation:isolate; min-height:calc(100vh - 42px);
+}
+#layar-kunci.aktif::before{
+  content:''; position:absolute; inset:0; z-index:-1; pointer-events:none;
+  background:url('logo-manjadda.png') center 42% / min(72vw, 720px) auto no-repeat;
+  opacity:.065;
+}
 .kunci-kotak::before{
   content:''; position:absolute; inset:0 0 auto 0; height:5px;
   background:linear-gradient(90deg, var(--utama), #8b5cf6, var(--sukses));
@@ -893,6 +901,7 @@ label .input, label select{ margin-top:6px; font-weight:500; color:var(--teks); 
   .kartu{ padding:15px; border-radius:16px; }
   h1{ font-size:25px; }
   .masuk-kotak{ margin-top:4vh; padding:30px 20px 26px; border-radius:22px; }
+  #layar-kunci.aktif::before{ background-size:min(112vw, 560px); opacity:.055; }
   .aksi-bawah{ grid-template-columns:1fr; }
   .menu-grid{ grid-template-columns:1fr; }
   .menu-btn{ padding:15px; }
