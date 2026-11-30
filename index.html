@@ -119,7 +119,7 @@
         </button>
         <button class="menu-btn opname" data-buka="layar-stok-opname">
           <span class="menu-ikon"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path d="M9 2h6v4H9zM8 10h8M8 14h5M8 18h7"/></svg></span>
-          <span class="menu-teks"><b>STOK OPNAME</b><small>Hitung stok nyata, koreksi selisih</small></span>
+          <span class="menu-teks"><b>HITUNG STOK</b><small>Hitung barang yang ada, perbaiki jumlahnya</small></span>
         </button>
       </div>
       <details class="menu-lainnya">
@@ -362,15 +362,15 @@
       </div>
     </section>
 
-    <!-- ====== STOK OPNAME ====== -->
+    <!-- ====== HITUNG STOK ====== -->
     <section id="layar-stok-opname" class="layar">
       <div class="judul-layar">
         <button class="tombol tombol-netral kecil" data-beranda>&larr; Beranda</button>
-        <h2>Stok Opname</h2>
+        <h2>Hitung Stok</h2>
       </div>
       <div class="kartu">
         <div class="kepala-opname">
-          <div><h3>Hitung stok nyata</h3><p class="lemah">Pilih barang, hitung yang benar-benar ada di toko, lalu simpan. Selisih tercatat otomatis.</p></div>
+          <div><h3>Hitung barang di toko</h3><p class="lemah">Pilih barang, hitung yang benar-benar ada di toko, lalu simpan. Jumlah di aplikasi akan diperbaiki otomatis.</p></div>
           <span id="opname-kemajuan" class="lencana lencana-peringatan"></span>
         </div>
         <div class="form-grid">
@@ -380,7 +380,7 @@
           </label>
           <label>Stok di aplikasi
             <input id="opname-tercatat" class="input" type="text" readonly value="-"></label>
-          <label>Hasil hitung nyata
+          <label>Jumlah yang ada di toko
             <input id="opname-nyata" class="input" type="number" min="0" step="1" placeholder="0"></label>
           <label class="lebar-penuh">Catatan <span class="lemah kecil">(boleh kosong)</span>
             <input id="opname-catatan" class="input" type="text" placeholder="Contoh: dihitung di rak depan"></label>

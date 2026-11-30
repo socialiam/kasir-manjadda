@@ -1279,7 +1279,7 @@ function gambarBeranda() {
   }
   if (belumDihitung.length) {
     catatan.push(`<div class="kartu pemberitahuan-opname"><b>${angka(belumDihitung.length)} barang belum pernah dihitung.</b>
-      <span>Periksa bertahap lewat <button class="tautan-tombol" data-buka="layar-stok-opname">Stok Opname</button>;
+      <span>Periksa bertahap lewat <button class="tautan-tombol" data-buka="layar-stok-opname">Hitung Stok</button>;
       barang ini tidak dimasukkan ke daftar belanja sebelum diperiksa.</span></div>`);
   }
   const perluCadangan = pemilik && db.transaksi.length > 0 && (!db.terakhirCadangan ||
@@ -2532,7 +2532,7 @@ function perbaruiRingkasOpname() {
   const nyataTeks = $('#opname-nyata').value;
   if (!barang) { $('#opname-ringkas').innerHTML = 'Pilih barang yang akan dihitung.'; return; }
   if (nyataTeks === '') {
-    $('#opname-ringkas').innerHTML = `Stok aplikasi: <b>${angka(barang.stok)} ${aman(barang.satuan)}</b>. Masukkan hasil hitung nyata.`;
+    $('#opname-ringkas').innerHTML = `Stok di aplikasi: <b>${angka(barang.stok)} ${aman(barang.satuan)}</b>. Masukkan jumlah yang ada di toko.`;
     return;
   }
   const nyata = Math.max(0, parseInt(nyataTeks, 10) || 0);
@@ -2546,7 +2546,7 @@ function perbaruiRingkasOpname() {
 function simpanStokOpname() {
   const barang = cariBarang($('#opname-barang').value);
   if (!barang) { pesan('Pilih barang yang sudah dihitung.', 'peringatan'); return; }
-  if ($('#opname-nyata').value === '') { pesan('Isi hasil hitung nyata.', 'peringatan'); $('#opname-nyata').focus(); return; }
+  if ($('#opname-nyata').value === '') { pesan('Isi jumlah yang ada di toko.', 'peringatan'); $('#opname-nyata').focus(); return; }
   const nyata = Math.max(0, parseInt($('#opname-nyata').value, 10) || 0);
   const lama = barang.stok;
   const selisih = nyata - lama;
@@ -2554,15 +2554,15 @@ function simpanStokOpname() {
   barang.stok = nyata;
   barang.stokDiperiksa = true;
   tandaiUbah(barang, 'stok', 'stokDiperiksa');
-  const dasar = `Stok opname: ${barang.nama} ${angka(lama)} jadi ${angka(nyata)}`;
+  const dasar = `Hasil hitung stok: ${barang.nama} ${angka(lama)} jadi ${angka(nyata)}`;
   if (selisih > 0) {
     db.barangMasuk.push(tandaiBaru({ id: idBaru(), waktu: new Date().toISOString(), idBarang: barang.id,
       nama: barang.nama, jumlah: selisih, hargaBeli: barang.hargaBeli, supplier: '',
-      catatan: 'Koreksi stok opname' + (catatan ? ` · ${catatan}` : ''), petugas: petugasSekarang?.nama || '-' }));
+      catatan: 'Penyesuaian hasil hitung stok' + (catatan ? ` · ${catatan}` : ''), petugas: petugasSekarang?.nama || '-' }));
   } else if (selisih < 0) {
     db.barangKeluar.push(tandaiBaru({ id: idBaru(), waktu: new Date().toISOString(), idBarang: barang.id,
       nama: barang.nama, jumlah: Math.abs(selisih), alasan: 'koreksi',
-      catatan: 'Hasil stok opname' + (catatan ? ` · ${catatan}` : ''), petugas: petugasSekarang?.nama || '-' }));
+      catatan: 'Penyesuaian hasil hitung stok' + (catatan ? ` · ${catatan}` : ''), petugas: petugasSekarang?.nama || '-' }));
   }
   catat('stok', dasar + (catatan ? ` (${catatan})` : ''));
   simpanData();

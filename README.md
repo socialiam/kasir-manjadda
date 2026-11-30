@@ -49,7 +49,7 @@ Kalau panduan itu terlewat, semuanya tetap bisa diatur belakangan:
 | Nama toko, jenis usaha, alamat, telepon, kalimat penutup struk | Pengaturan → Identitas Toko |
 | Urutan daftar barang (abjad, harga, untung, stok, terbaru) | Daftar Barang → kotak **Urutkan** |
 | Mengisi puluhan barang sekaligus | Daftar Barang → 📋 Isi Cepat Banyak Barang |
-| Mencetak/menyimpan daftar barang untuk stok opname | Daftar Barang → ⬇️ Unduh Daftar |
+| Mencetak/menyimpan daftar barang untuk dihitung | Daftar Barang → ⬇️ Unduh Daftar |
 | Nama petugas (misalnya "Bapak" jadi "Mr Kamal") | Pengaturan → Petugas → tombol ✎ |
 | Nama, harga, satuan, kode, stok barang | Daftar Barang → tombol ✎ |
 | Buang semua barang contoh sekaligus | Pengaturan → Mulai dari Nol → Hapus Semua Barang |
