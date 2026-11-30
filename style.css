@@ -719,6 +719,15 @@ label .input, label select{ margin-top:6px; font-weight:500; color:var(--teks); 
 /* Kolom kode juga sesempit isinya, supaya nama barang mendapat ruang terlebar */
 #tabel-barang th:first-child, #tabel-barang td:first-child{ width:1%; white-space:nowrap; }
 
+/* Detail barang: ringkas seperti kartu stok, bukan formulir yang melelahkan. */
+.detail-barang-atas{display:flex;align-items:center;gap:16px;padding:14px;border-radius:14px;background:var(--sorot)}
+.detail-barang-atas .ikon-detail{width:64px;height:64px;flex:0 0 64px}
+.detail-stok{font-size:30px;font-weight:800;line-height:1.15;color:var(--teks)}
+.detail-stok small{font-size:14px;font-weight:700;color:var(--lemah)}
+.detail-barang-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.detail-barang-grid>div{padding:10px 12px;border:1px solid var(--garis);border-radius:10px}
+@media(max-width:560px){.detail-barang-grid{grid-template-columns:1fr}}
+
 .kosong{
   text-align:center; color:var(--lemah); padding:26px 12px; font-size:14.5px;
   background:var(--kartu-2); border-radius:var(--lengkung-kecil); border:1px dashed var(--garis);

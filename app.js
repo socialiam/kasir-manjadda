@@ -116,7 +116,7 @@ const KUNCI_SIMPAN = 'kasirToko.v1';
    benar-benar yang terbaru: angkanya terlihat di layar Pengaturan paling bawah.
    Kalau angka di layar tidak sama dengan yang disebutkan, berarti browser masih
    memakai simpanan lama dan perlu dimuat ulang dengan Ctrl+Shift+R. */
-const VERSI_APLIKASI = '30 November 2026 - pembaruan 45 (barang keluar lebih mudah)';
+const VERSI_APLIKASI = '30 November 2026 - pembaruan 46 (pencarian dan riwayat barang)';
 
 /** Isi awal saat aplikasi pertama kali dibuka. Semua bisa diubah dari dalam aplikasi. */
 function dataAwal() {
@@ -249,6 +249,9 @@ function lengkapi(data) {
     // tetap sah: ia jadi barang bertingkat satu.
     b.merek ??= '';
     b.tipe ??= '';
+    b.warna ??= '';
+    b.lokasi ??= '';
+    b.alias ??= '';
     b.supplier ??= '';               // dari mana harga modal yang berlaku sekarang
     b.riwayatModal ??= [];           // { tanggal, supplier, harga, asal }
     b.gambar ??= '';   // kosong berarti ikon ditebak dari nama barang
@@ -1813,11 +1816,25 @@ const KOLOM_BARANG = [
 
   { judul: 'Aksi', kelas: 'tengah', gaya: 'white-space:nowrap',
     isi: b => (bolehPemilik() ? `
+      <button class="tombol-ikon" data-detail-barang="${b.id}" title="Lihat detail barang">&#128065;</button>
       <button class="tombol-ikon" data-riwayat-harga="${b.id}" title="Riwayat harga dan pemasok">&#128202;</button>
       <button class="tombol-ikon" data-ubah-barang="${b.id}" title="Ubah">&#9998;</button>
       <button class="tombol-ikon" data-hapus-barang="${b.id}" title="Hapus">&#128465;</button>`
       : '<span class="lemah kecil">&mdash;</span>') }
 ];
+
+/** Menyamakan tulisan pencarian. Pengguna boleh mengetik kata-katanya dalam
+    urutan apa pun, misalnya "merah baskom 24" atau "24 baskom merah". */
+function teksCari(nilai) {
+  return String(nilai || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+}
+
+function cocokCariBarang(b, pertanyaan) {
+  const isi = teksCari([
+    namaLengkap(b), b.kode, b.supplier, b.warna, b.lokasi, b.alias
+  ].filter(Boolean).join(' '));
+  return teksCari(pertanyaan).split(/\s+/).filter(Boolean).every(kata => isi.includes(kata));
+}
 
 /** Kolom mana saja yang pantas muncul untuk isi toko ini.
 
@@ -1829,12 +1846,11 @@ function kolomTerpakai() {
 }
 
 function gambarTabelBarang() {
-  const cari = $('#cari-barang').value.trim().toLowerCase();
+  const cari = $('#cari-barang').value.trim();
   $('#urut-barang').value = db.toko.urutBarang || 'nama-az';
   const posisi = new Map(db.barang.map((b, i) => [b.id, i]));
   let daftar = db.barang.slice();
-  if (cari) daftar = daftar.filter(b => namaLengkap(b).toLowerCase().includes(cari)
-    || (b.kode || '').toLowerCase().includes(cari));
+  if (cari) daftar = daftar.filter(b => cocokCariBarang(b, cari));
   if (saringBarang === 'menipis') daftar = daftar.filter(b => b.stok <= (b.stokMinimum ?? 5) && b.stok > 0);
   if (saringBarang === 'habis') daftar = daftar.filter(b => b.stok <= 0);
   if (saringBarang === 'belum-harga') daftar = daftar.filter(b => !(b.hargaJual > 0));
@@ -1930,6 +1946,63 @@ function simpanHargaSurvei(id) {
   pesan('Harga survei dicatat. Harga modal tidak berubah.', 'sukses', 4500);
 }
 
+/** Satu halaman ringkas untuk menjawab tiga pertanyaan pemilik: barangnya
+    yang mana, diletakkan di mana, dan stoknya berubah karena apa. */
+function detailBarang(id) {
+  const b = cariBarang(id);
+  if (!b) return;
+  const gerak = [];
+  (db.barangMasuk || []).filter(x => x.idBarang === id).forEach(x => gerak.push({
+    waktu: x.waktu, jumlah: Number(x.jumlah) || 0, jenis: 'Barang masuk',
+    catatan: [x.supplier, x.catatan].filter(Boolean).join(' · ')
+  }));
+  (db.barangKeluar || []).filter(x => x.idBarang === id).forEach(x => gerak.push({
+    waktu: x.waktu, jumlah: -(Number(x.jumlah) || 0),
+    jenis: ALASAN_KELUAR[x.alasan] || 'Barang keluar', catatan: x.catatan || ''
+  }));
+  (db.transaksi || []).filter(t => !t.batal).forEach(t => {
+    (t.item || []).filter(x => x.idBarang === id).forEach(x => gerak.push({
+      waktu: t.waktu, jumlah: -((Number(x.jumlah) || 0) * (Number(x.pengali) || 1)),
+      jenis: 'Terjual', catatan: t.nomor || ''
+    }));
+  });
+  gerak.sort((a, z) => String(z.waktu).localeCompare(String(a.waktu)));
+  const riwayat = gerak.slice(0, 20).map(g => `<div class="baris-daftar">
+      <span><b>${aman(g.jenis)}</b><br><span class="lemah kecil">${waktuSingkat(g.waktu)}${g.catatan ? ' · ' + aman(g.catatan) : ''}</span></span>
+      <b style="color:${g.jumlah >= 0 ? 'var(--sukses)' : 'var(--bahaya)'}">${g.jumlah >= 0 ? '+' : ''}${angka(g.jumlah)} ${aman(b.satuan)}</b>
+    </div>`).join('') || '<p class="lemah">Belum ada pergerakan stok yang tercatat.</p>';
+  const keterangan = [
+    b.lokasi && ['Lokasi', b.lokasi], b.warna && ['Warna', b.warna],
+    b.alias && ['Nama lain', b.alias], b.supplier && ['Supplier', b.supplier],
+    b.kode && ['Kode', b.kode]
+  ].filter(Boolean).map(x => `<div><span class="lemah kecil">${x[0]}</span><br><b>${aman(x[1])}</b></div>`).join('');
+
+  bukaModal({
+    judul: namaLengkap(b),
+    isi: `<div class="detail-barang-atas">${ikonBarang(b, 'ikon-detail')}
+        <div><span class="lemah kecil">STOK SEKARANG</span><div class="detail-stok">${angka(b.stok)} <small>${aman(b.satuan)}</small></div>
+        <span class="lemah kecil">Modal ${rupiah(b.hargaBeli)} · Jual ${rupiah(b.hargaJual)}</span></div></div>
+      ${keterangan ? `<div class="detail-barang-grid">${keterangan}</div>` : ''}
+      <h3 style="margin:20px 0 8px">Riwayat barang</h3>
+      <div class="daftar-sederhana">${riwayat}</div>`,
+    aksi: [
+      { label: 'Tutup', kelas: 'tombol-netral', saatKlik: tutupModal },
+      { label: '+ Barang Masuk', kelas: 'tombol-netral', saatKlik: () => bukaGerakBarang('masuk', id) },
+      { label: '− Barang Keluar', kelas: 'tombol-utama', saatKlik: () => bukaGerakBarang('keluar', id) }
+    ]
+  });
+}
+
+function bukaGerakBarang(jenis, id) {
+  tutupModal();
+  const masuk = jenis === 'masuk';
+  gantiLayar(masuk ? 'layar-masuk-barang' : 'layar-keluar-barang');
+  const pilih = $(masuk ? '#masuk-barang' : '#keluar-barang');
+  pilih.value = id;
+  if (!masuk) perbaruiRingkasKeluar();
+  setTimeout(() => $(masuk ? '#masuk-jumlah' : '#keluar-jumlah').focus(), 80);
+}
+
 function formBarang(id = null) {
   const b = id ? cariBarang(id) : null;
   bukaModal({
@@ -1953,6 +2026,15 @@ function formBarang(id = null) {
         <label class="lebar-penuh">Supplier <span class="lemah kecil">(boleh kosong)</span>
           <input id="f-supplier" class="input" type="text" value="${aman(b?.supplier || '')}"
                  list="daftar-supplier" placeholder="Dari mana biasanya dibeli"></label>
+        <label>Warna <span class="lemah kecil">(boleh kosong)</span>
+          <input id="f-warna" class="input" type="text" value="${aman(b?.warna || '')}"
+                 placeholder="Contoh: merah"></label>
+        <label>Lokasi barang <span class="lemah kecil">(boleh kosong)</span>
+          <input id="f-lokasi" class="input" type="text" value="${aman(b?.lokasi || '')}"
+                 placeholder="Contoh: Rak A2"></label>
+        <label class="lebar-penuh">Nama lain / kata panggilan <span class="lemah kecil">(boleh kosong)</span>
+          <input id="f-alias" class="input" type="text" value="${aman(b?.alias || '')}"
+                 placeholder="Contoh: rantang, tempat nasi"></label>
         <label>Harga modal
           <input id="f-beli" class="input uang" type="text" inputmode="numeric" value="${b ? angka(b.hargaBeli) : ''}"></label>
         <label>Harga jual
@@ -1995,6 +2077,9 @@ function simpanBarang(id) {
     tipe: $('#f-tipe').value.trim(),
     kode: $('#f-kode').value.trim(),
     supplier: $('#f-supplier').value.trim(),
+    warna: $('#f-warna').value.trim(),
+    lokasi: $('#f-lokasi').value.trim(),
+    alias: $('#f-alias').value.trim(),
     satuan: $('#f-satuan').value.trim() || satuanBawaan(),
     hargaBeli: nilaiAngka($('#f-beli')),
     hargaJual: nilaiAngka($('#f-jual')),
@@ -3206,6 +3291,8 @@ function pasangPendengar() {
     gambarTabelBarang();
   });
   $('#tabel-barang').addEventListener('click', e => {
+    const detail = e.target.closest('[data-detail-barang]');
+    if (detail) { detailBarang(detail.dataset.detailBarang); return; }
     const riwayat = e.target.closest('[data-riwayat-harga]');
     if (riwayat) { formRiwayatHarga(riwayat.dataset.riwayatHarga); return; }
     const ubah = e.target.closest('[data-ubah-barang]');
