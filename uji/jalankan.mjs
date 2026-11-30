@@ -1,0 +1,99 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { tangani } from '../netlify/functions/kasir.mjs';
+import worker from '../cloudflare/worker.mjs';
+
+const env = {
+  KASIR_RAHASIA: 'rahasia-pengujian-minimal-24-karakter',
+  KASIR_KUNCI_PASANG: 'kunci-pasang-uji',
+  ALLOWED_ORIGINS: 'https://kasir-manjadda.netlify.app',
+  MIGRATION_ENABLED: 'true',
+  MIGRATION_SECRET: 'rahasia-migrasi-uji'
+};
+
+function memoryStore() {
+  const values = new Map();
+  return {
+    values,
+    async get(key, options = {}) {
+      if (!values.has(key)) return null;
+      const value = values.get(key);
+      return options.type === 'json' ? structuredClone(value) : JSON.stringify(value);
+    },
+    async setJSON(key, value) { values.set(key, structuredClone(value)); }
+  };
+}
+
+function body(result) { return JSON.parse(result.body); }
+
+test('alur inti tetap sama: pasang, masuk, ambil, dan simpan', async () => {
+  const toko = memoryStore();
+  const layanan = { toko, lingkungan: env };
+  const awal = {
+    toko: { nama: 'Toko Uji' },
+    petugas: [{ id: 'p1', nama: 'Pemilik', peran: 'pemilik', pin: '' }],
+    barang: [{ id: 'b1', nama: 'Beras', stok: 2 }],
+    transaksi: [], barangMasuk: [], catatan: [], tutupKasir: [], tertahan: []
+  };
+
+  let hasil = await tangani({ aksi: 'keadaan' }, layanan);
+  assert.equal(body(hasil).terpasang, false);
+
+  hasil = await tangani({ aksi: 'pasang', kunci: 'salah', data: awal }, layanan);
+  assert.equal(hasil.statusCode, 403);
+  hasil = await tangani({ aksi: 'pasang', kunci: env.KASIR_KUNCI_PASANG, data: awal }, layanan);
+  assert.equal(hasil.statusCode, 200);
+
+  hasil = await tangani({ aksi: 'masuk', petugasId: 'p1', pin: '' }, layanan);
+  assert.equal(hasil.statusCode, 200);
+  const token = body(hasil).token;
+  assert.ok(token);
+
+  hasil = await tangani({ aksi: 'ambil', token }, layanan);
+  assert.equal(body(hasil).data.barang[0].stok, 2);
+
+  hasil = await tangani({
+    aksi: 'simpan', token,
+    data: { ...awal, barang: [{ id: 'b1', nama: 'Beras', stok: 7 }] }
+  }, layanan);
+  assert.equal(hasil.statusCode, 200);
+  assert.equal(body(hasil).data.barang[0].stok, 7);
+  assert.equal(body(hasil).data.petugas[0].pin, undefined);
+});
+
+class FakeD1Statement {
+  constructor(db, sql) { this.db = db; this.sql = sql; this.args = []; }
+  bind(...args) { this.args = args; return this; }
+  async first() {
+    const value = this.db.values.get(this.args[0]);
+    return value === undefined ? null : { value };
+  }
+  async run() { this.db.values.set(this.args[0], this.args[1]); return { success: true }; }
+}
+
+class FakeD1 {
+  constructor() { this.values = new Map(); }
+  prepare(sql) { return new FakeD1Statement(this, sql); }
+}
+
+test('Worker menolak origin asing dan impor tidak menimpa data', async () => {
+  const cf = { ...env, DB: new FakeD1() };
+  const data = {
+    toko: { nama: 'Toko Uji' },
+    petugas: [{ id: 'p1', nama: 'Pemilik', peran: 'pemilik', pin: '' }],
+    barang: [{ id: 'b1', nama: 'Beras', stok: 2 }], transaksi: []
+  };
+  const request = (origin, payload) => new Request('https://uji.workers.dev/admin/import', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Origin: origin, 'X-Migration-Secret': env.MIGRATION_SECRET },
+    body: JSON.stringify(payload)
+  });
+
+  let response = await worker.fetch(request('https://kasir-manjadda.netlify.app', { data }), cf);
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get('Access-Control-Allow-Origin'), 'https://kasir-manjadda.netlify.app');
+
+  response = await worker.fetch(request('https://jahat.example', { data }), cf);
+  assert.equal(response.status, 409);
+  assert.equal(response.headers.get('Access-Control-Allow-Origin'), null);
+});

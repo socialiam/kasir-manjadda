@@ -124,26 +124,26 @@ function sidikCocok(pin, tersimpan) {
    Ditandatangani dengan rahasia yang hanya ada di server, jadi tidak bisa
    dibuat-buat dari browser. Isinya terbuka dan memang tidak rahasia: siapa
    dan sampai kapan. */
-function rahasia() {
-  const r = process.env.KASIR_RAHASIA;
+function rahasia(lingkungan = process.env) {
+  const r = lingkungan.KASIR_RAHASIA;
   if (!r || r.length < 24) throw new Error('KASIR_RAHASIA belum dipasang di Netlify');
   return r;
 }
 
-function buatToken(petugasId, peran) {
+function buatToken(petugasId, peran, lingkungan = process.env) {
   const sampai = Date.now() + UMUR_TOKEN_JAM * 3600 * 1000;
   const isi = `${petugasId}.${peran}.${sampai}`;
-  const tanda = crypto.createHmac('sha256', rahasia()).update(isi).digest('hex');
+  const tanda = crypto.createHmac('sha256', rahasia(lingkungan)).update(isi).digest('hex');
   return `${Buffer.from(isi).toString('base64url')}.${tanda}`;
 }
 
-function bacaToken(token) {
+function bacaToken(token, lingkungan = process.env) {
   if (!token) return null;
   const [bagian, tanda] = String(token).split('.');
   if (!bagian || !tanda) return null;
   let isi;
   try { isi = Buffer.from(bagian, 'base64url').toString('utf8'); } catch (e) { return null; }
-  const benar = crypto.createHmac('sha256', rahasia()).update(isi).digest('hex');
+  const benar = crypto.createHmac('sha256', rahasia(lingkungan)).update(isi).digest('hex');
   const a = Buffer.from(tanda, 'hex');
   const b = Buffer.from(benar, 'hex');
   if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
@@ -304,8 +304,9 @@ function catatGagal(p) {
 /* ============================================================ */
 
 /** Inti pintu, terpisah dari bentuk HTTP-nya supaya bisa diuji langsung. */
-export async function tangani(minta) {
-  const toko = simpanan();
+export async function tangani(minta, layanan = {}) {
+  const toko = layanan.toko || simpanan();
+  const lingkungan = layanan.lingkungan || process.env;
 
   try {
     /* --- apakah toko ini sudah dipasang? Tidak ada rahasia di jawabannya,
@@ -323,7 +324,7 @@ export async function tangani(minta) {
     /* --- pemasangan pertama. Hanya sekali seumur hidup toko ini, dan
            menuntut kunci yang hanya ada di pengaturan Netlify. */
     if (minta.aksi === 'pasang') {
-      const kunci = process.env.KASIR_KUNCI_PASANG;
+      const kunci = lingkungan.KASIR_KUNCI_PASANG;
       if (!kunci || kunci.length < 12) return jawab(500, { galat: 'KASIR_KUNCI_PASANG belum dipasang' });
       if (minta.kunci !== kunci) return jawab(403, { galat: 'Kunci pemasangan salah' });
       const ada = await toko.get(KUNCI_DATA, { type: 'json' });
@@ -366,14 +367,14 @@ export async function tangani(minta) {
         await toko.setJSON(KUNCI_DATA, data);
       }
       return jawab(200, {
-        token: buatToken(p.id, p.peran),
+        token: buatToken(p.id, p.peran, lingkungan),
         petugas: { id: p.id, nama: p.nama, peran: p.peran },
         versi: data.versi || 1
       });
     }
 
     /* --- semua di bawah ini menuntut token yang sah --- */
-    const giliran = bacaToken(minta.token);
+    const giliran = bacaToken(minta.token, lingkungan);
     if (!giliran) return jawab(401, { galat: 'Giliran sudah habis, masuk lagi dengan PIN' });
 
     if (minta.aksi === 'ambil') {

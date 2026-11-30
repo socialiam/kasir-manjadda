@@ -1,0 +1,16 @@
+name = "kasir-manjadda-api-staging"
+main = "cloudflare/worker.mjs"
+# Cloudflare memvalidasi tanggal ini menurut UTC; Jakarta sudah masuk
+# 30 November saat pusat Cloudflare masih 29 November.
+compatibility_date = "2026-11-29"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+
+[vars]
+ALLOWED_ORIGINS = "https://kasir-manjadda.netlify.app"
+MIGRATION_ENABLED = "false"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "kasir-manjadda-staging"
+database_id = "7cd84f58-d3ff-49aa-88d5-73cf3558852d"
