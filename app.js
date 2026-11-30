@@ -648,7 +648,7 @@ function kunciKasir() {
 function gambarLayarMasuk() {
   $('#judul-masuk').textContent = db.toko.nama || 'Kasir Toko';
   $('#judul-jenis').textContent = db.toko.jenis || '';
-  $('#logo-toko').textContent = inisial(db.toko.nama || 'Toko');
+  $('#logo-toko img').alt = `Logo ${db.toko.nama || 'Toko'}`;
   const kotak = $('#pilihan-petugas');
   kotak.innerHTML = '';
   db.petugas.forEach(p => {
@@ -851,7 +851,7 @@ function mintaPinPetugas(p) {
 
 function gambarLayarKunci() {
   const p = petugasMenunggu;
-  $('#kunci-logo').textContent = inisial(p?.nama || 'P');
+  $('#kunci-logo img').alt = `Logo ${db.toko.nama || 'Toko'}`;
   $('#kunci-nama').textContent = p?.nama || '';
   $('#kunci-jenis').textContent = p ? `${labelPeran(p)} · ${db.toko.nama || ''}` : '';
   /* Sengaja TIDAK menuliskan angkanya. Dulu baris ini mengumumkan 123456

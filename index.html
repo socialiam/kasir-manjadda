@@ -6,11 +6,16 @@
 <title>Kasir Toko Man Jadda Wajada Kubu</title>
 <meta name="theme-color" content="#4f46e5">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="ikon-192.png">
-<link rel="apple-touch-icon" href="ikon-192.png">
+<link rel="icon" href="logo-manjadda-192.png">
+<link rel="apple-touch-icon" href="logo-manjadda-192.png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+
+<div id="layar-loading" class="layar-loading aktif" role="status" aria-live="polite" aria-label="Memuat aplikasi">
+  <img src="logo-manjadda.png" alt="" width="112" height="112">
+  <span>Memuat kasir...</span>
+</div>
 
 <div id="pemilih-bahasa" class="pemilih-bahasa" role="group" aria-label="Pilih bahasa">
   <button type="button" data-bahasa="id" class="aktif" aria-pressed="true">ID</button>
@@ -25,6 +30,7 @@
       <button class="tombol-ikon" data-beranda title="Kembali ke beranda" aria-label="Beranda">
         <svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.6V20a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V9.6"/><path d="M9.5 21v-6h5v6"/></svg>
       </button>
+      <img class="bilah-logo" src="logo-manjadda-192.png" alt="Logo Manjadda Wajada" width="40" height="40">
       <div>
         <div id="bilah-nama-toko" class="bilah-toko">Toko</div>
         <div id="bilah-petugas" class="bilah-kecil">Petugas</div>
@@ -46,7 +52,7 @@
     <!-- ====== LAYAR KUNCI ====== -->
     <section id="layar-kunci" class="layar">
       <div class="kunci-kotak">
-        <div class="logo" id="kunci-logo">TM</div>
+        <div class="logo" id="kunci-logo"><img src="logo-manjadda.png" alt="Logo Manjadda Wajada"></div>
         <h1 id="kunci-nama">Toko Man Jadda Wajada Kubu</h1>
         <p class="lemah" id="kunci-jenis"></p>
         <p class="lemah kecil" style="margin-top:14px">Masukkan PIN Anda</p>
@@ -65,7 +71,7 @@
     <!-- ====== LAYAR MASUK ====== -->
     <section id="layar-masuk" class="layar aktif">
       <div class="masuk-kotak">
-        <div class="logo" id="logo-toko">TM</div>
+        <div class="logo" id="logo-toko"><img src="logo-manjadda.png" alt="Logo Manjadda Wajada"></div>
         <h1 id="judul-masuk">Toko Man Jadda Wajada Kubu</h1>
         <p id="judul-jenis" class="lemah"></p>
         <!-- Layar ini tidak dipakai lagi dalam pemakaian biasa: membuka kasir
@@ -513,6 +519,11 @@
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 }
+/* Loading hanya menutupi fase awal pemuatan aset. Batas pengaman memastikan
+   halaman tetap terbuka jika peristiwa load dari browser terlambat. */
+const tutupLoading = () => document.getElementById('layar-loading')?.classList.remove('aktif');
+window.addEventListener('load', () => setTimeout(tutupLoading, 280));
+setTimeout(tutupLoading, 8000);
 </script>
 </body>
 </html>
