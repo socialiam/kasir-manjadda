@@ -37,7 +37,21 @@ function gambarBarang() {
   const q = $('#cari').value.trim().toLowerCase();
   const daftar = data.barang.filter(b => (kategoriAktif === 'Semua' || kategoriBarang(b) === kategoriAktif)
     && [b.nama, b.deskripsi, b.merek, b.tipe].join(' ').toLowerCase().includes(q));
-  $('#status').textContent = daftar.length ? `${daftar.length} barang ditemukan` : 'Tidak ada barang yang cocok.';
+  const belumAdaPajangan = data.barang.length === 0;
+  $('#status').textContent = daftar.length ? `${daftar.length} barang dapat dilihat`
+    : (belumAdaPajangan ? 'Etalase sedang disiapkan oleh pemilik toko.' : 'Belum ada barang yang cocok dengan pencarian Anda.');
+  if (!daftar.length) {
+    const judul = belumAdaPajangan ? 'Barang pilihan akan segera hadir' : 'Barang belum ditemukan';
+    const keterangan = belumAdaPajangan
+      ? 'Pemilik toko sedang memilih barang yang akan dipajang. Anda tetap dapat menanyakan kebutuhan sekarang melalui WhatsApp.'
+      : 'Coba kata pencarian lain, atau tanyakan langsung kepada Bpk Kamal melalui WhatsApp.';
+    $('#grid').innerHTML = `<article class="katalog-kosong">
+      <div class="kosong-ikon" aria-hidden="true">${ikonBarang({ nama: 'etalase toko' })}</div>
+      <div><span class="eyebrow">KATALOG PUBLIK</span><h3>${judul}</h3><p>${keterangan}</p></div>
+      <a class="tombol-wa" href="${aman(tautanWa(pesanUmum()))}">Tanyakan barang lewat WhatsApp</a>
+    </article>`;
+    return;
+  }
   $('#grid').innerHTML = daftar.map(b => `<article class="produk">
       <div class="gambar">${ikonBarang(b)}</div><div class="produk-isi">
       <span class="tersedia ${b.tersedia ? '' : 'habis'}">${b.tersedia ? 'Tersedia · pastikan lewat WhatsApp' : 'Tanyakan ketersediaan'}</span>

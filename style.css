@@ -462,6 +462,9 @@ label .input, label select{ margin-top:6px; font-weight:500; color:var(--teks); 
 .jual-tata{ display:grid; grid-template-columns:1.32fr 1fr; gap:18px; align-items:start; }
 .kolom-kanan{ position:sticky; top:78px; max-height:calc(100vh - 96px); display:flex; flex-direction:column; }
 .panel-pilih{ padding:16px; }
+.penanda-kasir-internal{display:flex;align-items:center;gap:10px;margin-bottom:12px;padding:10px 13px;border:1px solid color-mix(in srgb,var(--utama) 24%,var(--garis));border-radius:12px;background:var(--sorot);font-size:12.5px}
+.penanda-kasir-internal b{color:var(--utama);white-space:nowrap}.penanda-kasir-internal span{color:var(--lemah)}
+@media(max-width:650px){.penanda-kasir-internal{align-items:flex-start;flex-direction:column;gap:2px}}
 
 /* kotak cari besar dengan ikon dan petunjuk tombol */
 .cari-jual{ position:relative; display:flex; align-items:center; }
