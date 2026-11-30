@@ -7,7 +7,7 @@
   <meta name="description" content="Katalog barang Toko Man Jadda Wajada Kubu. Tanyakan ketersediaan dan harga terbaik melalui WhatsApp.">
   <title>Katalog Man Jadda Wajada</title>
   <link rel="icon" href="../logo-manjadda-192.png">
-  <link rel="stylesheet" href="katalog.css?v=48">
+  <link rel="stylesheet" href="katalog.css?v=49">
 </head>
 <body>
   <header class="kepala">
@@ -26,12 +26,20 @@
       <div class="janji"><b>Tidak perlu akun</b><span>Tidak ada checkout yang membingungkan</span><b>Langsung ke pemilik toko</b><span>Harga dan pengambilan dibicarakan bersama</span></div>
     </section>
 
+    <section class="manfaat" aria-label="Cara belanja">
+      <div class="manfaat-lacak" aria-hidden="true"><span class="aktif"></span><span></span><span></span></div>
+      <div class="manfaat-slide aktif"><b>Lihat dulu, tanya kemudian</b><span>Pilih barang yang menarik tanpa perlu membuat akun.</span></div>
+      <div class="manfaat-slide"><b>Harga dibicarakan langsung</b><span>Sesuaikan jumlah dan kebutuhan bersama Bpk Kamal.</span></div>
+      <div class="manfaat-slide"><b>Ambil di toko</b><span>Lokasi dan waktu pengambilan disepakati melalui WhatsApp.</span></div>
+    </section>
+
     <section class="alat">
       <label class="cari"><span aria-hidden="true">⌕</span><input id="cari" type="search" placeholder="Cari baskom, piring, ukuran, atau merek…" autocomplete="off"></label>
       <div id="kategori" class="kategori" aria-label="Kategori barang"></div>
     </section>
 
     <div id="status" class="status">Memuat katalog…</div>
+    <div class="etalase-judul"><div><span class="eyebrow">ETALASE TOKO</span><h2>Pilihan barang untuk rumah</h2></div><span id="jumlah-terlihat" class="jumlah-terlihat"></span></div>
     <section id="grid" class="grid" aria-live="polite"></section>
 
     <section id="hubungi" class="hubungi">
@@ -55,8 +63,12 @@
     </form>
   </dialog>
 
-  <footer><span id="nama-footer">Toko Man Jadda Wajada Kubu</span><span>Katalog ini terpisah dari aplikasi kasir dan data internal toko.</span></footer>
-  <script src="../ikon-barang.js?v=48"></script>
-  <script src="katalog.js?v=48"></script>
+  <dialog id="detail-dialog">
+    <div class="detail-dalam"><button id="detail-tutup" class="tutup" type="button" aria-label="Tutup">×</button><div id="detail-isi"></div></div>
+  </dialog>
+
+  <footer><span id="nama-footer">Toko Man Jadda Wajada Kubu</span><span>Katalog ini terpisah dari aplikasi kasir dan data internal toko.</span><div class="tautan-footer"><a id="wa-footer" href="#">WhatsApp</a><a id="maps-footer" href="#" target="_blank" rel="noopener">Petunjuk lokasi</a></div></footer>
+  <script src="../ikon-barang.js?v=49"></script>
+  <script src="katalog.js?v=49"></script>
 </body>
 </html>

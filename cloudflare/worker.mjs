@@ -153,8 +153,6 @@ async function publicCatalog(env) {
       tipe: String(b.tipe || ''),
       satuan: String(b.satuan || 'pcs'),
       gambar: String(b.gambar || ''),
-      hargaMode: ['harga', 'mulai', 'tanya'].includes(b.hargaPublikMode) ? b.hargaPublikMode : 'harga',
-      harga: Number(b.hargaPublik) > 0 ? Number(b.hargaPublik) : Number(b.hargaJual) || 0,
       tersedia: b.stokDiperiksa === true && Number(b.stok) > 0
     }));
   return new Response(JSON.stringify({
