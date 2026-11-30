@@ -12,13 +12,14 @@
    ============================================================ */
 'use strict';
 
-const VERSI = 'kasir-manjadda-v8';
+const VERSI = 'kasir-manjadda-v9';
 const INTI = [
   './',
   'index.html',
   'style.css',
   'app.js',
   'awan.js',
+  'bahasa.js',
   'ikon-barang.js',
   'manifest.json',
   'ikon-192.png',

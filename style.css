@@ -83,6 +83,22 @@ body{
 }
 
 .aplikasi{ max-width:1200px; margin:0 auto; padding:0 16px 48px; }
+.pemilih-bahasa{
+  position:fixed; top:12px; right:14px; z-index:90;
+  display:flex; padding:3px; gap:2px;
+  border:1px solid var(--garis); border-radius:999px;
+  background:color-mix(in srgb, var(--kartu) 92%, transparent);
+  box-shadow:var(--bayang-1); backdrop-filter:blur(10px);
+}
+.pemilih-bahasa button{
+  border:0; border-radius:999px; padding:6px 9px; cursor:pointer;
+  background:transparent; color:var(--lemah); font:700 11px/1 inherit;
+}
+.pemilih-bahasa button.aktif{ background:var(--utama); color:#fff; }
+.pemilih-bahasa button:focus-visible{ outline:none; box-shadow:var(--cincin); }
+
+/* Sisakan ruang untuk pemilih bahasa tanpa menggeser susunan utama. */
+.bilah-kanan{ padding-right:78px; }
 .isi{ padding-top:20px; }
 .tersembunyi{ display:none !important; }
 
@@ -839,6 +855,8 @@ label .input, label select{ margin-top:6px; font-weight:500; color:var(--teks); 
 @media (max-width:560px){
   body{ font-size:15px; }
   .aplikasi{ padding:0 12px 34px; }
+  .pemilih-bahasa{ top:8px; right:8px; }
+  .bilah-kanan{ padding-right:66px; }
   .bilah-atas{ margin:0 -12px; padding:10px 12px; }
   .kartu{ padding:15px; border-radius:16px; }
   h1{ font-size:25px; }

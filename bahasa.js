@@ -1,0 +1,161 @@
+/* ============================================================
+   BAHASA ANTARMUKA
+   Indonesia tetap menjadi bahasa awal. Pilihan hanya tersimpan di
+   perangkat/browser dan tidak pernah masuk ke data toko.
+   ============================================================ */
+'use strict';
+
+(() => {
+  const KUNCI = 'kasirToko.bahasa';
+  const EN = new Map(Object.entries({
+    'Kembali ke beranda': 'Back to home',
+    'Beranda': 'Home',
+    'Petugas': 'Staff',
+    'Kunci Kasir': 'Lock Register',
+    'Masukkan PIN Anda': 'Enter your PIN',
+    'Lupa PIN?': 'Forgot PIN?',
+    'Siapa yang jaga toko hari ini?': 'Who is managing the store today?',
+    'JUAL BARANG': 'SELL ITEMS',
+    'Layani pembeli, hitung kembalian': 'Serve customers and calculate change',
+    'DAFTAR BARANG': 'ITEM LIST',
+    'Nama, harga, stok, gambar': 'Names, prices, stock and images',
+    'BARANG MASUK': 'STOCK IN',
+    'Kiriman pemasok, tambah stok': 'Supplier deliveries and stock additions',
+    'LAPORAN': 'REPORTS',
+    'Omzet, untung, barang terlaris': 'Revenue, profit and best sellers',
+    'TUTUP KASIR': 'CLOSE REGISTER',
+    'Hitung uang laci, cari selisih': 'Count the drawer and find differences',
+    'BUKU CATATAN': 'ACTIVITY LOG',
+    'Siapa mengubah apa dan kapan': 'Who changed what and when',
+    'PENGATURAN': 'SETTINGS',
+    'Toko, petugas, cadangan data': 'Store, staff and data backups',
+    'Jual Barang': 'Sell Items',
+    'Ditahan': 'Held',
+    'Keranjang': 'Cart',
+    'Keranjang masih kosong.\nPilih barang di sebelah untuk menambah.': 'Your cart is empty.\nSelect an item to add it.',
+    'Subtotal': 'Subtotal',
+    'Diskon': 'Discount',
+    'TOTAL': 'TOTAL',
+    'Uang diterima': 'Cash received',
+    'KEMBALIAN': 'CHANGE',
+    'SELESAI & CETAK': 'COMPLETE & PRINT',
+    'Lihat & Bayar': 'View & Pay',
+    'Daftar Barang': 'Item List',
+    'Isi Cepat Banyak Barang': 'Bulk Add Items',
+    'Unduh Daftar': 'Download List',
+    'Tambah Barang': 'Add Item',
+    'Urutkan': 'Sort',
+    'Semua': 'All',
+    'Stok menipis': 'Low stock',
+    'Stok habis': 'Out of stock',
+    'Belum ada harga': 'No price',
+    'Barang Masuk': 'Stock In',
+    'Barang': 'Item',
+    'Jumlah masuk': 'Quantity received',
+    'Supplier': 'Supplier',
+    'Simpan Barang Masuk': 'Save Stock In',
+    'Laporan': 'Reports',
+    'Hari ini': 'Today',
+    'Minggu ini': 'This week',
+    'Bulan ini': 'This month',
+    'Omzet': 'Revenue',
+    'Untung': 'Profit',
+    'Transaksi': 'Transactions',
+    'Tutup Kasir': 'Close Register',
+    'Buku Catatan': 'Activity Log',
+    'Pengaturan': 'Settings',
+    'Data Bersama': 'Shared Data',
+    'Cadangan Data': 'Data Backup',
+    'Unduh Cadangan': 'Download Backup',
+    'Pulihkan Cadangan': 'Restore Backup',
+    'Mulai dari Nol': 'Start Fresh',
+    'Ulangi Panduan Awal': 'Restart Setup Guide',
+    'Hapus Semua Barang': 'Delete All Items',
+    'Hapus Semua Data': 'Delete All Data',
+    'Batal': 'Cancel',
+    'Simpan': 'Save',
+    'Tutup': 'Close',
+    'Hapus': 'Delete',
+    'Ubah': 'Edit',
+    'Cetak': 'Print',
+    'Cari': 'Search',
+    'Nama': 'Name',
+    'Harga': 'Price',
+    'Stok': 'Stock',
+    'Jumlah': 'Quantity',
+    'Catatan': 'Notes'
+  }));
+
+  const PLACEHOLDER = {
+    'Ketik nama atau pindai barcode, lalu Enter': 'Type a name or scan a barcode, then press Enter',
+    'Cari nama atau kode barang...': 'Search item name or code...'
+  };
+
+  let bahasa = localStorage.getItem(KUNCI) === 'en' ? 'en' : 'id';
+  const asli = new WeakMap();
+  const atributAsli = new WeakMap();
+  let menerapkan = false;
+
+  function terjemahkanTeks(node) {
+    if (node.nodeType !== Node.TEXT_NODE || !node.parentElement) return;
+    if (node.parentElement.closest('script,style,#area-cetak')) return;
+    if (!asli.has(node)) asli.set(node, node.nodeValue);
+    const sumber = asli.get(node);
+    if (bahasa === 'id') { node.nodeValue = sumber; return; }
+    const bersih = sumber.trim();
+    const hasil = EN.get(bersih);
+    if (hasil) node.nodeValue = sumber.replace(bersih, hasil);
+  }
+
+  function terjemahkanElemen(el) {
+    if (!(el instanceof Element)) return;
+    if (!atributAsli.has(el)) atributAsli.set(el, {
+      placeholder: el.getAttribute('placeholder'),
+      title: el.getAttribute('title'),
+      aria: el.getAttribute('aria-label')
+    });
+    const a = atributAsli.get(el);
+    for (const [nama, nilai] of Object.entries(a)) {
+      const attr = nama === 'aria' ? 'aria-label' : nama;
+      if (nilai === null) continue;
+      el.setAttribute(attr, bahasa === 'en' ? (PLACEHOLDER[nilai] || EN.get(nilai) || nilai) : nilai);
+    }
+    el.childNodes.forEach(terjemahkanTeks);
+    el.querySelectorAll('*').forEach(x => x.childNodes.forEach(terjemahkanTeks));
+  }
+
+  function terapkan() {
+    menerapkan = true;
+    document.documentElement.lang = bahasa;
+    document.title = bahasa === 'en' ? 'Man Jadda Wajada Kubu Point of Sale' : 'Kasir Toko Man Jadda Wajada Kubu';
+    terjemahkanElemen(document.body);
+    document.querySelectorAll('[data-bahasa]').forEach(btn => {
+      const aktif = btn.dataset.bahasa === bahasa;
+      btn.classList.toggle('aktif', aktif);
+      btn.setAttribute('aria-pressed', String(aktif));
+    });
+    menerapkan = false;
+  }
+
+  document.querySelectorAll('[data-bahasa]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      bahasa = btn.dataset.bahasa;
+      localStorage.setItem(KUNCI, bahasa);
+      terapkan();
+    });
+  });
+
+  new MutationObserver(perubahan => {
+    if (menerapkan) return;
+    menerapkan = true;
+    perubahan.forEach(p => {
+      p.addedNodes.forEach(n => {
+        if (n.nodeType === Node.TEXT_NODE) terjemahkanTeks(n);
+        else if (n.nodeType === Node.ELEMENT_NODE) terjemahkanElemen(n);
+      });
+    });
+    menerapkan = false;
+  }).observe(document.body, { childList: true, subtree: true });
+
+  terapkan();
+})();

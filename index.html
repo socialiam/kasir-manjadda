@@ -12,6 +12,11 @@
 </head>
 <body>
 
+<div id="pemilih-bahasa" class="pemilih-bahasa" role="group" aria-label="Pilih bahasa">
+  <button type="button" data-bahasa="id" class="aktif" aria-pressed="true">ID</button>
+  <button type="button" data-bahasa="en" aria-pressed="false">EN</button>
+</div>
+
 <div class="aplikasi">
 
   <!-- ====== BILAH ATAS ====== -->
@@ -502,6 +507,7 @@
      terpisah: kalau berkas ini gagal, kasir tetap bekerja seperti biasa
      dengan simpanan di perangkat sendiri. -->
 <script src="awan.js"></script>
+<script src="bahasa.js"></script>
 <script>
 /* Penyimpan luring: kasir tetap bisa dibuka walau internet mati. */
 if ('serviceWorker' in navigator) {
