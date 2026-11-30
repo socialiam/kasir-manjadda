@@ -88,6 +88,10 @@ async function mulai() {
     $('#alamat-toko').textContent = data.toko.alamat || 'Kubu, Rokan Hilir';
     const wa = tautanWa(pesanUmum());
     $('#wa-atas').href = $('#wa-umum').href = $('#wa-footer').href = wa;
+    const nomor = nomorWa(data.toko.whatsapp);
+    // QR dibundel lokal agar nomor WhatsApp tidak dikirim ke layanan pihak ketiga.
+    // Jika nomor toko diganti, QR disembunyikan sampai dibuat ulang dari Pengaturan.
+    if (nomor !== '6281371897171') $('#qr-wa').closest('.qr-wa').hidden = true;
     const alamat = data.toko.alamat || 'Pasar Pelita Kubu, Rokan Hilir';
     $('#maps-footer').href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(alamat)}`;
     gambarKategori(); gambarBarang();
