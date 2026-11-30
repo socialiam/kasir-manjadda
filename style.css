@@ -753,8 +753,21 @@ label .input, label select{ margin-top:6px; font-weight:500; color:var(--teks); 
 .baris-pilih-opname{width:100%;border:0;background:transparent;color:var(--teks);font:inherit;text-align:left;cursor:pointer}
 .baris-pilih-opname:hover{background:var(--sorot)}
 .kartu-katalog-pengaturan{display:flex;align-items:center;justify-content:space-between;gap:20px}
+.ajakan-katalog-admin{margin-top:14px;display:flex;align-items:center;justify-content:space-between;gap:24px;border-left:4px solid #087f5b}
+.ajakan-katalog-admin h3{margin:8px 0 4px}.aksi-katalog-beranda{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.kepala-katalog-admin{position:sticky;top:8px;z-index:4;box-shadow:var(--bayang-2)}
+.katalog-alat{display:grid;grid-template-columns:minmax(240px,1fr) minmax(170px,240px);margin-top:14px}
+.aksi-banyak-katalog{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.daftar-katalog-admin{display:grid;gap:10px;margin-top:14px}
+.baris-katalog-admin{display:grid;grid-template-columns:56px minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:12px 14px;background:var(--kartu);border:1px solid var(--garis);border-radius:14px}
+.baris-katalog-admin.tayang{border-color:color-mix(in srgb,#087f5b 45%,var(--garis));box-shadow:inset 4px 0 #087f5b}
+.ikon-katalog-admin{width:48px;height:48px}.ikon-katalog-admin .ikon-barang{width:48px;height:48px}
+.isi-katalog-admin{display:flex;min-width:0;flex-direction:column;gap:3px}.isi-katalog-admin b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.isi-katalog-admin span{font-size:12.5px;color:var(--lemah)}
+.saklar-katalog{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap}.saklar-katalog input{width:20px;height:20px;accent-color:#087f5b}
+.pratinjau-katalog-ringkas{display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;background:var(--kartu-2);margin-bottom:12px}.pratinjau-katalog-ringkas .ikon-barang{width:54px;height:54px}
 @media(max-width:900px){.menu-grid-utama{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){.kelompok-judul{align-items:flex-start;flex-direction:column;gap:2px}.menu-grid-utama{grid-template-columns:1fr}.kepala-opname,.kartu-katalog-pengaturan{flex-direction:column}}
+@media(max-width:700px){.baris-katalog-admin{grid-template-columns:48px minmax(0,1fr)}.baris-katalog-admin .saklar-katalog,.baris-katalog-admin .tombol{grid-column:2}.katalog-alat{grid-template-columns:1fr}.kepala-katalog-admin{position:static}}
+@media(max-width:600px){.kelompok-judul{align-items:flex-start;flex-direction:column;gap:2px}.menu-grid-utama{grid-template-columns:1fr}.kepala-opname,.kartu-katalog-pengaturan,.ajakan-katalog-admin{align-items:stretch;flex-direction:column}.aksi-katalog-beranda{justify-content:stretch}.aksi-katalog-beranda>*{flex:1;text-align:center}}
 
 .kosong{
   text-align:center; color:var(--lemah); padding:26px 12px; font-size:14.5px;

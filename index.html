@@ -147,7 +147,49 @@
         </button>
         </div>
       </details>
+      <div class="kartu ajakan-katalog-admin">
+        <div>
+          <span class="lencana lencana-baik">Terpisah dari data internal</span>
+          <h3>Etalase untuk pembeli</h3>
+          <p class="lemah">Pilih barang yang boleh dilihat publik. Pembeli bertanya dan menyepakati harga lewat WhatsApp.</p>
+          <div id="ringkas-katalog-beranda" class="kecil"></div>
+        </div>
+        <div class="aksi-katalog-beranda">
+          <button class="tombol tombol-utama" data-buka="layar-atur-katalog">Atur Katalog</button>
+          <a class="tombol tombol-netral" href="katalog/" target="_blank" rel="noopener">Lihat sebagai Pembeli</a>
+        </div>
+      </div>
       <div id="catatan-beranda"></div>
+    </section>
+
+    <!-- ====== PENGELOLAAN KATALOG PUBLIK ====== -->
+    <section id="layar-atur-katalog" class="layar">
+      <div class="judul-layar">
+        <button class="tombol tombol-netral kecil" data-beranda>&larr; Beranda</button>
+        <div><h2>Atur Katalog Publik</h2><p class="lemah kecil">Hanya barang yang Anda tampilkan di sini yang dapat dilihat pembeli.</p></div>
+        <a class="tombol tombol-netral kecil" href="katalog/" target="_blank" rel="noopener">Lihat sebagai Pembeli</a>
+      </div>
+
+      <div class="kartu kepala-katalog-admin">
+        <div id="ringkas-katalog-admin"></div>
+        <div class="baris-alat katalog-alat">
+          <input id="cari-katalog-admin" class="input" type="search" placeholder="Cari nama, merek, ukuran, atau kode...">
+          <select id="saring-katalog-admin" class="input">
+            <option value="semua">Semua barang</option>
+            <option value="belum">Belum dipajang</option>
+            <option value="tayang">Sudah dipajang</option>
+            <option value="tersedia">Stok tersedia</option>
+          </select>
+        </div>
+        <div class="aksi-banyak-katalog">
+          <button id="btn-tampilkan-hasil-katalog" class="tombol tombol-utama kecil">Tampilkan hasil pencarian</button>
+          <button id="btn-sembunyikan-hasil-katalog" class="tombol tombol-netral kecil">Sembunyikan hasil pencarian</button>
+        </div>
+        <p class="lemah kecil">Tombol di atas hanya memengaruhi barang yang sedang terlihat dalam hasil pencarian. Harga modal, supplier, jumlah stok, transaksi, dan laporan tidak pernah ditampilkan kepada publik.</p>
+      </div>
+
+      <div id="daftar-katalog-admin" class="daftar-katalog-admin"></div>
+      <div id="katalog-admin-kosong" class="kosong tersembunyi"></div>
     </section>
 
     <!-- ====== JUAL ====== -->
@@ -538,7 +580,10 @@
             Anda pilih, lalu bertanya atau membeli lewat WhatsApp.</p>
           <div id="ringkas-katalog" class="lemah kecil"></div>
         </div>
-        <a class="tombol tombol-netral" href="katalog/" target="_blank" rel="noopener">Lihat Katalog Publik</a>
+        <div class="aksi-katalog-beranda">
+          <button class="tombol tombol-utama" data-buka="layar-atur-katalog">Atur Katalog</button>
+          <a class="tombol tombol-netral" href="katalog/" target="_blank" rel="noopener">Lihat sebagai Pembeli</a>
+        </div>
       </div>
 
       <div class="kartu">

@@ -116,7 +116,7 @@ const KUNCI_SIMPAN = 'kasirToko.v1';
    benar-benar yang terbaru: angkanya terlihat di layar Pengaturan paling bawah.
    Kalau angka di layar tidak sama dengan yang disebutkan, berarti browser masih
    memakai simpanan lama dan perlu dimuat ulang dengan Ctrl+Shift+R. */
-const VERSI_APLIKASI = '30 November 2026 - pembaruan 47 (internal dan katalog dipisahkan)';
+const VERSI_APLIKASI = '30 November 2026 - pembaruan 48 (pengelolaan katalog publik)';
 
 /** Isi awal saat aplikasi pertama kali dibuka. Semua bisa diubah dari dalam aplikasi. */
 function dataAwal() {
@@ -589,7 +589,7 @@ const labelPeran = () => 'Pemilik';   // hanya ada satu peran sekarang
 const bolehPemilik = () => !!petugasSekarang;
 
 /** Layar yang hanya boleh dibuka pemilik. */
-const LAYAR_PEMILIK = ['layar-pengaturan', 'layar-catatan'];
+const LAYAR_PEMILIK = ['layar-pengaturan', 'layar-catatan', 'layar-atur-katalog'];
 
 /* ----- buku catatan -----
    Catatan hanya ditambah, tidak pernah diubah. Dibatasi 3.000 baris terakhir
@@ -630,6 +630,7 @@ const saatTampil = {
     gambarPilihanKeluar(); gambarRiwayatKeluar(); perbaruiRingkasKeluar();
   },
   'layar-stok-opname': () => gambarStokOpname(),
+  'layar-atur-katalog': () => gambarAturKatalog(),
   'layar-laporan': () => gambarLaporan(),
   'layar-tutup-kasir': () => gambarTutupKasir(),
   'layar-catatan': () => gambarCatatan(),
@@ -1289,6 +1290,7 @@ function gambarBeranda() {
       Buka <b>Pengaturan &rarr; Unduh Cadangan</b> supaya catatan toko aman.</div>`);
   }
   $('#catatan-beranda').innerHTML = catatan.join('');
+  ringkasanKatalog();
 }
 
 
@@ -3058,6 +3060,131 @@ function petunjukLupaPin() {
   });
 }
 
+/* ========== KATALOG PUBLIK (DIKELOLA DARI AREA INTERNAL) ========== */
+
+function barangKatalogTersaring() {
+  const q = ($('#cari-katalog-admin')?.value || '').trim().toLowerCase();
+  const saring = $('#saring-katalog-admin')?.value || 'semua';
+  return db.barang.filter(b => {
+    const cocok = !q || [b.nama, b.merek, b.tipe, b.kode, b.alias, b.namaPublik]
+      .some(x => String(x || '').toLowerCase().includes(q));
+    if (!cocok) return false;
+    if (saring === 'belum') return !b.publik;
+    if (saring === 'tayang') return b.publik && b.statusBarang !== 'tidak-dijual';
+    if (saring === 'tersedia') return b.statusBarang !== 'tidak-dijual' && b.stokDiperiksa && b.stok > 0;
+    return true;
+  });
+}
+
+function ringkasanKatalog() {
+  const aktif = db.barang.filter(b => b.statusBarang !== 'tidak-dijual');
+  const tayang = aktif.filter(b => b.publik);
+  const teks = `<b>${angka(tayang.length)} dari ${angka(aktif.length)} barang dipajang untuk pembeli.</b>`;
+  if ($('#ringkas-katalog-beranda')) $('#ringkas-katalog-beranda').innerHTML = teks;
+  return { aktif, tayang, teks };
+}
+
+function gambarAturKatalog() {
+  const { aktif, tayang, teks } = ringkasanKatalog();
+  const hasil = barangKatalogTersaring();
+  $('#ringkas-katalog-admin').innerHTML = `${teks}<br><span class="lemah">${angka(aktif.length - tayang.length)} belum dipajang.</span>`;
+  $('#daftar-katalog-admin').innerHTML = hasil.slice(0, 200).map(b => {
+    const tidakDijual = b.statusBarang === 'tidak-dijual';
+    const tersedia = b.stokDiperiksa && b.stok > 0;
+    const mode = b.hargaPublikMode === 'tanya' ? 'Tanyakan harga'
+      : `${b.hargaPublikMode === 'mulai' ? 'Mulai ' : ''}${rupiah(b.hargaPublik || b.hargaJual || 0)}`;
+    return `<article class="baris-katalog-admin ${b.publik && !tidakDijual ? 'tayang' : ''}">
+      <div class="ikon-katalog-admin">${ikonBarang(b)}</div>
+      <div class="isi-katalog-admin">
+        <b>${aman(b.namaPublik || namaLengkap(b))}</b>
+        <span>${tidakDijual ? 'Tidak dijual lagi' : (tersedia ? 'Tersedia' : 'Ketersediaan perlu ditanyakan')} · ${aman(mode)}</span>
+      </div>
+      <label class="saklar-katalog" title="Tampilkan atau sembunyikan dari katalog pembeli">
+        <input type="checkbox" data-tayang-katalog="${b.id}" ${b.publik && !tidakDijual ? 'checked' : ''} ${tidakDijual ? 'disabled' : ''}>
+        <span>${b.publik && !tidakDijual ? 'Dipajang' : 'Tidak dipajang'}</span>
+      </label>
+      <button class="tombol tombol-netral kecil" data-edit-katalog="${b.id}">Atur tampilan</button>
+    </article>`;
+  }).join('');
+  $('#katalog-admin-kosong').classList.toggle('tersembunyi', hasil.length > 0);
+  $('#katalog-admin-kosong').textContent = hasil.length ? '' : 'Tidak ada barang yang cocok.';
+  if (hasil.length > 200) {
+    $('#katalog-admin-kosong').classList.remove('tersembunyi');
+    $('#katalog-admin-kosong').textContent = `Menampilkan 200 dari ${angka(hasil.length)} barang. Ketik nama barang agar hasil lebih khusus.`;
+  }
+}
+
+function ubahTayangKatalog(id, tayang) {
+  const b = cariBarang(id);
+  if (!b || b.statusBarang === 'tidak-dijual') return;
+  b.publik = !!tayang;
+  tandaiUbah(b, 'publik');
+  catat('barang', `${b.publik ? 'Menampilkan' : 'Menyembunyikan'} ${namaLengkap(b)} di katalog publik`);
+  simpanData();
+  gambarAturKatalog();
+  pesan(b.publik ? 'Barang ditampilkan di katalog.' : 'Barang disembunyikan dari katalog.', 'sukses');
+}
+
+async function ubahHasilKatalog(tayang) {
+  const hasil = barangKatalogTersaring().filter(b => b.statusBarang !== 'tidak-dijual' && b.publik !== tayang);
+  if (!hasil.length) { pesan('Tidak ada barang yang perlu diubah.', 'info'); return; }
+  const tindakan = tayang ? 'tampilkan' : 'sembunyikan';
+  const ya = await konfirmasi(`${tayang ? 'Tampilkan' : 'Sembunyikan'} ${angka(hasil.length)} barang?`,
+    `Semua barang dalam hasil pencarian saat ini akan <b>${tindakan}</b> di katalog pembeli. Data internal tidak berubah.`,
+    `Ya, ${tindakan}`);
+  if (!ya) return;
+  hasil.forEach(b => { b.publik = tayang; tandaiUbah(b, 'publik'); });
+  catat('barang', `${tayang ? 'Menampilkan' : 'Menyembunyikan'} ${angka(hasil.length)} barang di katalog publik`);
+  simpanData();
+  gambarAturKatalog();
+  pesan(`${angka(hasil.length)} barang berhasil ${tayang ? 'ditampilkan' : 'disembunyikan'}.`, 'sukses');
+}
+
+function formTampilanKatalog(id) {
+  const b = cariBarang(id);
+  if (!b) return;
+  bukaModal({
+    judul: 'Tampilan untuk Pembeli',
+    isi: `<div class="pratinjau-katalog-ringkas">${ikonBarang(b)}<div><b>${aman(namaLengkap(b))}</b><br><span class="lemah kecil">Data internal barang tidak diubah dari halaman ini.</span></div></div>
+      <label class="cek-publik"><input id="ka-publik" type="checkbox" ${b.publik ? 'checked' : ''}> Tampilkan di katalog publik</label>
+      <div class="form-grid">
+        <label class="lebar-penuh">Nama untuk pembeli <span class="lemah kecil">(kosong = nama internal)</span>
+          <input id="ka-nama" class="input" value="${aman(b.namaPublik || '')}"></label>
+        <label class="lebar-penuh">Keterangan singkat
+          <input id="ka-deskripsi" class="input" value="${aman(b.deskripsiPublik || '')}" placeholder="Contoh: tersedia berbagai warna"></label>
+        <label>Harga yang ditampilkan
+          <select id="ka-mode" class="input">
+            <option value="tanya" ${b.hargaPublikMode === 'tanya' ? 'selected' : ''}>Tanyakan harga</option>
+            <option value="harga" ${b.hargaPublikMode !== 'tanya' && b.hargaPublikMode !== 'mulai' ? 'selected' : ''}>Tampilkan harga</option>
+            <option value="mulai" ${b.hargaPublikMode === 'mulai' ? 'selected' : ''}>Mulai dari</option>
+          </select></label>
+        <label>Harga publik <span class="lemah kecil">(kosong = harga jual)</span>
+          <input id="ka-harga" class="input uang" inputmode="numeric" value="${b.hargaPublik ? angka(b.hargaPublik) : ''}"></label>
+      </div>
+      <p class="lemah kecil" style="margin-top:12px">Pembeli akan memilih barang ini lalu mengirim pertanyaan melalui WhatsApp toko.</p>`,
+    aksi: [
+      { label: 'Batal', kelas: 'tombol-netral', saatKlik: tutupModal },
+      { label: 'Simpan Tampilan', kelas: 'tombol-utama', saatKlik: () => simpanTampilanKatalog(id) }
+    ]
+  });
+}
+
+function simpanTampilanKatalog(id) {
+  const b = cariBarang(id);
+  if (!b) return;
+  b.publik = $('#ka-publik').checked && b.statusBarang !== 'tidak-dijual';
+  b.namaPublik = $('#ka-nama').value.trim();
+  b.deskripsiPublik = $('#ka-deskripsi').value.trim();
+  b.hargaPublikMode = ['harga', 'mulai', 'tanya'].includes($('#ka-mode').value) ? $('#ka-mode').value : 'tanya';
+  b.hargaPublik = nilaiAngka($('#ka-harga'));
+  tandaiUbah(b, 'publik', 'namaPublik', 'deskripsiPublik', 'hargaPublikMode', 'hargaPublik');
+  catat('barang', `Mengatur tampilan katalog ${namaLengkap(b)}`);
+  simpanData();
+  tutupModal();
+  gambarAturKatalog();
+  pesan('Tampilan katalog disimpan.', 'sukses');
+}
+
 function gambarPengaturan() {
   $('#set-nama').value = db.toko.nama || '';
   $('#set-jenis').value = db.toko.jenis || '';
@@ -3070,6 +3197,7 @@ function gambarPengaturan() {
     (db.toko.whatsapp || db.toko.telepon
       ? 'Pertanyaan pembeli diarahkan ke WhatsApp toko.'
       : '<span class="lencana lencana-peringatan">Isi nomor WhatsApp agar pembeli dapat menghubungi toko.</span>');
+  ringkasanKatalog();
 
 
   /* Keterangan ini WAJIB menyesuaikan keadaan. Kalimat lamanya berkata data
@@ -3462,6 +3590,20 @@ function pasangPendengar() {
     $('#opname-barang').value = t.dataset.pilihOpname;
     perbaruiRingkasOpname();
     $('#opname-nyata').focus();
+  });
+
+  /* --- katalog publik: area pengelolaan khusus, terpisah dari stok --- */
+  $('#cari-katalog-admin').addEventListener('input', gambarAturKatalog);
+  $('#saring-katalog-admin').addEventListener('change', gambarAturKatalog);
+  $('#btn-tampilkan-hasil-katalog').onclick = () => ubahHasilKatalog(true);
+  $('#btn-sembunyikan-hasil-katalog').onclick = () => ubahHasilKatalog(false);
+  $('#daftar-katalog-admin').addEventListener('change', e => {
+    const saklar = e.target.closest('[data-tayang-katalog]');
+    if (saklar) ubahTayangKatalog(saklar.dataset.tayangKatalog, saklar.checked);
+  });
+  $('#daftar-katalog-admin').addEventListener('click', e => {
+    const edit = e.target.closest('[data-edit-katalog]');
+    if (edit) formTampilanKatalog(edit.dataset.editKatalog);
   });
 
   /* --- laporan --- */
