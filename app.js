@@ -1177,16 +1177,15 @@ function jelaskanKeadaanData() {
   const bersama = ada && awan.tersedia;
   const menunggu = ada && awan.adaYangBelumTerkirim;
   bukaModal({
-    judul: bersama ? 'Data bersama' : 'Perangkat ini saja',
+    judul: bersama ? 'Penyimpanan data' : 'Penyimpanan perangkat',
     isi: bersama
-      ? `<p>Data toko ini <b>satu untuk semua perangkat</b>. Barang yang diubah di sini
-           muncul juga di HP, dan sebaliknya.</p>
+      ? `<p>Data toko <b>tersimpan aman secara online</b>. Barang yang diubah di sini
+           dapat muncul juga di perangkat lain yang memakai toko ini.</p>
          <p style="margin-top:12px">${menunggu
-           ? '<b>Sekarang sedang menunggu sinyal.</b> Penjualan tetap tersimpan aman di perangkat ini dan akan terkirim sendiri begitu sinyal kembali. Tidak ada yang hilang.'
-           : 'Sekarang semuanya sudah selaras.'}</p>
-         <p class="lemah kecil" style="margin-top:12px">Kasir tetap bisa melayani pembeli walau sinyal hilang.</p>`
-      : `<p>Data toko ini <b>hanya tersimpan di perangkat ini</b>, tidak dibagi ke perangkat lain.
-           Yang diubah di sini tidak akan muncul di HP.</p>
+           ? '<b>Sedang menunggu sambungan.</b> Perubahan tetap tersimpan di perangkat ini dan akan diselaraskan otomatis.'
+           : 'Perubahan terakhir sudah tersimpan.'}</p>
+         <p class="lemah kecil" style="margin-top:12px">Ini bukan katalog publik. Pembeli tidak dapat melihat data internal toko.</p>`
+      : `<p>Data toko <b>tersimpan di perangkat ini</b> dan belum tersambung ke perangkat lain.</p>
          <p class="lemah kecil" style="margin-top:12px">Karena itu cadangan penting: kalau browser dibersihkan
            atau perangkatnya rusak, datanya ikut hilang. Pengaturan &rarr; Unduh Cadangan.</p>`,
     aksi: [{ label: 'Mengerti', kelas: 'tombol-utama', saatKlik: tutupModal }]

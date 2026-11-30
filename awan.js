@@ -1,7 +1,7 @@
 /* ============================================================
    DATA BERSAMA
 
-   Membuat satu data toko dipakai bersama oleh semua perangkat: diubah di
+   Menyimpan satu data toko agar dapat dipakai bersama oleh semua perangkat: diubah di
    komputer kasir, muncul di HP pemilik, dan sebaliknya.
 
    Dibuat sebagai berkas TERPISAH dengan sengaja. Kalau berkas ini gagal
@@ -123,21 +123,21 @@ function awanGambarPenanda() {
   if (!kotak) return;
   if (!awan.tersedia) {
     kotak.className = 'penanda-awan mati';
-    kotak.innerHTML = '<i></i><span class="hanya-besar">Perangkat ini saja</span>';
-    kotak.title = 'Data hanya tersimpan di perangkat ini, tidak dibagi ke perangkat lain.';
+    kotak.innerHTML = '<i></i><span class="hanya-besar">Tersimpan di perangkat</span>';
+    kotak.title = 'Data tersimpan di perangkat ini. Belum tersambung ke perangkat lain.';
     return;
   }
   if (awan.adaYangBelumTerkirim) {
     kotak.className = 'penanda-awan menunggu';
-    kotak.innerHTML = '<i></i><span class="hanya-besar">Menunggu sinyal</span>';
-    kotak.title = 'Penjualan tersimpan aman di perangkat ini dan akan terkirim sendiri begitu sinyal kembali.';
+    kotak.innerHTML = '<i></i><span class="hanya-besar">Menyimpan...</span>';
+    kotak.title = 'Data tersimpan aman dan sedang menunggu sambungan untuk diselaraskan.';
     return;
   }
   kotak.className = 'penanda-awan hidup';
-  kotak.innerHTML = '<i></i><span class="hanya-besar">Data bersama</span>';
+  kotak.innerHTML = '<i></i><span class="hanya-besar">Tersimpan aman</span>';
   kotak.title = awan.terakhirSelaras
-    ? 'Selaras dengan perangkat lain pada ' + awan.terakhirSelaras
-    : 'Selaras dengan perangkat lain.';
+    ? 'Data tersimpan aman dan diperbarui antarperangkat pada ' + awan.terakhirSelaras
+    : 'Data tersimpan aman dan dapat diperbarui antarperangkat.';
 }
 
 /* ---------- menyatukan kiriman server ke data di perangkat ----------
