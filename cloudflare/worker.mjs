@@ -77,8 +77,7 @@ async function importBackup(request, env) {
   }), { status: 200, headers: JSON_HEADERS });
 }
 
-export default {
-  async fetch(request, env) {
+async function routeRequest(request, env) {
     const url = new URL(request.url);
     const cors = corsHeaders(request, env);
     if (request.method === 'OPTIONS') {
@@ -111,5 +110,43 @@ export default {
       status: result.statusCode,
       headers: { ...result.headers, ...cors }
     });
+}
+
+/**
+ * Satu objek untuk satu toko. Semua permintaan perubahan dilewatkan melalui
+ * antrean ini, sehingga dua perangkat yang menyimpan pada saat bersamaan
+ * tidak dapat membaca versi lama yang sama lalu saling menimpa di D1.
+ */
+export class KasirCoordinator {
+  constructor(_state, env) {
+    this.env = env;
+    this.tail = Promise.resolve();
+  }
+
+  fetch(request) {
+    const run = () => routeRequest(request, this.env);
+    const result = this.tail.then(run, run);
+    this.tail = result.then(() => undefined, () => undefined);
+    return result;
+  }
+}
+
+export default {
+  async fetch(request, env) {
+    /* Preflight tidak membaca/menulis data dan tidak perlu masuk antrean. */
+    if (request.method === 'OPTIONS') return routeRequest(request, env);
+
+    /* Impor hanya dibuka sesaat dengan dua kunci (variabel + secret), dan
+       dijalankan langsung agar perubahan konfigurasi sementara tidak
+       tertahan oleh instance koordinator dari deploy sebelumnya. */
+    if (new URL(request.url).pathname === '/admin/import') {
+      return routeRequest(request, env);
+    }
+
+    /* Fallback hanya untuk unit test yang menyuntikkan D1 palsu. Deploy
+       Cloudflare selalu mempunyai binding COORDINATOR. */
+    if (!env.COORDINATOR) return routeRequest(request, env);
+    const id = env.COORDINATOR.idFromName('toko-utama');
+    return env.COORDINATOR.get(id).fetch(request);
   }
 };

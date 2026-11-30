@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import test from 'node:test';
 import { tangani } from '../netlify/functions/kasir.mjs';
-import worker from '../cloudflare/worker.mjs';
+import worker, { KasirCoordinator } from '../cloudflare/worker.mjs';
 
 const env = {
   KASIR_RAHASIA: 'rahasia-pengujian-minimal-24-karakter',
@@ -105,6 +105,41 @@ test('Worker menolak origin asing dan impor tidak menimpa data', async () => {
   response = await worker.fetch(request('https://jahat.example', { data }), cf);
   assert.equal(response.status, 409);
   assert.equal(response.headers.get('Access-Control-Allow-Origin'), null);
+});
+
+test('koordinator mengantrekan dua penulisan yang tiba bersamaan', async () => {
+  const cf = { ...env, DB: new FakeD1() };
+  const coordinator = new KasirCoordinator(null, cf);
+  const call = payload => coordinator.fetch(new Request('https://uji.workers.dev/', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+  }));
+  const data = {
+    toko: { nama: 'Toko Serentak' },
+    petugas: [{ id: 'p1', nama: 'Pemilik', peran: 'pemilik', pin: '' }],
+    barang: [{ id: 'b1', nama: 'Beras', stok: 2, hargaJual: 12000 }],
+    transaksi: [], barangMasuk: [], catatan: [], tutupKasir: [], tertahan: []
+  };
+  let response = await coordinator.fetch(new Request('https://uji.workers.dev/admin/import', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Migration-Secret': env.MIGRATION_SECRET },
+    body: JSON.stringify({ data })
+  }));
+  assert.equal(response.status, 200);
+  response = await call({ aksi: 'masuk', petugasId: 'p1', pin: '' });
+  const token = (await response.json()).token;
+
+  const [a, b] = await Promise.all([
+    call({ aksi: 'kirimPerubahan', token, dariVersi: 1,
+      perubahan: { barang: [{ id: 'b1', stok: 9, _ubah: ['stok'] }] } }),
+    call({ aksi: 'kirimPerubahan', token, dariVersi: 1,
+      perubahan: { barang: [{ id: 'b1', hargaJual: 17000, _ubah: ['hargaJual'] }] } })
+  ]);
+  assert.equal(a.status, 200);
+  assert.equal(b.status, 200);
+  response = await call({ aksi: 'ambil', token });
+  const barang = (await response.json()).data.barang[0];
+  assert.equal(barang.stok, 9);
+  assert.equal(barang.hargaJual, 17000);
 });
 
 test('PIN diperiksa di server, kesalahan pulih, dan rahasia tidak bocor', async () => {

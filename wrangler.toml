@@ -15,3 +15,11 @@ PIN_CHANGE_ENABLED = "false"
 binding = "DB"
 database_name = "kasir-manjadda-staging"
 database_id = "7cd84f58-d3ff-49aa-88d5-73cf3558852d"
+
+[[durable_objects.bindings]]
+name = "COORDINATOR"
+class_name = "KasirCoordinator"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["KasirCoordinator"]
