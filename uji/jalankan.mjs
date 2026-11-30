@@ -107,6 +107,33 @@ test('Worker menolak origin asing dan impor tidak menimpa data', async () => {
   assert.equal(response.headers.get('Access-Control-Allow-Origin'), null);
 });
 
+test('katalog publik hanya mengirim bidang aman dan barang yang dipilih', async () => {
+  const cf = { ...env, DB: new FakeD1() };
+  const data = {
+    toko: { nama: 'Toko Uji', alamat: 'Kubu', whatsapp: '08123', rahasia: 'jangan-keluar' },
+    petugas: [{ id: 'p1', nama: 'Pemilik', pin: 'rahasia-pin' }],
+    barang: [
+      { id: 'b1', nama: 'Baskom', publik: true, stokDiperiksa: true, stok: 3,
+        hargaBeli: 5000, hargaJual: 9000, supplier: 'Pemasok Rahasia', gambar: 'baskom' },
+      { id: 'b2', nama: 'Barang Internal', publik: false, stok: 7, hargaBeli: 10 }
+    ], transaksi: [{ id: 'trx-rahasia' }]
+  };
+  let response = await worker.fetch(new Request('https://uji.workers.dev/admin/import', {
+    method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Migration-Secret': env.MIGRATION_SECRET },
+    body: JSON.stringify({ data })
+  }), cf);
+  assert.equal(response.status, 200);
+  response = await worker.fetch(new Request('https://uji.workers.dev/katalog'), cf);
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get('Access-Control-Allow-Origin'), '*');
+  const katalog = await response.json();
+  assert.equal(katalog.barang.length, 1);
+  assert.equal(katalog.barang[0].nama, 'Baskom');
+  assert.equal(katalog.barang[0].tersedia, true);
+  const teks = JSON.stringify(katalog);
+  assert.doesNotMatch(teks, /hargaBeli|supplier|petugas|transaksi|rahasia-pin|Barang Internal/);
+});
+
 test('koordinator mengantrekan dua penulisan yang tiba bersamaan', async () => {
   const cf = { ...env, DB: new FakeD1() };
   const coordinator = new KasirCoordinator(null, cf);

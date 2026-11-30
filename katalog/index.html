@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#075e54">
+  <meta name="description" content="Katalog barang Toko Man Jadda Wajada Kubu. Tanyakan ketersediaan dan harga terbaik melalui WhatsApp.">
+  <title>Katalog Man Jadda Wajada</title>
+  <link rel="icon" href="../logo-manjadda-192.png">
+  <link rel="stylesheet" href="katalog.css">
+</head>
+<body>
+  <header class="kepala">
+    <div class="kepala-dalam">
+      <img src="../logo-manjadda-192.png" alt="Logo Man Jadda Wajada" width="62" height="62">
+      <div><span class="eyebrow">KATALOG TOKO</span><h1 id="nama-toko">Man Jadda Wajada</h1><p id="alamat-toko">Kubu, Rokan Hilir</p></div>
+      <a id="wa-atas" class="wa-kecil" href="#hubungi">WhatsApp</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div><span class="pill">Toko pecah belah &amp; kebutuhan rumah</span>
+        <h2>Cari barangnya,<br><em>tanyakan harga terbaiknya.</em></h2>
+        <p>Pilih satu atau beberapa barang. Kami akan melayani pertanyaan, ketersediaan, dan kesepakatan harga langsung melalui WhatsApp.</p></div>
+      <div class="janji"><b>Tidak perlu akun</b><span>Tidak ada checkout yang membingungkan</span><b>Langsung ke pemilik toko</b><span>Harga dan pengambilan dibicarakan bersama</span></div>
+    </section>
+
+    <section class="alat">
+      <label class="cari"><span aria-hidden="true">⌕</span><input id="cari" type="search" placeholder="Cari baskom, piring, ukuran, atau merek…" autocomplete="off"></label>
+      <div id="kategori" class="kategori" aria-label="Kategori barang"></div>
+    </section>
+
+    <div id="status" class="status">Memuat katalog…</div>
+    <section id="grid" class="grid" aria-live="polite"></section>
+
+    <section id="hubungi" class="hubungi">
+      <img src="../logo-manjadda-192.png" alt="" width="70" height="70">
+      <div><h2>Belum menemukan barangnya?</h2><p>Tanyakan langsung. Bpk Kamal dapat membantu mencarikan ukuran atau jenis yang sesuai.</p></div>
+      <a id="wa-umum" class="tombol-wa" href="#">Tanya lewat WhatsApp</a>
+    </section>
+  </main>
+
+  <aside id="panel" class="panel" aria-label="Daftar pertanyaan">
+    <div><b><span id="jumlah">0</span> barang dipilih</b><span>Belum membeli—ini hanya daftar untuk ditanyakan.</span></div>
+    <button id="buka-daftar">Lihat daftar</button>
+  </aside>
+
+  <dialog id="dialog">
+    <form method="dialog" class="dialog-dalam">
+      <div class="dialog-kepala"><div><span class="eyebrow">DAFTAR PERTANYAAN</span><h2>Barang yang ingin ditanyakan</h2></div><button class="tutup" value="batal" aria-label="Tutup">×</button></div>
+      <div id="daftar" class="daftar"></div>
+      <p class="catatan">Menekan tombol WhatsApp tidak langsung membeli. Harga, jumlah, pengambilan, dan pembayaran tetap disepakati bersama Bpk Kamal.</p>
+      <a id="kirim-wa" class="tombol-wa besar" href="#">Tanyakan semuanya lewat WhatsApp</a>
+    </form>
+  </dialog>
+
+  <footer><span id="nama-footer">Toko Man Jadda Wajada Kubu</span><span>Katalog ini terpisah dari aplikasi kasir dan data internal toko.</span></footer>
+  <script src="../ikon-barang.js"></script>
+  <script src="katalog.js"></script>
+</body>
+</html>

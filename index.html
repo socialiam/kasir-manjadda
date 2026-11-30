@@ -47,7 +47,7 @@
       <img class="bilah-logo" src="logo-manjadda-192.png" alt="Logo Manjadda Wajada" width="40" height="40">
       <div>
         <div id="bilah-nama-toko" class="bilah-toko">Toko</div>
-        <div id="bilah-petugas" class="bilah-kecil">Petugas</div>
+        <div class="bilah-identitas"><span id="bilah-petugas" class="bilah-kecil">Petugas</span><span class="lencana-internal">Area Internal · Dilindungi PIN</span></div>
       </div>
     </div>
     <div class="bilah-kanan">
@@ -103,11 +103,8 @@
       <div id="ringkas-beranda" class="ringkas-grid"></div>
       <!-- Hanya muncul di hari pertama, saat toko masih kosong. -->
       <div id="langkah-pertama" class="ajakan tersembunyi"></div>
-      <div class="menu-grid">
-        <button class="menu-btn hijau" data-buka="layar-jual">
-          <span class="menu-ikon"><svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h2.5l2.2 11.2a2 2 0 0 0 2 1.6h7.9a2 2 0 0 0 2-1.6L20 7H5.2"/></svg></span>
-          <span class="menu-teks"><b>JUAL BARANG</b><small>Layani pembeli, hitung kembalian</small></span>
-        </button>
+      <div class="kelompok-judul"><b>Pekerjaan utama</b><span>Yang paling sering dipakai untuk mengelola barang</span></div>
+      <div class="menu-grid menu-grid-utama">
         <button class="menu-btn biru" data-buka="layar-barang">
           <span class="menu-ikon"><svg viewBox="0 0 24 24"><path d="M8 5h12M8 12h12M8 19h12"/><circle cx="3.6" cy="5" r="1.3"/><circle cx="3.6" cy="12" r="1.3"/><circle cx="3.6" cy="19" r="1.3"/></svg></span>
           <span class="menu-teks"><b>CARI BARANG</b><small>Stok, harga, merek, dan ukuran</small></span>
@@ -119,6 +116,18 @@
         <button class="menu-btn toska" data-buka="layar-keluar-barang">
           <span class="menu-ikon"><svg viewBox="0 0 24 24"><path d="M12 21V11"/><path d="m8 15 4-4 4 4"/><path d="M4 9V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4"/></svg></span>
           <span class="menu-teks"><b>BARANG KELUAR</b><small>Rusak, dipakai, hilang, atau retur</small></span>
+        </button>
+        <button class="menu-btn opname" data-buka="layar-stok-opname">
+          <span class="menu-ikon"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path d="M9 2h6v4H9zM8 10h8M8 14h5M8 18h7"/></svg></span>
+          <span class="menu-teks"><b>STOK OPNAME</b><small>Hitung stok nyata, koreksi selisih</small></span>
+        </button>
+      </div>
+      <details class="menu-lainnya">
+        <summary><span><b>Kasir &amp; administrasi</b><small>Penjualan, laporan, dan pengaturan</small></span><i></i></summary>
+        <div class="menu-grid menu-grid-sekunder">
+        <button class="menu-btn hijau" data-buka="layar-jual">
+          <span class="menu-ikon"><svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h2.5l2.2 11.2a2 2 0 0 0 2 1.6h7.9a2 2 0 0 0 2-1.6L20 7H5.2"/></svg></span>
+          <span class="menu-teks"><b>JUAL BARANG</b><small>Layani pembeli, hitung kembalian</small></span>
         </button>
         <button class="menu-btn jingga" data-buka="layar-laporan">
           <span class="menu-ikon"><svg viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M6 21V11M12 21V4M18 21v-7"/></svg></span>
@@ -136,7 +145,8 @@
           <span class="menu-ikon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 14.5a1.7 1.7 0 0 0 .34 1.88l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.88-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.11a1.7 1.7 0 0 0-1.11-1.56 1.7 1.7 0 0 0-1.88.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.88 1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.11a1.7 1.7 0 0 0 1.56-1.11 1.7 1.7 0 0 0-.34-1.88l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.88.34H9.5A1.7 1.7 0 0 0 10.5 3.11V3a2 2 0 1 1 4 0v.11a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.88-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.88v.06a1.7 1.7 0 0 0 1.56 1.03H21a2 2 0 1 1 0 4h-.11a1.7 1.7 0 0 0-1.49 1.03z"/></svg></span>
           <span class="menu-teks"><b>PENGATURAN</b><small>Toko, petugas, cadangan data</small></span>
         </button>
-      </div>
+        </div>
+      </details>
       <div id="catatan-beranda"></div>
     </section>
 
@@ -352,6 +362,38 @@
       </div>
     </section>
 
+    <!-- ====== STOK OPNAME ====== -->
+    <section id="layar-stok-opname" class="layar">
+      <div class="judul-layar">
+        <button class="tombol tombol-netral kecil" data-beranda>&larr; Beranda</button>
+        <h2>Stok Opname</h2>
+      </div>
+      <div class="kartu">
+        <div class="kepala-opname">
+          <div><h3>Hitung stok nyata</h3><p class="lemah">Pilih barang, hitung yang benar-benar ada di toko, lalu simpan. Selisih tercatat otomatis.</p></div>
+          <span id="opname-kemajuan" class="lencana lencana-peringatan"></span>
+        </div>
+        <div class="form-grid">
+          <label class="lebar-penuh">Cari dan pilih barang
+            <input id="cari-opname" class="input" type="search" placeholder="Ketik nama, merek, ukuran, atau lokasi">
+            <select id="opname-barang" class="input" size="6"></select>
+          </label>
+          <label>Stok di aplikasi
+            <input id="opname-tercatat" class="input" type="text" readonly value="-"></label>
+          <label>Hasil hitung nyata
+            <input id="opname-nyata" class="input" type="number" min="0" step="1" placeholder="0"></label>
+          <label class="lebar-penuh">Catatan <span class="lemah kecil">(boleh kosong)</span>
+            <input id="opname-catatan" class="input" type="text" placeholder="Contoh: dihitung di rak depan"></label>
+        </div>
+        <div id="opname-ringkas" class="ringkas-perubahan" aria-live="polite">Pilih barang yang akan dihitung.</div>
+        <button id="btn-simpan-opname" class="tombol tombol-utama lebar">Simpan Hasil Hitung</button>
+      </div>
+      <div class="kartu">
+        <h3>Yang perlu dihitung lebih dulu</h3>
+        <div id="daftar-belum-dihitung" class="daftar-sederhana"></div>
+      </div>
+    </section>
+
     <!-- ====== LAPORAN ====== -->
     <section id="layar-laporan" class="layar">
       <div class="judul-layar">
@@ -480,11 +522,23 @@
           <label>Jenis usaha <span class="lemah kecil">(contoh: Toko Pecah Belah)</span>
             <input id="set-jenis" class="input" type="text"></label>
           <label>Nomor telepon <input id="set-telepon" class="input" type="text"></label>
+          <label>WhatsApp katalog <input id="set-whatsapp" class="input" type="tel"
+            placeholder="Contoh: 081371897171"></label>
           <label class="lebar-penuh">Alamat <input id="set-alamat" class="input" type="text"
             placeholder="Contoh: Jl. Raya Kubu No. 12"></label>
           <label class="lebar-penuh">Kalimat penutup struk <input id="set-catatan" class="input" type="text"></label>
         </div>
         <button id="btn-simpan-toko" class="tombol tombol-utama">Simpan</button>
+      </div>
+
+      <div class="kartu kartu-katalog-pengaturan">
+        <div>
+          <h3>Katalog Publik</h3>
+          <p class="lemah">Etalase pembeli terpisah dari aplikasi internal. Pembeli hanya melihat barang yang
+            Anda pilih, lalu bertanya atau membeli lewat WhatsApp.</p>
+          <div id="ringkas-katalog" class="lemah kecil"></div>
+        </div>
+        <a class="tombol tombol-netral" href="katalog/" target="_blank" rel="noopener">Lihat Katalog Publik</a>
       </div>
 
       <div class="kartu">

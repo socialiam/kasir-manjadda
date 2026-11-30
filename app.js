@@ -116,7 +116,7 @@ const KUNCI_SIMPAN = 'kasirToko.v1';
    benar-benar yang terbaru: angkanya terlihat di layar Pengaturan paling bawah.
    Kalau angka di layar tidak sama dengan yang disebutkan, berarti browser masih
    memakai simpanan lama dan perlu dimuat ulang dengan Ctrl+Shift+R. */
-const VERSI_APLIKASI = '30 November 2026 - pembaruan 46 (pencarian dan riwayat barang)';
+const VERSI_APLIKASI = '30 November 2026 - pembaruan 47 (internal dan katalog dipisahkan)';
 
 /** Isi awal saat aplikasi pertama kali dibuka. Semua bisa diubah dari dalam aplikasi. */
 function dataAwal() {
@@ -137,6 +137,7 @@ function dataAwal() {
     toko: {
       nama: 'Toko Man Jadda Wajada Kubu', jenis: 'Toko Pecah Belah',
       alamat: 'Jln. Jend Sudirman, Pasar Pelita Kubu', telepon: '0813-7189-7171',
+      whatsapp: '0813-7189-7171',
       catatanStruk: 'Terima kasih sudah berbelanja', tema: 'terang',
       urutBarang: 'nama-az'
     },
@@ -252,6 +253,16 @@ function lengkapi(data) {
     b.warna ??= '';
     b.lokasi ??= '';
     b.alias ??= '';
+    /* Nol pada data Excel lama belum tentu berarti habis; sering kali artinya
+       belum sempat dihitung. Hanya stok yang pernah dikonfirmasi yang boleh
+       masuk daftar belanja. */
+    b.stokDiperiksa ??= b.stok > 0;
+    b.statusBarang ??= 'aktif';
+    b.publik ??= false;
+    b.namaPublik ??= '';
+    b.deskripsiPublik ??= '';
+    b.hargaPublikMode ??= 'harga';
+    b.hargaPublik ??= 0;
     b.supplier ??= '';               // dari mana harga modal yang berlaku sekarang
     b.riwayatModal ??= [];           // { tanggal, supplier, harga, asal }
     b.gambar ??= '';   // kosong berarti ikon ditebak dari nama barang
@@ -463,7 +474,9 @@ function hargaTermurah(barang) {
 
 /** Bagian yang membedakan satu barang dari saudaranya satu merek. */
 const namaPembeda = b => b.tipe || b.merek || b.nama;
-const barangMenipis = () => db.barang.filter(b => b.stok <= (b.stokMinimum ?? 5));
+const barangAktif = () => db.barang.filter(b => b.statusBarang !== 'tidak-dijual');
+const barangBelumDihitung = () => barangAktif().filter(b => !b.stokDiperiksa);
+const barangMenipis = () => barangAktif().filter(b => b.stokDiperiksa && b.stok <= (b.stokMinimum ?? 5));
 
 
 /* ========== PENYIMPANAN DAN PENGARSIPAN ==========
@@ -616,6 +629,7 @@ const saatTampil = {
   'layar-keluar-barang': () => {
     gambarPilihanKeluar(); gambarRiwayatKeluar(); perbaruiRingkasKeluar();
   },
+  'layar-stok-opname': () => gambarStokOpname(),
   'layar-laporan': () => gambarLaporan(),
   'layar-tutup-kasir': () => gambarTutupKasir(),
   'layar-catatan': () => gambarCatatan(),
@@ -1244,14 +1258,16 @@ function gambarBeranda() {
   const omzet = trxHariIni.reduce((j, t) => j + t.total, 0);
   const laba = trxHariIni.reduce((j, t) => j + labaTransaksi(t), 0);
   const menipis = barangMenipis();
+  const belumDihitung = barangBelumDihitung();
+  const aktif = barangAktif();
   gambarSapaan(pemilik, trxHariIni, omzet, menipis);
 
   $('#ringkas-beranda').innerHTML = `
-    <div class="ringkas"><div class="label">${pemilik ? 'Omzet Hari Ini' : 'Penjualan Saya Hari Ini'}</div>
+    <div class="ringkas"><div class="label">Barang Aktif</div><div class="nilai">${angka(aktif.length)}</div></div>
+    <div class="ringkas klik" data-buka="layar-stok-opname"><div class="label">Belum Dihitung</div>
+      <div class="nilai ${belumDihitung.length ? 'jingga' : ''}">${angka(belumDihitung.length)} barang</div></div>
+    <div class="ringkas"><div class="label">Penjualan Hari Ini</div>
       <div class="nilai hijau">${rupiah(omzet)}</div></div>
-    ${pemilik ? `<div class="ringkas"><div class="label">Untung Hari Ini</div><div class="nilai">${rupiah(laba)}</div></div>` : ''}
-    <div class="ringkas"><div class="label">${pemilik ? 'Transaksi Hari Ini' : 'Nota Saya Hari Ini'}</div>
-      <div class="nilai">${angka(trxHariIni.length)}</div></div>
     <div class="ringkas klik" data-buka-menipis><div class="label">Stok Menipis</div>
       <div class="nilai ${menipis.length ? 'jingga' : ''}">${angka(menipis.length)} barang</div></div>`;
 
@@ -1260,6 +1276,11 @@ function gambarBeranda() {
     catatan.push(`<div class="kartu"><b>Perlu belanja:</b> ${
       menipis.slice(0, 6).map(b => `${aman(b.nama)} <span class="lencana lencana-peringatan">sisa ${b.stok}</span>`).join(', ')
     }${menipis.length > 6 ? ', dan lainnya' : ''}.</div>`);
+  }
+  if (belumDihitung.length) {
+    catatan.push(`<div class="kartu pemberitahuan-opname"><b>${angka(belumDihitung.length)} barang belum pernah dihitung.</b>
+      <span>Periksa bertahap lewat <button class="tautan-tombol" data-buka="layar-stok-opname">Stok Opname</button>;
+      barang ini tidak dimasukkan ke daftar belanja sebelum diperiksa.</span></div>`);
   }
   const perluCadangan = pemilik && db.transaksi.length > 0 && (!db.terakhirCadangan ||
     (Date.now() - new Date(db.terakhirCadangan).getTime()) > 7 * 86400000);
@@ -1351,7 +1372,7 @@ function gambarPilihanBarang() {
     || namaLengkap(b).toLowerCase().includes(cari)
     || (b.kode || '').toLowerCase().includes(cari);
   const sekategori = b => kategoriJual === 'Semua' || kategoriBarang(b) === kategoriJual;
-  const semua = db.barang.filter(b => sekategori(b) && cocok(b));
+  const semua = db.barang.filter(b => b.statusBarang !== 'tidak-dijual' && sekategori(b) && cocok(b));
 
   // Angka diurutkan sebagai angka, supaya 9 CM tidak mendahului 20 CM.
   const urut = (a, b) => String(a).localeCompare(String(b), 'id', { numeric: true });
@@ -1667,7 +1688,7 @@ function selesaikanTransaksi() {
 
   keranjang.forEach(i => {
     const b = cariBarang(i.idBarang);
-    if (b) { b.stok -= i.jumlah * (i.pengali || 1); tandaiUbah(b, 'stok'); }
+    if (b) { b.stok -= i.jumlah * (i.pengali || 1); b.stokDiperiksa = true; tandaiUbah(b, 'stok', 'stokDiperiksa'); }
   });
   db.transaksi.push(tandaiBaru(trx));
   tandaiMeta();   // nomor nota ikut maju
@@ -1794,7 +1815,9 @@ const KOLOM_BARANG = [
 
   { judul: 'Stok', kelas: 'tengah',
     isi: b => {
-      const lencana = b.stok <= 0
+      const lencana = !b.stokDiperiksa
+        ? '<span class="lencana">belum dihitung</span>'
+        : b.stok <= 0
         ? '<span class="lencana lencana-bahaya">habis</span>'
         : (b.stok <= (b.stokMinimum ?? 5) ? '<span class="lencana lencana-peringatan">menipis</span>' : '');
       return `${angka(b.stok)} ${aman(b.satuan)} ${lencana}`;
@@ -1851,8 +1874,8 @@ function gambarTabelBarang() {
   const posisi = new Map(db.barang.map((b, i) => [b.id, i]));
   let daftar = db.barang.slice();
   if (cari) daftar = daftar.filter(b => cocokCariBarang(b, cari));
-  if (saringBarang === 'menipis') daftar = daftar.filter(b => b.stok <= (b.stokMinimum ?? 5) && b.stok > 0);
-  if (saringBarang === 'habis') daftar = daftar.filter(b => b.stok <= 0);
+  if (saringBarang === 'menipis') daftar = daftar.filter(b => b.statusBarang !== 'tidak-dijual' && b.stokDiperiksa && b.stok <= (b.stokMinimum ?? 5) && b.stok > 0);
+  if (saringBarang === 'habis') daftar = daftar.filter(b => b.statusBarang !== 'tidak-dijual' && b.stokDiperiksa && b.stok <= 0);
   if (saringBarang === 'belum-harga') daftar = daftar.filter(b => !(b.hargaJual > 0));
   daftar.sort(pembandingBarang(db.toko.urutBarang || 'nama-az', posisi));
 
@@ -2035,12 +2058,19 @@ function formBarang(id = null) {
         <label class="lebar-penuh">Nama lain / kata panggilan <span class="lemah kecil">(boleh kosong)</span>
           <input id="f-alias" class="input" type="text" value="${aman(b?.alias || '')}"
                  placeholder="Contoh: rantang, tempat nasi"></label>
+        <label>Status barang
+          <select id="f-status" class="input">
+            <option value="aktif" ${b?.statusBarang !== 'tidak-dijual' ? 'selected' : ''}>Aktif dijual</option>
+            <option value="tidak-dijual" ${b?.statusBarang === 'tidak-dijual' ? 'selected' : ''}>Tidak dijual lagi</option>
+          </select></label>
         <label>Harga modal
           <input id="f-beli" class="input uang" type="text" inputmode="numeric" value="${b ? angka(b.hargaBeli) : ''}"></label>
         <label>Harga jual
           <input id="f-jual" class="input uang" type="text" inputmode="numeric" value="${b ? angka(b.hargaJual) : ''}"></label>
         <label>Stok saat ini
           <input id="f-stok" class="input" type="number" min="0" step="1" value="${b ? b.stok : 0}"></label>
+        <label class="cek-publik"><input id="f-stok-diperiksa" type="checkbox" ${b?.stokDiperiksa ? 'checked' : ''}>
+          Stok ini sudah dihitung nyata</label>
         <label>Ingatkan bila stok tinggal
           <input id="f-minimum" class="input" type="number" min="0" step="1" value="${b ? (b.stokMinimum ?? 5) : 5}"></label>
       </div>
@@ -2059,7 +2089,30 @@ function formBarang(id = null) {
           Otomatis</button>
         ${Object.keys(GAMBAR_BARANG).map(k => `<button type="button" data-pilih-gambar="${k}"
           class="${b?.gambar === k ? 'terpilih' : ''}">${ikonBarang({ gambar: k })}${NAMA_GAMBAR[k]}</button>`).join('')}
-      </div>`,
+      </div>
+      <details class="bagian-publik-form" ${b?.publik ? 'open' : ''}>
+        <summary><b>Pajangan publik</b> <span class="lemah kecil">&mdash; terpisah dari data internal</span></summary>
+        <label class="cek-publik"><input id="f-publik" type="checkbox" ${b?.publik ? 'checked' : ''}>
+          Tampilkan barang ini di katalog publik</label>
+        <div class="form-grid">
+          <label class="lebar-penuh">Nama untuk pembeli <span class="lemah kecil">(kosong = nama barang)</span>
+            <input id="f-nama-publik" class="input" type="text" value="${aman(b?.namaPublik || '')}"></label>
+          <label class="lebar-penuh">Keterangan singkat
+            <input id="f-deskripsi-publik" class="input" type="text" value="${aman(b?.deskripsiPublik || '')}"
+              placeholder="Contoh: tersedia berbagai warna"></label>
+          <label>Harga yang ditampilkan
+            <select id="f-harga-publik-mode" class="input">
+              <option value="harga" ${b?.hargaPublikMode !== 'mulai' && b?.hargaPublikMode !== 'tanya' ? 'selected' : ''}>Tampilkan harga</option>
+              <option value="mulai" ${b?.hargaPublikMode === 'mulai' ? 'selected' : ''}>Mulai dari</option>
+              <option value="tanya" ${b?.hargaPublikMode === 'tanya' ? 'selected' : ''}>Tanyakan harga</option>
+            </select></label>
+          <label>Harga publik <span class="lemah kecil">(kosong = harga jual)</span>
+            <input id="f-harga-publik" class="input uang" type="text" inputmode="numeric"
+              value="${b?.hargaPublik ? angka(b.hargaPublik) : ''}"></label>
+        </div>
+        <p class="lemah kecil">Katalog hanya menerima nama, gambar, keterangan, status tersedia, dan harga publik.
+          Harga modal, supplier, jumlah stok, transaksi, dan laporan tidak pernah dikirim.</p>
+      </details>`,
     aksi: [
       { label: 'Batal', kelas: 'tombol-netral', saatKlik: tutupModal },
       { label: b ? 'Simpan Perubahan' : 'Tambahkan', kelas: 'tombol-utama', saatKlik: () => simpanBarang(id) }
@@ -2080,6 +2133,14 @@ function simpanBarang(id) {
     warna: $('#f-warna').value.trim(),
     lokasi: $('#f-lokasi').value.trim(),
     alias: $('#f-alias').value.trim(),
+    statusBarang: $('#f-status').value === 'tidak-dijual' ? 'tidak-dijual' : 'aktif',
+    stokDiperiksa: $('#f-stok-diperiksa').checked || (parseInt($('#f-stok').value, 10) || 0) > 0,
+    publik: $('#f-publik').checked,
+    namaPublik: $('#f-nama-publik').value.trim(),
+    deskripsiPublik: $('#f-deskripsi-publik').value.trim(),
+    hargaPublikMode: ['harga', 'mulai', 'tanya'].includes($('#f-harga-publik-mode').value)
+      ? $('#f-harga-publik-mode').value : 'harga',
+    hargaPublik: nilaiAngka($('#f-harga-publik')),
     satuan: $('#f-satuan').value.trim() || satuanBawaan(),
     hargaBeli: nilaiAngka($('#f-beli')),
     hargaJual: nilaiAngka($('#f-jual')),
@@ -2232,7 +2293,8 @@ async function imporBarang() {
   tambah.forEach(x => db.barang.push(tandaiSemua({
     id: idBaru(), kode: x.kode, nama: x.nama, merek: x.merek, tipe: x.tipe,
     supplier: x.supplier, riwayatModal: [], satuan: satuanBawaan(),
-    hargaBeli: x.hargaBeli, hargaJual: x.hargaJual, stok: x.stok, stokMinimum: 5
+    hargaBeli: x.hargaBeli, hargaJual: x.hargaJual, stok: x.stok, stokMinimum: 5,
+    stokDiperiksa: x.stok > 0, statusBarang: 'aktif', publik: false
   })));
   // Kolom yang dikosongkan berarti "jangan diubah", bukan "jadikan nol".
   // Sekali saja harga tergantikan nol, angkanya tidak bisa dikembalikan.
@@ -2242,9 +2304,10 @@ async function imporBarang() {
       supplier: x.supplier || x.lama.supplier,
       hargaJual: x.hargaJual || x.lama.hargaJual,
       hargaBeli: x.hargaBeli || x.lama.hargaBeli,
-      stok: x.stok
+      stok: x.stok,
+      stokDiperiksa: x.stok > 0 || x.lama.stokDiperiksa
     });
-    tandaiUbah(x.lama, 'kode', 'supplier', 'hargaJual', 'hargaBeli', 'stok');
+    tandaiUbah(x.lama, 'kode', 'supplier', 'hargaJual', 'hargaBeli', 'stok', 'stokDiperiksa');
   });
 
   catat('barang', `Isi cepat daftar barang: ${tambah.length} barang baru, ${perbarui.length} diperbarui` +
@@ -2298,7 +2361,8 @@ function tambahStok() {
 
   const stokLama = barang.stok;
   barang.stok += jumlah;
-  tandaiUbah(barang, 'stok');
+  barang.stokDiperiksa = true;
+  tandaiUbah(barang, 'stok', 'stokDiperiksa');
 
   if (hargaBaru > 0) {
     /* Rata-rata tertimbang, bukan harga terakhir. Barang yang sudah di rak
@@ -2407,7 +2471,8 @@ function catatBarangKeluar() {
 
   const stokLama = barang.stok;
   barang.stok -= jumlah;
-  tandaiUbah(barang, 'stok');
+  barang.stokDiperiksa = true;
+  tandaiUbah(barang, 'stok', 'stokDiperiksa');
   const label = ALASAN_KELUAR[alasan] || ALASAN_KELUAR.lain;
   db.barangKeluar.push(tandaiBaru({
     id: idBaru(), waktu: new Date().toISOString(), idBarang: barang.id,
@@ -2438,6 +2503,73 @@ function gambarRiwayatKeluar() {
     </tr>`).join('');
   $('#keluar-kosong').textContent = daftar.length ? '' : 'Belum ada catatan barang keluar.';
   $('#tabel-keluar').classList.toggle('tersembunyi', daftar.length === 0);
+}
+
+
+/* ========== 7C. STOK OPNAME ========== */
+
+function gambarStokOpname() {
+  const cari = $('#cari-opname').value.trim();
+  const terpilih = $('#opname-barang').value;
+  let daftar = barangAktif().slice();
+  if (cari) daftar = daftar.filter(b => cocokCariBarang(b, cari));
+  daftar.sort((a, b) => Number(a.stokDiperiksa) - Number(b.stokDiperiksa)
+    || namaLengkap(a).localeCompare(namaLengkap(b), 'id', { numeric: true }));
+  $('#opname-barang').innerHTML = daftar.map(b => `<option value="${b.id}">${b.stokDiperiksa ? '' : 'BELUM DIHITUNG · '}${aman(namaLengkap(b))} · catatan ${angka(b.stok)} ${aman(b.satuan)}</option>`).join('');
+  if (terpilih && daftar.some(b => b.id === terpilih)) $('#opname-barang').value = terpilih;
+  const belum = barangBelumDihitung();
+  $('#opname-kemajuan').textContent = belum.length ? `${angka(belum.length)} belum dihitung` : 'Semua sudah dihitung';
+  $('#daftar-belum-dihitung').innerHTML = belum.length
+    ? belum.slice(0, 40).map(b => `<button class="baris-daftar baris-pilih-opname" data-pilih-opname="${b.id}">
+        <span>${ikonBarang(b, 'ikon-mini')} <b>${aman(namaLengkap(b))}</b></span><span class="lemah kecil">Hitung sekarang &rsaquo;</span></button>`).join('')
+    : '<p class="lemah">Semua barang aktif sudah pernah dihitung. Lakukan hitung ulang secara berkala untuk menjaga stok tetap benar.</p>';
+  perbaruiRingkasOpname();
+}
+
+function perbaruiRingkasOpname() {
+  const barang = cariBarang($('#opname-barang').value);
+  $('#opname-tercatat').value = barang ? `${angka(barang.stok)} ${barang.satuan}` : '-';
+  const nyataTeks = $('#opname-nyata').value;
+  if (!barang) { $('#opname-ringkas').innerHTML = 'Pilih barang yang akan dihitung.'; return; }
+  if (nyataTeks === '') {
+    $('#opname-ringkas').innerHTML = `Stok aplikasi: <b>${angka(barang.stok)} ${aman(barang.satuan)}</b>. Masukkan hasil hitung nyata.`;
+    return;
+  }
+  const nyata = Math.max(0, parseInt(nyataTeks, 10) || 0);
+  const selisih = nyata - barang.stok;
+  $('#opname-ringkas').innerHTML = selisih === 0
+    ? `<b>Cocok.</b> Stok tetap ${angka(nyata)} ${aman(barang.satuan)}.`
+    : `Stok akan dikoreksi <b>${angka(barang.stok)} &rarr; ${angka(nyata)} ${aman(barang.satuan)}</b>
+       (${selisih > 0 ? '+' : ''}${angka(selisih)}).`;
+}
+
+function simpanStokOpname() {
+  const barang = cariBarang($('#opname-barang').value);
+  if (!barang) { pesan('Pilih barang yang sudah dihitung.', 'peringatan'); return; }
+  if ($('#opname-nyata').value === '') { pesan('Isi hasil hitung nyata.', 'peringatan'); $('#opname-nyata').focus(); return; }
+  const nyata = Math.max(0, parseInt($('#opname-nyata').value, 10) || 0);
+  const lama = barang.stok;
+  const selisih = nyata - lama;
+  const catatan = $('#opname-catatan').value.trim();
+  barang.stok = nyata;
+  barang.stokDiperiksa = true;
+  tandaiUbah(barang, 'stok', 'stokDiperiksa');
+  const dasar = `Stok opname: ${barang.nama} ${angka(lama)} jadi ${angka(nyata)}`;
+  if (selisih > 0) {
+    db.barangMasuk.push(tandaiBaru({ id: idBaru(), waktu: new Date().toISOString(), idBarang: barang.id,
+      nama: barang.nama, jumlah: selisih, hargaBeli: barang.hargaBeli, supplier: '',
+      catatan: 'Koreksi stok opname' + (catatan ? ` · ${catatan}` : ''), petugas: petugasSekarang?.nama || '-' }));
+  } else if (selisih < 0) {
+    db.barangKeluar.push(tandaiBaru({ id: idBaru(), waktu: new Date().toISOString(), idBarang: barang.id,
+      nama: barang.nama, jumlah: Math.abs(selisih), alasan: 'koreksi',
+      catatan: 'Hasil stok opname' + (catatan ? ` · ${catatan}` : ''), petugas: petugasSekarang?.nama || '-' }));
+  }
+  catat('stok', dasar + (catatan ? ` (${catatan})` : ''));
+  simpanData();
+  $('#opname-nyata').value = '';
+  $('#opname-catatan').value = '';
+  gambarStokOpname();
+  pesan(selisih ? `Stok ${barang.nama} dikoreksi menjadi ${angka(nyata)}.` : `Stok ${barang.nama} sudah cocok.`, 'sukses');
 }
 
 
@@ -2586,7 +2718,7 @@ async function batalkanTransaksi(id) {
   if (!ya) return;
   t.item.forEach(i => {
     const b = cariBarang(i.idBarang);
-    if (b) { b.stok += i.jumlah * (i.pengali || 1); tandaiUbah(b, 'stok'); }
+    if (b) { b.stok += i.jumlah * (i.pengali || 1); b.stokDiperiksa = true; tandaiUbah(b, 'stok', 'stokDiperiksa'); }
   });
   t.batal = true;
   t.waktuBatal = new Date().toISOString();
@@ -2930,8 +3062,14 @@ function gambarPengaturan() {
   $('#set-nama').value = db.toko.nama || '';
   $('#set-jenis').value = db.toko.jenis || '';
   $('#set-telepon').value = db.toko.telepon || '';
+  $('#set-whatsapp').value = db.toko.whatsapp || db.toko.telepon || '';
   $('#set-alamat').value = db.toko.alamat || '';
   $('#set-catatan').value = db.toko.catatanStruk || '';
+  const jumlahPublik = db.barang.filter(b => b.publik && b.statusBarang !== 'tidak-dijual').length;
+  $('#ringkas-katalog').innerHTML = `<b>${angka(jumlahPublik)} barang ditampilkan.</b> ` +
+    (db.toko.whatsapp || db.toko.telepon
+      ? 'Pertanyaan pembeli diarahkan ke WhatsApp toko.'
+      : '<span class="lencana lencana-peringatan">Isi nomor WhatsApp agar pembeli dapat menghubungi toko.</span>');
 
 
   /* Keterangan ini WAJIB menyesuaikan keadaan. Kalimat lamanya berkata data
@@ -2962,6 +3100,7 @@ function simpanToko() {
   db.toko.nama = $('#set-nama').value.trim() || 'Toko';
   db.toko.jenis = $('#set-jenis').value.trim();
   db.toko.telepon = $('#set-telepon').value.trim();
+  db.toko.whatsapp = $('#set-whatsapp').value.trim();
   db.toko.alamat = $('#set-alamat').value.trim();
   db.toko.catatanStruk = $('#set-catatan').value.trim();
   tandaiMeta();
@@ -3308,6 +3447,22 @@ function pasangPendengar() {
   $('#btn-catat-keluar').onclick = catatBarangKeluar;
   $('#keluar-barang').addEventListener('change', perbaruiRingkasKeluar);
   $('#keluar-jumlah').addEventListener('input', perbaruiRingkasKeluar);
+
+  /* --- stok opname --- */
+  $('#cari-opname').addEventListener('input', gambarStokOpname);
+  $('#opname-barang').addEventListener('change', () => {
+    $('#opname-nyata').value = '';
+    perbaruiRingkasOpname();
+  });
+  $('#opname-nyata').addEventListener('input', perbaruiRingkasOpname);
+  $('#btn-simpan-opname').onclick = simpanStokOpname;
+  $('#daftar-belum-dihitung').addEventListener('click', e => {
+    const t = e.target.closest('[data-pilih-opname]');
+    if (!t) return;
+    $('#opname-barang').value = t.dataset.pilihOpname;
+    perbaruiRingkasOpname();
+    $('#opname-nyata').focus();
+  });
 
   /* --- laporan --- */
   $$('#layar-laporan .chip').forEach(c => c.onclick = () => {

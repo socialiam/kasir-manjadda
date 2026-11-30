@@ -135,12 +135,51 @@ async function importBackup(request, env) {
   }), { status: 200, headers: JSON_HEADERS });
 }
 
+/** Etalase publik hanya menerima salinan bidang yang memang ditujukan untuk
+ * pembeli. Fungsi ini sengaja berada di server: browser katalog tidak pernah
+ * mengunduh data toko lalu menyembunyikan harga modal dengan CSS. */
+async function publicCatalog(env) {
+  const data = await d1Store(env.DB).get('toko', { type: 'json' });
+  if (!data) return new Response(JSON.stringify({ galat: 'Katalog belum tersedia' }), {
+    status: 404, headers: JSON_HEADERS
+  });
+  const barang = (data.barang || [])
+    .filter(b => b.publik === true && b.statusBarang !== 'tidak-dijual')
+    .map(b => ({
+      id: String(b.id || ''),
+      nama: String(b.namaPublik || b.nama || ''),
+      deskripsi: String(b.deskripsiPublik || ''),
+      merek: String(b.merek || ''),
+      tipe: String(b.tipe || ''),
+      satuan: String(b.satuan || 'pcs'),
+      gambar: String(b.gambar || ''),
+      hargaMode: ['harga', 'mulai', 'tanya'].includes(b.hargaPublikMode) ? b.hargaPublikMode : 'harga',
+      harga: Number(b.hargaPublik) > 0 ? Number(b.hargaPublik) : Number(b.hargaJual) || 0,
+      tersedia: b.stokDiperiksa === true && Number(b.stok) > 0
+    }));
+  return new Response(JSON.stringify({
+    toko: {
+      nama: String(data.toko?.nama || 'Toko Man Jadda Wajada Kubu'),
+      alamat: String(data.toko?.alamat || ''),
+      whatsapp: String(data.toko?.whatsapp || data.toko?.telepon || '')
+    },
+    barang,
+    diperbaruiPada: data.diperbaruiPada || null
+  }), { status: 200, headers: {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'public, max-age=60, stale-while-revalidate=300',
+    'Access-Control-Allow-Origin': '*',
+    'X-Content-Type-Options': 'nosniff'
+  }});
+}
+
 async function routeRequest(request, env) {
     const url = new URL(request.url);
     const cors = corsHeaders(request, env);
     if (request.method === 'OPTIONS') {
       return new Response(null, { status: 204, headers: cors });
     }
+    if (url.pathname === '/katalog' && request.method === 'GET') return publicCatalog(env);
     if (url.pathname === '/admin/import' && request.method === 'POST') {
       const response = await importBackup(request, env);
       const headers = new Headers(response.headers);

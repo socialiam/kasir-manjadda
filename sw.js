@@ -12,7 +12,7 @@
    ============================================================ */
 'use strict';
 
-const VERSI = 'kasir-manjadda-v16';
+const VERSI = 'kasir-manjadda-v17';
 const INTI = [
   './',
   'index.html',
@@ -27,6 +27,9 @@ const INTI = [
   'ikon-192.png',
   'ikon-512.png',
   'ikon-maskable.png'
+  ,'katalog/index.html'
+  ,'katalog/katalog.css'
+  ,'katalog/katalog.js'
 ];
 
 const TUNGGU_JARINGAN = 1500;   // milidetik sebelum berpaling ke simpanan
