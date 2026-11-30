@@ -1,0 +1,36 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  X-Frame-Options: SAMEORIGIN
+
+/
+  X-Robots-Tag: noindex, nofollow
+
+/index.html
+  Cache-Control: no-cache, no-store, must-revalidate
+  X-Robots-Tag: noindex, nofollow
+
+/sw.js
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/manifest.json
+  Cache-Control: no-cache, must-revalidate
+
+/*.js
+  Cache-Control: no-cache, must-revalidate
+
+/*.css
+  Cache-Control: no-cache, must-revalidate
+
+/katalog/*
+  X-Robots-Tag: index, follow
+
+/katalog/index.html
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/katalog/*.js
+  Cache-Control: no-cache, must-revalidate
+
+/katalog/*.css
+  Cache-Control: no-cache, must-revalidate
