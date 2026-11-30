@@ -1019,6 +1019,21 @@ label .input, label select{ margin-top:6px; font-weight:500; color:var(--teks); 
   .catatan-baris{ flex-direction:column; gap:3px; }
   .catatan-baris .waktu{ min-width:0; }
   .grid-barang{ grid-template-columns:repeat(auto-fill, minmax(132px,1fr)); }
+
+  /* Daftar barang: urutan kerja dibuat tegas di layar sempit. */
+  #layar-barang .judul-layar{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;margin:2px 0 14px;align-items:center}
+  #layar-barang .judul-layar h2{order:0;width:auto;margin:0;font-size:19px;line-height:1.2}
+  #layar-barang #btn-tambah-barang{grid-column:1/-1;width:100%;justify-content:center;margin-top:2px}
+  #layar-barang #btn-impor-barang,#layar-barang #btn-ekspor-barang{margin:0;min-width:0;white-space:nowrap}
+  #layar-barang #btn-impor-barang{grid-column:1}
+  #layar-barang #btn-ekspor-barang{grid-column:2}
+  #layar-barang .baris-alat{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin:0 0 14px;padding:12px;background:var(--kartu);border:1px solid var(--garis);border-radius:16px;box-shadow:var(--bayang-2);align-items:center}
+  #layar-barang .baris-alat>input[type=search]{grid-column:1/-1;width:100%;min-width:0}
+  #layar-barang .urut-bungkus{display:flex;align-items:center;gap:8px;min-width:0;white-space:nowrap}
+  #layar-barang .urut-bungkus .input{min-width:0;width:100%;font-size:13px}
+  #layar-barang .chip-baris{grid-column:1/-1;gap:7px;margin:0;overflow-x:auto;flex-wrap:nowrap;padding-bottom:1px}
+  #layar-barang .chip{padding:7px 12px;font-size:12px;white-space:nowrap}
+  #layar-barang>.kartu{padding:13px}
 }
 
 /* ---------- hormati setelan pengguna ---------- */
