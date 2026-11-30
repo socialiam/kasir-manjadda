@@ -82,9 +82,9 @@ body{
   -webkit-text-size-adjust:100%;
 }
 
-.aplikasi{ max-width:1200px; margin:0 auto; padding:0 16px 48px; }
+.aplikasi{ width:min(1320px,calc(100% - 48px)); max-width:none; margin:0 auto; padding:0 0 48px; }
 .pemilih-bahasa{
-  position:fixed; top:12px; right:14px; z-index:90;
+  position:static; z-index:90;
   display:flex; padding:4px; gap:4px;
   border:1px solid var(--garis); border-radius:999px;
   background:color-mix(in srgb, var(--kartu) 92%, transparent);
@@ -129,7 +129,7 @@ body{
 }
 
 /* Sisakan ruang untuk pemilih bahasa tanpa menggeser susunan utama. */
-.bilah-kanan{ padding-right:78px; }
+.bilah-kanan{ padding-right:0; }
 .isi{ padding-top:20px; }
 .tersembunyi{ display:none !important; }
 
@@ -152,7 +152,7 @@ h3{ font-size:17px; font-weight:700; margin-bottom:12px; letter-spacing:-.01em; 
   backdrop-filter:saturate(1.6) blur(12px);
   -webkit-backdrop-filter:saturate(1.6) blur(12px);
   border-bottom:1px solid var(--garis);
-  padding:11px 16px; margin:0 -16px;
+  padding:11px 18px; margin:0;
 }
 .bilah-kiri, .bilah-kanan{ display:flex; align-items:center; gap:12px; min-width:0; }
 .bilah-toko{ font-weight:800; letter-spacing:-.01em; line-height:1.2; }
@@ -988,19 +988,18 @@ label .input, label select{ margin-top:6px; font-weight:500; color:var(--teks); 
 /* ---------- layar HP ---------- */
 @media (max-width:560px){
   body{ font-size:15px; }
-  .aplikasi{ padding:0 12px 34px; }
-  .pemilih-bahasa{ top:8px; right:8px; }
+  .aplikasi{ width:calc(100% - 24px); padding:0 0 34px; }
   .bilah-atas{
-    margin:0 -12px; padding:9px 12px 10px;
+    margin:0; padding:9px 12px 10px;
     display:grid; grid-template-columns:1fr; gap:8px; align-items:stretch;
   }
-  .bilah-kiri{padding-right:86px;gap:8px;min-height:42px}
+  .bilah-kiri{padding-right:0;gap:8px;min-height:42px}
   .bilah-kiri>div:last-child{min-width:0;flex:1}
   .bilah-kiri .tombol-ikon{width:34px;height:34px;flex:0 0 34px}
   .bilah-logo{width:34px;height:34px}
   .bilah-toko{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .bilah-identitas{margin-top:1px}.bilah-kecil{font-size:11px}
-  .bilah-kanan{padding:0;justify-content:space-between;gap:8px}
+  .bilah-kanan{padding:0;justify-content:flex-end;gap:8px}
   .bilah-kanan .penanda-awan .hanya-besar{display:inline}
   .bilah-kanan #btn-ganti-petugas{margin-left:auto;white-space:nowrap;padding:7px 10px;font-size:11.5px}
   .penanda-awan{padding:5px 9px;font-size:11px}
