@@ -22,6 +22,12 @@ function pesanUmum() {
   return `Assalamu'alaikum Pak Kamal. Saya melihat katalog ${data.toko.nama || 'Toko Man Jadda Wajada'}. Saya ingin bertanya tentang barang yang tersedia.`;
 }
 
+function fotoProduk(b) {
+  const src = String(b.gambar || '');
+  if (!/^https?:\/\//i.test(src) && !/^data:image\//i.test(src)) return { html: ikonBarang(b), kelas: 'tanpa-foto' };
+  return { html: `<img src="${aman(src)}" alt="" loading="lazy" decoding="async">`, kelas: 'dengan-foto' };
+}
+
 function gambarKategori() {
   const semua = [...new Set(data.barang.map(kategoriBarang))].sort((a, b) => a.localeCompare(b, 'id'));
   $('#kategori').innerHTML = ['Semua', ...semua].map(k => `<button class="${k === kategoriAktif ? 'aktif' : ''}" data-kategori="${aman(k)}">${aman(k)}</button>`).join('');
@@ -47,13 +53,13 @@ function gambarBarang() {
     </article>`;
     return;
   }
-  $('#grid').innerHTML = daftar.map(b => `<article class="produk">
-      <div class="gambar" data-detail="${aman(b.id)}" role="button" tabindex="0" aria-label="Lihat detail ${aman(b.nama)}">${ikonBarang(b)}</div><div class="produk-isi">
+  $('#grid').innerHTML = daftar.map(b => { const foto = fotoProduk(b); return `<article class="produk">
+      <div class="gambar ${foto.kelas}" data-detail="${aman(b.id)}" role="button" tabindex="0" aria-label="Lihat detail ${aman(b.nama)}">${foto.html}</div><div class="produk-isi">
       <span class="tersedia ${b.statusKetersediaan === 'habis' ? 'habis' : ''}">${b.statusKetersediaan === 'tersedia' ? 'Tersedia · konfirmasi lewat WhatsApp' : b.statusKetersediaan === 'terbatas' ? 'Stok terbatas · konfirmasi' : b.statusKetersediaan === 'habis' ? 'Sedang habis' : b.statusKetersediaan === 'konfirmasi' ? 'Perlu konfirmasi' : 'Hubungi toko untuk ketersediaan'}</span>
       <h3>${aman(b.nama)}</h3><p>${aman(b.deskripsi || [b.merek, b.tipe].filter(Boolean).join(' · ') || 'Pilihan barang rumah tangga.')}</p>
       <button data-detail="${aman(b.id)}" class="tombol-detail">Lihat detail</button>
       <button data-pilih="${aman(b.id)}" class="${dipilih.has(b.id) ? 'dipilih' : ''}">${dipilih.has(b.id) ? '✓ Dipilih untuk ditanyakan' : '+ Tanya barang ini'}</button>
-      </div></article>`).join('');
+      </div></article>`; }).join('');
 }
 
 function gambarPilihan() {
@@ -69,7 +75,7 @@ function gambarPilihan() {
 
 function bukaDetail(id) {
   const b = data.barang.find(x => x.id === id); if (!b) return;
-  $('#detail-isi').innerHTML = `<div class="detail-gambar">${ikonBarang(b)}</div>
+  $('#detail-isi').innerHTML = `<div class="detail-gambar">${fotoProduk(b).html}</div>
     <span class="eyebrow">${aman(kategoriBarang(b))}</span><h2>${aman(b.nama)}</h2>
     <div class="detail-meta">${b.statusKetersediaan ? `<span>${b.statusKetersediaan === 'tersedia' ? 'Tersedia, perlu konfirmasi' : b.statusKetersediaan === 'terbatas' ? 'Stok terbatas' : b.statusKetersediaan === 'habis' ? 'Sedang habis' : 'Perlu konfirmasi'}</span>` : ''}${b.merek ? `<span>${aman(b.merek)}</span>` : ''}${b.tipe ? `<span>${aman(b.tipe)}</span>` : ''}</div>
     <p>${aman(b.deskripsi || 'Silakan tanyakan pilihan, ukuran, warna, dan harga terbaik melalui WhatsApp.')}</p>
@@ -92,7 +98,9 @@ async function mulai() {
     const nomor = nomorWa(data.toko.whatsapp);
     // QR dibundel lokal agar nomor WhatsApp tidak dikirim ke layanan pihak ketiga.
     // Jika nomor toko diganti, QR disembunyikan sampai dibuat ulang dari Pengaturan.
-    if (nomor !== '6281371897171') $('#qr-wa').closest('.qr-wa').hidden = true;
+    const qrBox = $('#qr-wa').closest('.qr-wa');
+    if (nomor !== '6281371897171') qrBox.hidden = true;
+    else { $('#qr-wa-link').href = `https://wa.me/${nomor}`; $('#qr-wa-teks').href = `https://wa.me/${nomor}`; }
     const alamat = data.toko.alamat || 'Pasar Pelita Kubu, Rokan Hilir';
     $('#maps-footer').href = data.toko.peta || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(alamat)}`;
     if (data.toko.facebook) { $('#fb-footer').href = data.toko.facebook; $('#fb-footer').hidden = false; }
