@@ -10,6 +10,7 @@
   const EN = new Map(Object.entries({
     'Kembali ke beranda': 'Back to home',
     'Beranda': 'Home',
+    'Pilih bahasa': 'Choose language',
     'Petugas': 'Staff',
     'Kunci Kasir': 'Lock Register',
     'Masukkan PIN Anda': 'Enter your PIN',
@@ -83,12 +84,71 @@
     'Harga': 'Price',
     'Stok': 'Stock',
     'Jumlah': 'Quantity',
-    'Catatan': 'Notes'
+    'Catatan': 'Notes',
+    'Memuat aplikasi': 'Loading application',
+    'Memuat kasir...': 'Loading register...',
+    'Pemilik': 'Owner',
+    'Data bersama': 'Shared data',
+    'Belum ada penjualan hari ini.': 'No sales yet today.',
+    'OMZET HARI INI': "TODAY'S REVENUE",
+    'UNTUNG HARI INI': "TODAY'S PROFIT",
+    'TRANSAKSI HARI INI': "TODAY'S TRANSACTIONS",
+    'STOK MENIPIS': 'LOW STOCK',
+    'Tambah Stok': 'Add Stock',
+    'Harga modal baru': 'New cost price',
+    'Catatan Barang Masuk': 'Stock Receipt History',
+    'Waktu': 'Time',
+    'Harga Modal': 'Cost Price',
+    'Kemarin': 'Yesterday',
+    '7 hari terakhir': 'Last 7 days',
+    'Dari': 'From',
+    'Sampai': 'To',
+    'Terapkan': 'Apply',
+    'Barang Terlaris': 'Best-Selling Items',
+    'Penjualan per Petugas': 'Sales by Staff',
+    'Riwayat Transaksi': 'Transaction History',
+    'Unduh Excel/CSV': 'Download Excel/CSV',
+    'Catatan Sistem': 'System Total',
+    'Uang Dihitung': 'Counted Cash',
+    'Selisih': 'Difference',
+    'Keterangan': 'Description',
+    'Catat Tutup Kasir': 'Save Register Close',
+    'Barang & Harga': 'Items & Prices',
+    'Nota Dibatalkan': 'Cancelled Receipts',
+    'Petugas & Sistem': 'Staff & System',
+    'Nama toko': 'Store name',
+    'Jenis usaha': 'Business type',
+    'Nomor telepon': 'Phone number',
+    'Alamat': 'Address',
+    'Kalimat penutup struk': 'Receipt footer',
+    'Ganti Terang / Gelap': 'Switch Light / Dark',
+    'Penyimpanan': 'Storage',
+    'Rapikan Sekarang': 'Clean Up Now',
+    'Keamanan PIN': 'PIN Security',
+    'Cadangan Otomatis': 'Automatic Backup',
+    'Berjalan sendiri': 'Runs automatically',
+    'Penting': 'Important',
+    'Mulai dari Awal': 'Start Over',
+    'Aksi': 'Actions',
+    'Kode': 'Code',
+    'Harga Jual': 'Selling Price',
+    'Harga Modal': 'Cost Price',
+    'Satuan': 'Unit',
+    'Merek': 'Brand',
+    'Tipe / Ukuran': 'Type / Size',
+    'Semua data tersimpan': 'All data saved',
+    'Memeriksa...': 'Checking...',
+    'Belum ada catatan barang masuk.': 'No stock receipts yet.',
+    'Tidak ada transaksi pada rentang tanggal ini.': 'No transactions in this date range.',
+    'Belum ada riwayat tutup kasir.': 'No register closing history yet.',
+    'Belum ada catatan pada saringan ini.': 'No activity matches this filter.'
   }));
 
   const PLACEHOLDER = {
     'Ketik nama atau pindai barcode, lalu Enter': 'Type a name or scan a barcode, then press Enter',
-    'Cari nama atau kode barang...': 'Search item name or code...'
+    'Cari nama atau kode barang...': 'Search item name or code...',
+    'Contoh: dari Toko Grosir Jaya': 'Example: from Jaya Wholesale Store',
+    'Cari catatan...': 'Search activity...'
   };
 
   let bahasa = localStorage.getItem(KUNCI) === 'en' ? 'en' : 'id';
@@ -107,8 +167,7 @@
     if (hasil) node.nodeValue = sumber.replace(bersih, hasil);
   }
 
-  function terjemahkanElemen(el) {
-    if (!(el instanceof Element)) return;
+  function terjemahkanAtribut(el) {
     if (!atributAsli.has(el)) atributAsli.set(el, {
       placeholder: el.getAttribute('placeholder'),
       title: el.getAttribute('title'),
@@ -120,8 +179,16 @@
       if (nilai === null) continue;
       el.setAttribute(attr, bahasa === 'en' ? (PLACEHOLDER[nilai] || EN.get(nilai) || nilai) : nilai);
     }
+  }
+
+  function terjemahkanElemen(el) {
+    if (!(el instanceof Element)) return;
+    terjemahkanAtribut(el);
     el.childNodes.forEach(terjemahkanTeks);
-    el.querySelectorAll('*').forEach(x => x.childNodes.forEach(terjemahkanTeks));
+    el.querySelectorAll('*').forEach(x => {
+      terjemahkanAtribut(x);
+      x.childNodes.forEach(terjemahkanTeks);
+    });
   }
 
   function terapkan() {
