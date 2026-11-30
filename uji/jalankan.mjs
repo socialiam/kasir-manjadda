@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
 import test from 'node:test';
 import { tangani } from '../netlify/functions/kasir.mjs';
 import worker from '../cloudflare/worker.mjs';
@@ -25,6 +26,13 @@ function memoryStore() {
 }
 
 function body(result) { return JSON.parse(result.body); }
+
+function hashPin(pin) {
+  const salt = '00112233445566778899aabbccddeeff';
+  const rounds = 1000;
+  const hash = crypto.pbkdf2Sync(String(pin), Buffer.from(salt, 'hex'), rounds, 32, 'sha256').toString('hex');
+  return `v2$${salt}$${rounds}$${hash}`;
+}
 
 test('alur inti tetap sama: pasang, masuk, ambil, dan simpan', async () => {
   const toko = memoryStore();
@@ -96,4 +104,88 @@ test('Worker menolak origin asing dan impor tidak menimpa data', async () => {
   response = await worker.fetch(request('https://jahat.example', { data }), cf);
   assert.equal(response.status, 409);
   assert.equal(response.headers.get('Access-Control-Allow-Origin'), null);
+});
+
+test('PIN diperiksa di server, kesalahan pulih, dan rahasia tidak bocor', async () => {
+  const toko = memoryStore();
+  const layanan = { toko, lingkungan: env };
+  const data = {
+    toko: { nama: 'Toko Aman' },
+    petugas: [
+      { id: 'pemilik', nama: 'Pemilik', peran: 'pemilik', pin: hashPin('2468'), panjangPin: 4 },
+      { id: 'kasir', nama: 'Kasir', peran: 'kasir', pin: hashPin('1357'), panjangPin: 4 }
+    ],
+    barang: [], transaksi: [], barangMasuk: [], catatan: [], tutupKasir: [], tertahan: []
+  };
+  await tangani({ aksi: 'pasang', kunci: env.KASIR_KUNCI_PASANG, data }, layanan);
+
+  let hasil = await tangani({ aksi: 'masuk', petugasId: 'pemilik', pin: '0000' }, layanan);
+  assert.equal(hasil.statusCode, 401);
+  assert.equal(body(hasil).sisaPercobaan, 4);
+
+  hasil = await tangani({ aksi: 'masuk', petugasId: 'pemilik', pin: '2468' }, layanan);
+  assert.equal(hasil.statusCode, 200);
+  const pemilikToken = body(hasil).token;
+  hasil = await tangani({ aksi: 'ambil', token: pemilikToken }, layanan);
+  assert.equal(body(hasil).data.petugas[0].pin, undefined);
+  assert.equal(body(hasil).data.petugas[0].panjangPin, 4);
+
+  hasil = await tangani({ aksi: 'masuk', petugasId: 'kasir', pin: '1357' }, layanan);
+  const kasirToken = body(hasil).token;
+  hasil = await tangani({
+    aksi: 'gantiPin', token: kasirToken, petugasId: 'pemilik', sidikBaru: hashPin('9999'), panjangBaru: 4
+  }, layanan);
+  assert.equal(hasil.statusCode, 403);
+});
+
+test('perubahan dua perangkat pada kolom berbeda tetap menyatu', async () => {
+  const toko = memoryStore();
+  const layanan = { toko, lingkungan: env };
+  const data = {
+    toko: { nama: 'Toko Sinkron' },
+    petugas: [{ id: 'p1', nama: 'Pemilik', peran: 'pemilik', pin: '' }],
+    barang: [{ id: 'b1', nama: 'Beras', stok: 2, hargaJual: 12000 }],
+    transaksi: [], barangMasuk: [], catatan: [], tutupKasir: [], tertahan: []
+  };
+  await tangani({ aksi: 'pasang', kunci: env.KASIR_KUNCI_PASANG, data }, layanan);
+  const masuk = await tangani({ aksi: 'masuk', petugasId: 'p1', pin: '' }, layanan);
+  const token = body(masuk).token;
+
+  let hasil = await tangani({
+    aksi: 'kirimPerubahan', token, dariVersi: 1,
+    perubahan: { barang: [{ id: 'b1', stok: 7, _ubah: ['stok'] }] }
+  }, layanan);
+  assert.equal(hasil.statusCode, 200);
+  hasil = await tangani({
+    aksi: 'kirimPerubahan', token, dariVersi: 1,
+    perubahan: { barang: [{ id: 'b1', hargaJual: 15000, _ubah: ['hargaJual'] }] }
+  }, layanan);
+  assert.equal(hasil.statusCode, 200);
+
+  hasil = await tangani({ aksi: 'ambil', token }, layanan);
+  const barang = body(hasil).data.barang[0];
+  assert.equal(barang.stok, 7);
+  assert.equal(barang.hargaJual, 15000);
+  assert.equal(barang.nama, 'Beras');
+});
+
+test('cadangan harian dibuat satu kali dan dapat didaftarkan', async () => {
+  const toko = memoryStore();
+  const layanan = { toko, lingkungan: env };
+  const data = {
+    toko: { nama: 'Toko Cadangan' },
+    petugas: [{ id: 'p1', nama: 'Pemilik', peran: 'pemilik', pin: '' }],
+    barang: [{ id: 'b1', nama: 'Beras', stok: 2 }],
+    transaksi: [], barangMasuk: [], catatan: [], tutupKasir: [], tertahan: []
+  };
+  await tangani({ aksi: 'pasang', kunci: env.KASIR_KUNCI_PASANG, data }, layanan);
+  const masuk = await tangani({ aksi: 'masuk', petugasId: 'p1', pin: '' }, layanan);
+  const token = body(masuk).token;
+  let hasil = await tangani({ aksi: 'cadangkanHarian', token }, layanan);
+  assert.equal(body(hasil).dibuat, true);
+  hasil = await tangani({ aksi: 'cadangkanHarian', token }, layanan);
+  assert.equal(body(hasil).dibuat, false);
+  hasil = await tangani({ aksi: 'daftarCadangan', token }, layanan);
+  assert.equal(body(hasil).daftar.length, 1);
+  assert.equal(body(hasil).daftar[0].jumlahBarang, 1);
 });
