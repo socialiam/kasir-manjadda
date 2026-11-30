@@ -9,6 +9,7 @@
 <link rel="icon" href="logo-manjadda-192.png">
 <link rel="apple-touch-icon" href="logo-manjadda-192.png">
 <link rel="stylesheet" href="style.css?v=48">
+<link rel="stylesheet" href="pak-kamal.css?v=48">
 </head>
 <body>
 
@@ -109,6 +110,10 @@
         <button class="menu-btn opname" data-buka="layar-stok-opname">
           <span class="menu-ikon"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path d="M9 2h6v4H9zM8 10h8M8 14h5M8 18h7"/></svg></span>
           <span class="menu-teks"><b>HITUNG STOK</b><small>Hitung barang yang ada, perbaiki jumlahnya</small></span>
+        </button>
+        <button class="menu-btn teal" data-buka="layar-kulakan">
+          <span class="menu-ikon"><svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="m9 14 2 2 4-4"/></svg></span>
+          <span class="menu-teks"><b>BELANJA KULAKAN</b><small>Daftar belanja ke Duri, centang &amp; masuk stok</small></span>
         </button>
       </div>
       <details class="menu-lainnya">
@@ -319,6 +324,31 @@
           tetap dibeli dengan harga lamanya, jadi ia ikut diperhitungkan. Stok 5 seharga 4.000
           lalu masuk 8 seharga 5.000 memberi modal 4.615, bukan 5.000.</p>
         <div id="saran-supplier"></div>
+        <div id="kalkulator-kemasan" class="kemasan-bantu">
+          <div class="kemasan-bantu-judul">
+            <span>&#128230; Hitung cepat kemasan (Dus / Lusin &rarr; Pcs)</span>
+            <span id="k-ringkas" class="lemah"></span>
+          </div>
+          <div class="kemasan-grid">
+            <label>Jumlah kemasan (dus/lusin)
+              <input id="k-kemasan" class="input" type="number" min="0" step="1" placeholder="Contoh: 3">
+            </label>
+            <label>Isi per kemasan (pcs)
+              <input id="k-isi" class="input" type="number" min="1" step="1" value="12">
+            </label>
+            <label>Total bayar ke grosir (Rp)
+              <input id="k-total-bayar" class="input uang" type="text" inputmode="numeric" placeholder="Opsional">
+            </label>
+          </div>
+          <div class="kulakan-chip" style="margin-top:8px">
+            <button type="button" data-isi-cepat="6">1/2 Lusin (6)</button>
+            <button type="button" data-isi-cepat="12">1 Lusin (12)</button>
+            <button type="button" data-isi-cepat="20">1 Kodi (20)</button>
+            <button type="button" data-isi-cepat="24">1 Dus (24)</button>
+            <button type="button" data-isi-cepat="36">1 Dus (36)</button>
+            <button type="button" data-isi-cepat="48">1 Dus (48)</button>
+          </div>
+        </div>
         <div class="form-grid">
           <label>Barang
             <select id="masuk-barang" class="input"></select>
@@ -348,6 +378,31 @@
           </table>
         </div>
         <div id="masuk-kosong" class="kosong"></div>
+      </div>
+    </section>
+
+    <!-- ====== BELANJA KULAKAN (KHUSUS PERJALANAN KE DURI) ====== -->
+    <section id="layar-kulakan" class="layar">
+      <div class="judul-layar">
+        <button class="tombol tombol-netral kecil" data-beranda>&larr; Beranda</button>
+        <h2>&#128221; Belanja Kulakan</h2>
+      </div>
+      <div class="kartu">
+        <p class="lemah">Daftar otomatis barang yang stoknya menipis atau habis untuk dibawa belanja ke Duri. Centang yang sudah terbeli, lalu masukkan ke stok sekaligus.</p>
+        <div class="kulakan-ringkas">
+          <div id="info-kulakan" class="kecil"></div>
+          <div class="kulakan-aksi">
+            <button id="btn-kulakan-salin" type="button" class="tombol tombol-netral kecil">&#128203; Salin Teks</button>
+            <button id="btn-kulakan-wa" type="button" class="tombol tombol-netral kecil">&#128242; Kirim ke WhatsApp</button>
+            <button id="btn-kulakan-masuk" type="button" class="tombol tombol-sukses kecil">&#128229; Masukkan yang Dicentang ke Stok</button>
+          </div>
+        </div>
+        <div class="kulakan-tambah">
+          <select id="kulakan-pilih-barang" class="input"></select>
+          <button id="btn-kulakan-tambah" type="button" class="tombol tombol-utama">+ Tambah</button>
+        </div>
+        <div id="daftar-kulakan" class="kulakan-daftar"></div>
+        <div id="kulakan-kosong" class="kosong tersembunyi">Semua stok masih aman. Bapak bisa menambahkan barang secara manual dari pilihan di atas.</div>
       </div>
     </section>
 
@@ -585,16 +640,6 @@
       </div>
 
       <div class="kartu">
-        <h3>Penyimpanan</h3>
-        <p class="lemah">Catatan toko disimpan di browser perangkat ini, dan jatahnya terbatas.
-          Bila hampir penuh, nota lama diringkas sendiri jadi rekap bulanan — omzet, untung, dan
-          barang terjual tetap utuh di laporan. Cadangan lengkapnya diunduh lebih dulu.</p>
-        <div class="meteran"><i id="meteran-isi"></i></div>
-        <div id="info-penyimpanan" class="lemah kecil" style="margin:8px 0 14px"></div>
-        <button id="btn-rapikan" class="tombol tombol-netral">&#129529; Rapikan Sekarang</button>
-      </div>
-
-      <div class="kartu">
         <h3>PIN Petugas</h3>
         <p class="lemah">PIN adalah satu-satunya yang menjaga data toko ini. Karena datanya
           bisa dibuka dari mana saja, siapa pun yang tahu alamatnya tetap tidak bisa melihat
@@ -610,38 +655,49 @@
         </div>
       </div>
 
-      <div class="kartu">
-        <h3>Cadangan Data <span class="lencana lencana-peringatan">Penting</span></h3>
-        <p class="lemah" id="catatan-cadangan"></p>
-        <div id="info-cadangan" class="lemah kecil"></div>
-        <div class="baris-alat">
-          <button id="btn-cadangan" class="tombol tombol-sukses">&#11015; Unduh Cadangan</button>
-          <button id="btn-pulihkan" class="tombol tombol-netral">&#11014; Pulihkan dari Cadangan</button>
+      <details class="opsi-lanjutan">
+        <summary>Opsi lanjutan: penyimpanan, cadangan file &amp; reset data</summary>
+        <div class="kartu">
+          <h3>Penyimpanan Perangkat</h3>
+          <p class="lemah">Catatan toko dirapikan otomatis bila hampir penuh — omzet, untung, dan barang terjual tetap utuh di laporan.</p>
+          <div class="meteran"><i id="meteran-isi"></i></div>
+          <div id="info-penyimpanan" class="lemah kecil" style="margin:8px 0 14px"></div>
+          <button id="btn-rapikan" class="tombol tombol-netral">&#129529; Rapikan Sekarang</button>
         </div>
-        <input id="berkas-pulih" type="file" accept="application/json,.json" hidden>
-        <p id="versi-aplikasi" class="lemah kecil" style="margin-top:12px"></p>
-      </div>
 
-      <!-- Hanya muncul kalau data toko memang dipakai bersama. -->
-      <div class="kartu tersembunyi" id="kartu-cadangan-awan">
-        <h3>Cadangan Otomatis <span class="lencana lencana-baik">Berjalan sendiri</span></h3>
-        <p class="lemah">Setiap hari kasir dipakai, satu salinan utuh disimpan di server.
-          Tujuh hari terakhir disimpan bergilir, jadi kalau ada yang salah terhapus hari ini,
-          isi kemarin masih bisa diambil. Tidak ada yang perlu Bapak ingat.</p>
-        <p class="lemah kecil">Setiap kali data dipulihkan, keadaan tepat sebelumnya ikut disimpan
-          sebagai <b>jalan kembali</b> &mdash; jadi salah pilih pun masih bisa dibatalkan sekali.</p>
-        <div id="daftar-cadangan-awan" class="daftar-sederhana"></div>
-      </div>
-
-      <div class="kartu">
-        <h3>Mulai dari Nol</h3>
-        <p class="lemah">Dipakai saat pertama kali menyiapkan toko sendiri, atau saat ingin membuang barang contoh bawaan.</p>
-        <div class="baris-alat">
-          <button id="btn-panduan" class="tombol tombol-netral">&#128075; Ulangi Panduan Awal</button>
-          <button id="btn-kosongkan-barang" class="tombol tombol-netral">&#129529; Hapus Semua Barang</button>
-          <button id="btn-reset" class="tombol tombol-bahaya">&#128465; Hapus Semua Data</button>
+        <div class="kartu">
+          <h3>Cadangan Data <span class="lencana lencana-peringatan">Penting</span></h3>
+          <p class="lemah" id="catatan-cadangan"></p>
+          <div id="info-cadangan" class="lemah kecil"></div>
+          <div class="baris-alat">
+            <button id="btn-cadangan" class="tombol tombol-sukses">&#11015; Unduh Cadangan</button>
+            <button id="btn-pulihkan" class="tombol tombol-netral">&#11014; Pulihkan dari Cadangan</button>
+          </div>
+          <input id="berkas-pulih" type="file" accept="application/json,.json" hidden>
+          <p id="versi-aplikasi" class="lemah kecil" style="margin-top:12px"></p>
         </div>
-      </div>
+
+        <!-- Hanya muncul kalau data toko memang dipakai bersama. -->
+        <div class="kartu tersembunyi" id="kartu-cadangan-awan">
+          <h3>Cadangan Otomatis <span class="lencana lencana-baik">Berjalan sendiri</span></h3>
+          <p class="lemah">Setiap hari kasir dipakai, satu salinan utuh disimpan di server.
+            Tujuh hari terakhir disimpan bergilir, jadi kalau ada yang salah terhapus hari ini,
+            isi kemarin masih bisa diambil. Tidak ada yang perlu Bapak ingat.</p>
+          <p class="lemah kecil">Setiap kali data dipulihkan, keadaan tepat sebelumnya ikut disimpan
+            sebagai <b>jalan kembali</b> &mdash; jadi salah pilih pun masih bisa dibatalkan sekali.</p>
+          <div id="daftar-cadangan-awan" class="daftar-sederhana"></div>
+        </div>
+
+        <div class="kartu">
+          <h3>Mulai dari Nol</h3>
+          <p class="lemah">Dipakai saat pertama kali menyiapkan toko sendiri, atau saat ingin membuang barang contoh bawaan.</p>
+          <div class="baris-alat">
+            <button id="btn-panduan" class="tombol tombol-netral">&#128075; Ulangi Panduan Awal</button>
+            <button id="btn-kosongkan-barang" class="tombol tombol-netral">&#129529; Hapus Semua Barang</button>
+            <button id="btn-reset" class="tombol tombol-bahaya">&#128465; Hapus Semua Data</button>
+          </div>
+        </div>
+      </details>
     </section>
 
   </main>
@@ -661,6 +717,7 @@
 
 <script src="ikon-barang.js?v=48"></script>
 <script src="app.js?v=48"></script>
+<script src="pak-kamal.js?v=48"></script>
 <!-- Data bersama antar perangkat. Sengaja dimuat PALING AKHIR dan
      terpisah: kalau berkas ini gagal, kasir tetap bekerja seperti biasa
      dengan simpanan di perangkat sendiri. -->

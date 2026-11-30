@@ -12,12 +12,14 @@
    ============================================================ */
 'use strict';
 
-const VERSI = 'kasir-manjadda-v18';
+const VERSI = 'kasir-manjadda-v19';
 const INTI = [
   './',
   'index.html',
   'style.css',
+  'pak-kamal.css',
   'app.js',
+  'pak-kamal.js',
   'awan.js',
   'bahasa.js',
   'logo-manjadda.png',

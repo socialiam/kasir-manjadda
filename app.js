@@ -1520,7 +1520,7 @@ function gambarKeranjang() {
       ${ikonBarang(barang || { nama: item.nama })}
       <div class="rincian">
         <b>${aman(item.nama)}</b>
-        <small>${angka(item.hargaJual)} per ${aman(item.satuan || 'pcs')}</small>
+        <small>${item.hargaAsli && item.hargaAsli !== item.hargaJual ? `<span class="harga-coret">${angka(item.hargaAsli)}</span>` : ''}${angka(item.hargaJual)} per ${aman(item.satuan || 'pcs')}<button type="button" class="tombol-nego" data-nego="${i}" title="Sesuaikan harga tawar untuk transaksi ini">Nego</button></small>
       </div>
       <div class="kanan-baris">
         <span class="jumlah-rp">${angka(item.hargaJual * item.jumlah)}</span>
@@ -1543,6 +1543,37 @@ function gambarKeranjang() {
   $('#bilah-keranjang').classList.toggle('tampil', keranjang.length > 0);
   if (!keranjang.length) document.body.classList.remove('keranjang-terbuka');
   hitungTotal();
+}
+
+function negoHargaKeranjang(indeks) {
+  const item = keranjang[indeks];
+  if (!item) return;
+  const hargaAsli = item.hargaAsli || item.hargaJual;
+  bukaModal({
+    judul: 'Harga Nego — ' + item.nama,
+    isi: `<p class="lemah">Harga normal: <b>${rupiah(hargaAsli)}</b> / ${aman(item.satuan || 'pcs')}</p>
+      <label class="form-grid" style="grid-template-columns:1fr;margin-top:8px">Harga deal per ${aman(item.satuan || 'pcs')} (Rp)
+        <input id="input-harga-nego" class="input uang" type="text" inputmode="numeric" value="${angka(item.hargaJual)}">
+      </label>`,
+    aksi: [
+      { label: 'Batal', kelas: 'tombol-netral', saatKlik: tutupModal },
+      { label: 'Kembalikan Normal', kelas: 'tombol-netral', saatKlik: () => {
+        item.hargaJual = hargaAsli;
+        delete item.hargaAsli;
+        tutupModal();
+        gambarKeranjang();
+      }},
+      { label: 'Pakai Harga Nego', kelas: 'tombol-utama', saatKlik: () => {
+        const hargaBaru = nilaiAngka($('#input-harga-nego'));
+        if (hargaBaru <= 0) { pesan('Harga nego harus lebih dari 0.', 'peringatan'); return; }
+        if (!item.hargaAsli) item.hargaAsli = hargaAsli;
+        item.hargaJual = hargaBaru;
+        tutupModal();
+        gambarKeranjang();
+        pesan(`Harga ${item.nama} disepakati ${rupiah(hargaBaru)}.`, 'sukses');
+      }}
+    ]
+  });
 }
 
 let modeDiskon = 'rp';   // 'rp' atau 'persen'
@@ -3463,6 +3494,7 @@ function pasangPendengar() {
     if (t.dataset.hapus !== undefined) ubahJumlah(+t.dataset.hapus, 0);
     else if (t.dataset.kurang !== undefined) ubahJumlah(+t.dataset.kurang, keranjang[+t.dataset.kurang].jumlah - 1);
     else if (t.dataset.tambahSatu !== undefined) ubahJumlah(+t.dataset.tambahSatu, keranjang[+t.dataset.tambahSatu].jumlah + 1);
+    else if (t.dataset.nego !== undefined) negoHargaKeranjang(+t.dataset.nego);
   });
   $('#daftar-keranjang').addEventListener('change', e => {
     if (e.target.dataset.jumlah === undefined) return;
@@ -3705,5 +3737,52 @@ function mulai() {
   kunciKasir();
   if (perluPanduanAwal) setTimeout(panduanAwal, 350);
 }
+
+window.KASIR_KAMAL = {
+  getDb: () => db,
+  cariBarang,
+  simpanData,
+  pesan,
+  angka,
+  aman,
+  namaLengkap,
+  tambahStokItem({ idBarang, jumlah, hargaBaru = 0, supplier = '', catatan = '', tundaSimpan = false }) {
+    const barang = cariBarang(idBarang);
+    const jml = parseInt(jumlah, 10) || 0;
+    if (!barang || jml <= 0) return false;
+    const stokLama = barang.stok;
+    barang.stok += jml;
+    barang.stokDiperiksa = true;
+    tandaiUbah(barang, 'stok', 'stokDiperiksa');
+    if (hargaBaru > 0) {
+      const modalLama = barang.hargaBeli;
+      barang.hargaBeli = modalRataRata(stokLama, modalLama, jml, hargaBaru);
+      barang.supplier = supplier || barang.supplier || '';
+      tandaiUbah(barang, 'hargaBeli', 'supplier');
+      catatHargaModal(barang, { harga: hargaBaru, supplier, asal: 'beli' });
+    } else if (supplier) {
+      barang.supplier = supplier;
+      tandaiUbah(barang, 'supplier');
+    }
+    catat('stok', `Barang masuk: ${barang.nama} +${angka(jml)}, stok ${angka(stokLama)} jadi ${angka(barang.stok)}` +
+      (catatan ? ` (${catatan})` : ''));
+    db.barangMasuk.push(tandaiBaru({
+      id: idBaru(), waktu: new Date().toISOString(), idBarang: barang.id, nama: barang.nama,
+      jumlah: jml, hargaBeli: hargaBaru > 0 ? hargaBaru : barang.hargaBeli,
+      supplier, catatan, petugas: petugasSekarang?.nama || '-'
+    }));
+    if (!tundaSimpan) {
+      simpanData();
+      gambarPilihanMasuk();
+      gambarRiwayatMasuk();
+    }
+    return true;
+  },
+  selesaiBatchMasuk() {
+    simpanData();
+    gambarPilihanMasuk();
+    gambarRiwayatMasuk();
+  }
+};
 
 mulai();

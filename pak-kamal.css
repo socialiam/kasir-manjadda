@@ -1,0 +1,66 @@
+/* Modul Khusus Alur Kerja Pak Kamal: Belanja Kulakan, Kemasan Dus/Lusin, Harga Nego & Pengaturan Ringkas */
+@media (min-width: 901px) {
+  .menu-grid-utama { grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); }
+}
+.menu-grid-utama .menu-btn.teal { border-left-color: #0284c7; }
+.menu-grid-utama .menu-btn.teal .menu-ikon { background: #e0f2fe; }
+.menu-grid-utama .menu-btn.teal .menu-ikon svg { stroke: #0369a1; }
+
+.kulakan-ringkas {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 10px; margin-bottom: 12px;
+}
+.kulakan-aksi { display: flex; flex-wrap: wrap; gap: 8px; }
+.kulakan-tambah {
+  display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-bottom: 12px;
+}
+.kulakan-daftar { display: flex; flex-direction: column; gap: 10px; }
+.kulakan-item {
+  display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start;
+  padding: 12px; border-radius: 12px; border: 1px solid var(--garis, #e2e8f0);
+  background: var(--permukaan-lembut, rgba(0, 0, 0, .02));
+}
+.kulakan-item.tercentang {
+  border-color: #16a34a; background: rgba(22, 163, 74, .06);
+}
+.kulakan-cek { width: 22px; height: 22px; margin-top: 2px; accent-color: #16a34a; cursor: pointer; }
+.kulakan-judul { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px; margin-bottom: 8px; }
+.kulakan-kontrol {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; align-items: end;
+}
+.kulakan-kontrol label { display: flex; flex-direction: column; gap: 3px; font-size: 12px; }
+.kulakan-chip { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.kulakan-chip button {
+  padding: 3px 8px; border-radius: 999px; border: 1px solid var(--garis, #cbd5e1);
+  background: transparent; font-size: 11px; cursor: pointer; color: inherit;
+}
+.kulakan-chip button:hover { border-color: #0d9488; color: #0d9488; }
+
+.kemasan-bantu {
+  margin-bottom: 14px; padding: 12px; border-radius: 12px;
+  border: 1px dashed rgba(79, 70, 229, .35); background: rgba(79, 70, 229, .04);
+}
+.kemasan-bantu-judul { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 8px; font-size: 13px; font-weight: 700; }
+.kemasan-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
+.kemasan-grid label { display: flex; flex-direction: column; gap: 3px; font-size: 12px; }
+
+.tombol-nego {
+  display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px;
+  border: 1px solid rgba(79, 70, 229, .35); background: rgba(79, 70, 229, .08);
+  color: #4f46e5; font-size: 11px; font-weight: 700; cursor: pointer;
+}
+[data-tema="gelap"] .tombol-nego { color: #a5b4fc; border-color: rgba(165, 180, 252, .35); }
+.harga-coret { text-decoration: line-through; opacity: .55; margin-right: 4px; }
+
+.opsi-lanjutan {
+  margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--garis, #e2e8f0);
+}
+.opsi-lanjutan summary {
+  cursor: pointer; font-size: 13px; font-weight: 700; opacity: .8; user-select: none;
+}
+.opsi-lanjutan[open] summary { margin-bottom: 12px; }
+.baris-centang {
+  display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 14px; cursor: pointer;
+}
+.baris-centang input { width: 18px; height: 18px; accent-color: #4f46e5; }
+#pemilih-bahasa { display: none !important; }
