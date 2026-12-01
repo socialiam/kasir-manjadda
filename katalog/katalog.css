@@ -24,31 +24,39 @@
 .kepala-kanan{margin-left:auto;display:flex;align-items:center;gap:8px}
 .tanya-atas{border:1px solid var(--emas);background:#fff9e6;color:#5c4200;font-weight:800;font-size:12px;padding:7px 12px;border-radius:999px;cursor:pointer;white-space:nowrap}
 .tanya-atas.tersembunyi{display:none}
+.kontak-atas{color:var(--hijau);font-weight:750;font-size:13px;text-decoration:none;padding:7px 12px;border-radius:999px;border:1px solid var(--garis);background:#fff;white-space:nowrap}
+.kontak-atas:hover{border-color:var(--hijau);background:#f3faf7}
+.hero{margin:20px 0 18px;padding:30px;border-radius:22px}
+.hero-kiri p{font-size:15px}
 .hero-cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
 .tombol-hero{background:#ffd76a;color:#2b1f00;font-weight:850;text-decoration:none;padding:11px 18px;border-radius:12px;font-size:14px}
-.tombol-hero-sekunder{background:rgba(255,255,255,.14);color:#fff;font-weight:750;text-decoration:none;padding:11px 16px;border-radius:12px;font-size:14px;border:1px solid rgba(255,255,255,.25)}
 
-.galeri-inspirasi{margin:18px 0 22px;padding:20px;border-radius:20px;background:#fff;border:1px solid var(--garis);box-shadow:0 8px 26px rgba(15,55,45,.06)}
-.galeri-kepala{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
-.galeri-kepala h3{margin:2px 0 0;font-size:19px}
+.etalase-judul{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px;margin:14px 0 12px}
+.etalase-judul .status{padding:4px 0 0;margin:0;font-size:13px}
+.produk .tombol-detail{display:none}
+.produk button[data-pilih]{margin-top:auto}
+
+.galeri-inspirasi{margin:10px 0 36px;padding:18px 20px;border-radius:18px;background:#fff;border:1px solid var(--garis);box-shadow:0 6px 20px rgba(15,55,45,.04)}
+.galeri-kepala{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.galeri-kepala h3{margin:2px 0 0;font-size:17px}
 .galeri-nav{display:flex;align-items:center;gap:8px}
-.galeri-nav button{width:34px;height:34px;border-radius:50%;border:1px solid var(--garis);background:#f8faf9;color:var(--tinta);font-size:20px;line-height:1;cursor:pointer}
+.galeri-nav button{width:32px;height:32px;border-radius:50%;border:1px solid var(--garis);background:#f8faf9;color:var(--tinta);font-size:18px;line-height:1;cursor:pointer}
 .galeri-nav button:hover{border-color:var(--hijau);color:var(--hijau)}
 .galeri-dots{display:flex;gap:5px;align-items:center}
-.galeri-dots button{width:8px;height:8px;padding:0;border-radius:999px;border:0;background:#cbd8d3;cursor:pointer}
-.galeri-dots button.aktif{width:20px;background:var(--hijau)}
+.galeri-dots button{width:7px;height:7px;padding:0;border-radius:999px;border:0;background:#cbd8d3;cursor:pointer}
+.galeri-dots button.aktif{width:18px;background:var(--hijau)}
 .galeri-track{position:relative}
-.galeri-slide{display:none;grid-template-columns:280px 1fr;gap:22px;align-items:center;padding:14px;border-radius:16px;background:linear-gradient(125deg,#f3faf7,#fffdf7);border:1px solid #e1ede8}
+.galeri-slide{display:none;grid-template-columns:210px 1fr;gap:20px;align-items:center;padding:12px;border-radius:14px;background:linear-gradient(125deg,#f6fbf9,#fffdf7);border:1px solid #e4efe9}
 .galeri-slide.aktif{display:grid}
-.galeri-slide img{width:100%;height:230px;object-fit:contain;background:#fff;border-radius:12px;padding:8px;border:1px solid var(--garis)}
-.galeri-lencana{display:inline-block;padding:4px 9px;border-radius:999px;background:#fff3cd;color:#664d03;font-size:11px;font-weight:800;margin-bottom:8px}
-.galeri-info h4{margin:0 0 6px;font-size:20px;color:var(--tinta)}
-.galeri-info p{margin:0 0 14px;color:var(--lemah);font-size:13.5px}
-.galeri-aksi{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
-.tombol-galeri{border:0;background:var(--hijau);color:#fff;font-weight:800;padding:10px 15px;border-radius:10px;cursor:pointer;font-size:13px}
-.tautan-galeri-wa{color:var(--hijau2);font-weight:800;text-decoration:none;font-size:13px}
-.tautan-galeri-wa:hover{text-decoration:underline}
-.galeri-catatan{margin:10px 0 0;font-size:11.5px;color:var(--lemah)}
+.galeri-slide img{width:100%;height:175px;object-fit:contain;background:#fff;border-radius:10px;padding:6px;border:1px solid var(--garis)}
+.galeri-lencana{display:inline-block;padding:3px 9px;border-radius:999px;background:#fff3cd;color:#664d03;font-size:11px;font-weight:750;margin-bottom:6px}
+.galeri-info h4{margin:0 0 4px;font-size:17px;color:var(--tinta)}
+.galeri-info p{margin:0 0 12px;color:var(--lemah);font-size:13px}
+.tombol-galeri{border:1px solid var(--hijau);background:#fff;color:var(--hijau);font-weight:800;padding:8px 14px;border-radius:10px;cursor:pointer;font-size:12.5px}
+.tombol-galeri:hover{background:var(--hijau);color:#fff}
+
+.footer-kontak{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.qr-wa-footer img{display:block;padding:5px;background:#fff;border:1px solid var(--garis);border-radius:10px}
 
 .alat-baris-filter{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding-top:8px}
 .alat-baris-filter .kategori{padding-top:0;flex:1;min-width:200px}

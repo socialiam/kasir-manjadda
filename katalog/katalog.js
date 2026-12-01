@@ -137,17 +137,16 @@ async function mulai() {
     $('#jam-toko').textContent = data.toko.jamBuka ? `Jam buka: ${data.toko.jamBuka}` : '';
     if ($('#jam-footer')) $('#jam-footer').textContent = data.toko.jamBuka ? `Jam buka: ${data.toko.jamBuka}` : '';
     const wa = tautanWa(pesanUmum());
-    $('#wa-atas').href = $('#wa-umum').href = $('#wa-footer').href = wa;
-    if ($('#wa-hero')) $('#wa-hero').href = wa;
-    document.querySelectorAll('[data-wa-model]').forEach(el => {
-      el.href = tautanWa(`Assalamu'alaikum Pak Kamal. Saya melihat ilustrasi ${el.dataset.waModel} di katalog. Apakah tersedia model serupa saat ini?`);
-    });
+    if ($('#wa-atas')) $('#wa-atas').href = wa;
+    if ($('#wa-umum')) $('#wa-umum').href = wa;
+    if ($('#wa-footer')) $('#wa-footer').href = wa;
     const nomor = nomorWa(data.toko.whatsapp);
-    // QR dibundel lokal agar nomor WhatsApp tidak dikirim ke layanan pihak ketiga.
-    // Jika nomor toko diganti, QR disembunyikan sampai dibuat ulang dari Pengaturan.
-    const qrBox = $('#qr-wa').closest('.qr-wa');
-    if (nomor !== '6281371897171') qrBox.hidden = true;
-    else { $('#qr-wa-link').href = `https://wa.me/${nomor}`; $('#qr-wa-teks').href = `https://wa.me/${nomor}`; }
+    const qrImg = $('#qr-wa');
+    const qrBox = qrImg?.closest('.qr-wa-footer');
+    if (qrBox) {
+      if (nomor !== '6281371897171') qrBox.hidden = true;
+      else if ($('#qr-wa-link')) $('#qr-wa-link').href = `https://wa.me/${nomor}`;
+    }
     const alamat = data.toko.alamat || 'Pasar Pelita Kubu, Rokan Hilir';
     $('#maps-footer').href = data.toko.peta || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(alamat)}`;
     const facebook = data.toko.facebook || 'https://facebook.com/tokopecahbelahkubu/';
@@ -160,7 +159,7 @@ async function mulai() {
 
 $('#cari').addEventListener('input', () => { halamanKatalog = 1; gambarBarang(); });
 $('#kategori').addEventListener('click', e => { const b = e.target.closest('[data-kategori]'); if (!b) return; kategoriAktif = b.dataset.kategori; halamanKatalog = 1; gambarKategori(); gambarBarang(); });
-$('#filter-status')?.addEventListener('click', e => { const b = e.target.closest('[data-sstatus]'); if (!b) return; statusFilter = b.dataset.sstatus; halamanKatalog = 1; document.querySelectorAll('#filter-status button').forEach(x => x.classList.toggle('aktif', x === b)); gambarBarang(); });
+$('#filter-status')?.addEventListener('change', e => { statusFilter = e.target.value; halamanKatalog = 1; gambarBarang(); });
 $('#per-halaman-katalog')?.addEventListener('change', e => { perHalamanKatalog = Number(e.target.value); halamanKatalog = 1; gambarBarang(); });
 $('#paginasi-katalog')?.addEventListener('click', e => { const b = e.target.closest('[data-khal]'); if (!b || b.disabled) return; halamanKatalog = Number(b.dataset.khal || 1); gambarBarang(); $('#etalase')?.scrollIntoView({ behavior: 'smooth' }); });
 $('#header-tanya')?.addEventListener('click', () => { gambarPilihan(); $('#dialog').showModal(); });
