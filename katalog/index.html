@@ -7,7 +7,7 @@
   <meta name="description" content="Katalog barang Toko Man Jadda Wajada Kubu. Tanyakan ketersediaan dan harga terbaik melalui WhatsApp.">
   <title>Katalog Man Jadda Wajada</title>
   <link rel="icon" href="../logo-manjadda-192.png">
-  <link rel="stylesheet" href="katalog.css?v=62">
+  <link rel="stylesheet" href="katalog.css?v=75">
 </head>
 <body>
   <header class="kepala">
@@ -283,7 +283,26 @@
     </button>
   </div>
 
-  <script src="../ikon-barang.js?v=62"></script>
-  <script src="katalog.js?v=62"></script>
+  <nav id="katalog-bottom-nav" class="katalog-bottom-nav" aria-label="Menu cepat mobile">
+    <a href="#etalase" class="bnav-item aktif">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      <span>Etalase</span>
+    </a>
+    <a href="#titip-pesan" class="bnav-item">
+      <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+      <span>Titip Pesan</span>
+    </a>
+    <button id="bnav-daftar" type="button" class="bnav-item">
+      <svg viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+      <span>Daftar <b id="bnav-jml" class="bnav-badge" hidden>0</b></span>
+    </button>
+    <button id="bnav-cs" type="button" class="bnav-item">
+      <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <span>Tanya Toko</span>
+    </button>
+  </nav>
+
+  <script src="../ikon-barang.js?v=75"></script>
+  <script src="katalog.js?v=75"></script>
 </body>
 </html>

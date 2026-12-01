@@ -510,10 +510,30 @@
     setInterval(() => { if (!jeda) tampil(idx + 1); }, 7000);
   }
 
+  function pasangBottomNavInternal() {
+    const bilah = document.getElementById('bilah-atas');
+    const nav = document.getElementById('internal-bottom-nav');
+    if (!bilah || !nav) return;
+    const perbarui = () => {
+      document.body.classList.toggle('sudah-masuk', !bilah.classList.contains('tersembunyi'));
+      const aktif = document.querySelector('section.layar.aktif')?.id || '';
+      nav.querySelectorAll('.ibnav-item').forEach((btn) => {
+        btn.classList.toggle('aktif', btn.dataset.buka === aktif);
+      });
+    };
+    const obs = new MutationObserver(perbarui);
+    obs.observe(bilah, { attributes: true, attributeFilter: ['class'] });
+    document.querySelectorAll('section.layar').forEach((s) => {
+      obs.observe(s, { attributes: true, attributeFilter: ['class'] });
+    });
+    perbarui();
+  }
+
   window.addEventListener('DOMContentLoaded', () => {
     pasangKalkulatorKemasan();
     pasangEventKulakan();
     pasangPengingatDomainBaru();
     pasangPortalCarousel();
+    pasangBottomNavInternal();
   });
 })();

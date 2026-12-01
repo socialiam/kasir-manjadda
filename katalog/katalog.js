@@ -28,9 +28,20 @@ function fotoProduk(b) {
   return { html: `<img src="${aman(src)}" alt="" loading="lazy" decoding="async">`, kelas: 'dengan-foto' };
 }
 
+function ikonKategoriSvg(k) {
+  const s = String(k || '').toLowerCase();
+  if (s === 'semua') return '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>';
+  if (/air|minum|gelas|teko|termos/.test(s)) return '<svg viewBox="0 0 24 24"><path d="M6 4h12l-1.5 15a2 2 0 0 1-2 1.8h-5a2 2 0 0 1-2-1.8z"/><path d="M6 9h12"/></svg>';
+  if (/ember|baskom|plastik/.test(s)) return '<svg viewBox="0 0 24 24"><path d="M4 8h16l-2 11a2 2 0 0 1-2 1.7H8a2 2 0 0 1-2-1.7z"/><path d="M3 8h18"/></svg>';
+  if (/bersih|sapu|pel/.test(s)) return '<svg viewBox="0 0 24 24"><path d="M12 3v10"/><path d="M6 13h12l1.5 7h-15z"/></svg>';
+  if (/simpan|lemari|rak|kotak/.test(s)) return '<svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 12h16M12 3v18"/></svg>';
+  if (/makan|piring|sendok|dapur|masak/.test(s)) return '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/></svg>';
+  return '<svg viewBox="0 0 24 24"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/></svg>';
+}
+
 function gambarKategori() {
   const semua = [...new Set(data.barang.map(kategoriBarang))].sort((a, b) => a.localeCompare(b, 'id'));
-  $('#kategori').innerHTML = ['Semua', ...semua].map(k => `<button class="${k === kategoriAktif ? 'aktif' : ''}" data-kategori="${aman(k)}">${aman(k)}</button>`).join('');
+  $('#kategori').innerHTML = ['Semua', ...semua].map(k => `<button class="kat-bulat ${k === kategoriAktif ? 'aktif' : ''}" data-kategori="${aman(k)}"><span class="kat-lingkar">${ikonKategoriSvg(k)}</span><span>${aman(k)}</span></button>`).join('');
 }
 
 let statusFilter = 'semua';
@@ -89,13 +100,26 @@ function gambarBarang() {
       : '';
   }
 
-  $('#grid').innerHTML = tampil.map(b => { const foto = fotoProduk(b); return `<article class="produk">
-      <div class="gambar ${foto.kelas}" data-detail="${aman(b.id)}" role="button" tabindex="0" aria-label="Lihat detail ${aman(b.nama)}">${foto.html}</div><div class="produk-isi">
-      <span class="tersedia ${b.statusKetersediaan === 'habis' ? 'habis' : ''}">${b.statusKetersediaan === 'tersedia' ? 'Tersedia · konfirmasi lewat WhatsApp' : b.statusKetersediaan === 'terbatas' ? 'Stok terbatas · konfirmasi' : b.statusKetersediaan === 'habis' ? 'Sedang habis' : b.statusKetersediaan === 'konfirmasi' ? 'Perlu konfirmasi' : 'Hubungi toko untuk ketersediaan'}</span>
-      <h3>${aman(b.nama)}</h3><p>${aman(b.deskripsi || [b.merek, b.tipe].filter(Boolean).join(' · ') || 'Pilihan barang rumah tangga.')}</p>
-      <button data-detail="${aman(b.id)}" class="tombol-detail">Lihat detail</button>
-      <button data-pilih="${aman(b.id)}" class="${dipilih.has(b.id) ? 'dipilih' : ''}">${dipilih.has(b.id) ? '✓ Dipilih untuk ditanyakan' : '+ Tanya barang ini'}</button>
-      </div></article>`; }).join('');
+  $('#grid').innerHTML = tampil.map(b => {
+    const foto = fotoProduk(b);
+    const sudah = dipilih.has(b.id);
+    const labelStatus = b.statusKetersediaan === 'tersedia' ? 'Tersedia'
+      : b.statusKetersediaan === 'terbatas' ? 'Stok terbatas'
+      : b.statusKetersediaan === 'habis' ? 'Sedang habis'
+      : 'Konfirmasi stok';
+    return `<article class="produk">
+      <div class="gambar ${foto.kelas}" data-detail="${aman(b.id)}" role="button" tabindex="0" aria-label="Lihat detail ${aman(b.nama)}">${foto.html}</div>
+      <div class="produk-isi">
+        <span class="tersedia ${b.statusKetersediaan === 'habis' ? 'habis' : ''}">${labelStatus}</span>
+        <h3>${aman(b.nama)}</h3>
+        <p>${aman(b.deskripsi || [b.merek, b.tipe].filter(Boolean).join(' · ') || 'Pilihan barang rumah tangga.')}</p>
+        <div class="produk-bawah">
+          <span class="produk-tanya-label">${sudah ? 'Di Daftar Tanya' : 'Tanyakan harga'}</span>
+          <button type="button" data-pilih="${aman(b.id)}" class="btn-plus-bulat ${sudah ? 'dipilih' : ''}" aria-label="${sudah ? 'Hapus dari daftar' : 'Tambah ke daftar pertanyaan'}">${sudah ? '✓' : '+'}</button>
+        </div>
+      </div>
+    </article>`;
+  }).join('');
 }
 
 function gambarPilihan() {
@@ -107,6 +131,11 @@ function gambarPilihan() {
     badgeAtas.classList.toggle('tersembunyi', dipilih.size === 0);
     $('#header-jml-tanya').textContent = dipilih.size;
   }
+  const bnavJml = $('#bnav-jml');
+  if (bnavJml) {
+    bnavJml.hidden = dipilih.size === 0;
+    bnavJml.textContent = dipilih.size;
+  }
   $('#daftar').innerHTML = [...dipilih.values()].map(x => `<div class="baris">
     <div><b>${aman(x.barang.nama)}</b><br><span class="eyebrow">Harga dan ketersediaan dibicarakan</span></div>
     <div class="jumlah"><button type="button" data-kurang="${aman(x.barang.id)}">−</button><b>${x.jumlah}</b><button type="button" data-tambah="${aman(x.barang.id)}">+</button></div>
@@ -117,14 +146,36 @@ function gambarPilihan() {
 
 function bukaDetail(id) {
   const b = data.barang.find(x => x.id === id); if (!b) return;
+  let qty = dipilih.get(id)?.jumlah || 1;
   $('#detail-isi').innerHTML = `<div class="detail-gambar">${fotoProduk(b).html}</div>
     <span class="eyebrow">${aman(kategoriBarang(b))}</span><h2>${aman(b.nama)}</h2>
     <div class="detail-meta">${b.statusKetersediaan ? `<span>${b.statusKetersediaan === 'tersedia' ? 'Tersedia, perlu konfirmasi' : b.statusKetersediaan === 'terbatas' ? 'Stok terbatas' : b.statusKetersediaan === 'habis' ? 'Sedang habis' : 'Perlu konfirmasi'}</span>` : ''}${b.merek ? `<span>${aman(b.merek)}</span>` : ''}${b.tipe ? `<span>${aman(b.tipe)}</span>` : ''}</div>
     <p>${aman(b.deskripsi || 'Silakan tanyakan pilihan, ukuran, warna, dan harga terbaik melalui WhatsApp.')}</p>
+    <div class="detail-stepper">
+      <span class="eyebrow" style="font-size:11px">PERKIRAAN JUMLAH</span>
+      <div class="jumlah">
+        <button type="button" id="detail-kurang" aria-label="Kurangi">&minus;</button>
+        <b id="detail-qty">${qty}</b>
+        <button type="button" id="detail-tambah" aria-label="Tambah">+</button>
+      </div>
+    </div>
     <div class="detail-aksi">
-      <a class="tombol-wa besar" style="flex:1" href="${aman(tautanWa(`Assalamu'alaikum Pak Kamal. Saya ingin menanyakan ${b.nama}. Apakah masih tersedia dan berapa harga terbaiknya?`))}">Tanyakan lewat WhatsApp</a>
-      <button type="button" class="tombol-salin" data-salin-detail="${aman(b.nama)}">Salin Info</button>
+      <button type="button" id="detail-masuk-daftar" class="tombol-galeri" style="flex:1;background:var(--hijau);color:#fff">${dipilih.has(id) ? '✓ Perbarui di Daftar Tanya' : '+ Masuk Daftar Tanya'}</button>
+      <a class="tombol-wa" style="margin:0" href="${aman(tautanWa(`Assalamu'alaikum Pak Kamal. Saya ingin menanyakan ${b.nama} (${qty} ${b.satuan || 'pcs'}). Apakah tersedia dan berapa harga terbaiknya?`))}">Tanya WA</a>
+      <button type="button" class="tombol-salin" data-salin-detail="${aman(b.nama)}">Salin</button>
     </div>`;
+  $('#detail-kurang')?.addEventListener('click', () => {
+    if (qty > 1) { qty -= 1; $('#detail-qty').textContent = qty; }
+  });
+  $('#detail-tambah')?.addEventListener('click', () => {
+    qty += 1; $('#detail-qty').textContent = qty;
+  });
+  $('#detail-masuk-daftar')?.addEventListener('click', () => {
+    dipilih.set(b.id, { barang: b, jumlah: qty });
+    gambarPilihan();
+    gambarBarang();
+    $('#detail-dialog').close();
+  });
   $('#detail-dialog').showModal();
 }
 
@@ -176,6 +227,8 @@ $('#grid').addEventListener('click', e => { const b = e.target.closest('[data-pi
 $('#grid').addEventListener('click', e => { const b = e.target.closest('[data-detail]'); if (b && !e.target.closest('[data-pilih]')) bukaDetail(b.dataset.detail); });
 $('#grid').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-detail]')) { e.preventDefault(); bukaDetail(e.target.dataset.detail); } });
 $('#buka-daftar').onclick = () => { gambarPilihan(); $('#dialog').showModal(); };
+$('#bnav-daftar')?.addEventListener('click', () => { gambarPilihan(); $('#dialog').showModal(); });
+$('#bnav-cs')?.addEventListener('click', () => { const p = $('#cs-popup'); if (p) p.hidden = !p.hidden; });
 $('#detail-tutup').onclick = () => $('#detail-dialog').close();
 $('#daftar').addEventListener('click', e => { const kurang=e.target.closest('[data-kurang]'), tambah=e.target.closest('[data-tambah]'), hapus=e.target.closest('[data-hapus]'); const id=(kurang?.dataset.kurang || tambah?.dataset.tambah || hapus?.dataset.hapus); if (!id || !dipilih.has(id)) return; const x=dipilih.get(id); if (hapus || (kurang && x.jumlah <= 1)) dipilih.delete(id); else x.jumlah += tambah ? 1 : -1; gambarPilihan(); gambarBarang(); });
 mulai();
