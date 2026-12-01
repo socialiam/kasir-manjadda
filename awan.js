@@ -514,6 +514,7 @@ let awanSimpanLokalSaja = () => {};
      false  PIN salah menurut server
      null   server tidak terjangkau; silakan periksa di perangkat sendiri */
 let awanSaudaraToken = '';
+let awanKampungToken = '';
 
 async function awanCekSaudara(nama) {
   const r = await awanPanggil({ aksi: 'cekSaudara', nama });
@@ -528,9 +529,25 @@ async function awanCekSaudara(nama) {
   return { cocok: false, sisaPercobaan: r.isi?.sisaPercobaan };
 }
 
+async function awanCekKampung(kampung) {
+  const r = await awanPanggil({ aksi: 'cekKampung', kampung, saudaraToken: awanSaudaraToken });
+  if (r.kode === 0) return { offline: true };
+  if (r.kode === 200 && r.isi?.cocok) {
+    awanKampungToken = r.isi.kampungToken || '';
+    return { cocok: true };
+  }
+  if (r.kode === 429) {
+    return { cocok: false, tungguDetik: r.isi?.tungguDetik || 30 };
+  }
+  return { cocok: false, sisaPercobaan: r.isi?.sisaPercobaan, ulangiSaudara: r.kode === 403 };
+}
+
 async function awanMasuk(petugas, pin) {
   if (!awan.tersedia) return null;
-  const r = await awanPanggil({ aksi: 'masuk', petugasId: petugas.id, pin, saudaraToken: awanSaudaraToken });
+  const r = await awanPanggil({
+    aksi: 'masuk', petugasId: petugas.id, pin,
+    saudaraToken: awanSaudaraToken, kampungToken: awanKampungToken
+  });
   if (r.kode === 0) return null;                       // tidak ada sinyal
   if (r.kode === 200) {
     awan.token = r.isi.token;

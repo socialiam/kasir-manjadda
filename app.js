@@ -897,9 +897,12 @@ function gambarLayarKunci() {
   $('#gerbang-masuk')?.classList.remove('tersembunyi');
   $('#kotak-verifikasi')?.classList.add('tersembunyi');
   $('#area-pelapis-nama')?.classList.remove('tersembunyi');
+  $('#area-pelapis-kampung')?.classList.add('tersembunyi');
   $('#area-pin-masuk')?.classList.add('tersembunyi');
   if ($('#input-pelapis-nama')) $('#input-pelapis-nama').value = '';
+  if ($('#input-pelapis-kampung')) $('#input-pelapis-kampung').value = '';
   if ($('#pelapis-pesan')) $('#pelapis-pesan').textContent = '';
+  if ($('#kampung-pesan')) $('#kampung-pesan').textContent = '';
 
   $('#papan-angka').innerHTML =
     [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button data-angka="${n}">${n}</button>`).join('') +
@@ -3754,8 +3757,10 @@ function pasangPendengar() {
     $('#gerbang-masuk')?.classList.add('tersembunyi');
     $('#kotak-verifikasi')?.classList.remove('tersembunyi');
     $('#area-pelapis-nama')?.classList.remove('tersembunyi');
+    $('#area-pelapis-kampung')?.classList.add('tersembunyi');
     $('#area-pin-masuk')?.classList.add('tersembunyi');
     if ($('#pelapis-pesan')) $('#pelapis-pesan').textContent = '';
+    if ($('#kampung-pesan')) $('#kampung-pesan').textContent = '';
     setTimeout(() => $('#input-pelapis-nama')?.focus(), 60);
   };
   $('#btn-buka-pin')?.addEventListener('click', bukaPelapisMasuk);
@@ -3764,63 +3769,109 @@ function pasangPendengar() {
     $('#kotak-verifikasi')?.classList.add('tersembunyi');
     $('#gerbang-masuk')?.classList.remove('tersembunyi');
   });
+  $('#btn-kembali-saudara')?.addEventListener('click', () => {
+    $('#area-pelapis-kampung')?.classList.add('tersembunyi');
+    $('#area-pelapis-nama')?.classList.remove('tersembunyi');
+    setTimeout(() => $('#input-pelapis-nama')?.focus(), 60);
+  });
   $('#btn-kembali-gerbang')?.addEventListener('click', () => {
     ketikanPin = '';
     gambarTitikPin();
     $('#area-pin-masuk')?.classList.add('tersembunyi');
+    $('#area-pelapis-kampung')?.classList.add('tersembunyi');
     $('#kotak-verifikasi')?.classList.add('tersembunyi');
     $('#gerbang-masuk')?.classList.remove('tersembunyi');
   });
-  let timerJedaSaudara = null;
-  let jedaSaudaraSampai = 0;
-  $('#form-pelapis-nama')?.addEventListener('submit', async e => {
-    e.preventDefault();
-    if (Date.now() < jedaSaudaraSampai) return;
-    const nilai = ($('#input-pelapis-nama')?.value || '').trim().toLowerCase().replace(/\s+/g, '');
-    if (!nilai) return;
-    const btn = $('#btn-cek-saudara');
-    if (btn) btn.disabled = true;
-    const hasil = typeof awanCekSaudara === 'function' ? await awanCekSaudara(nilai) : { offline: true };
-    if (hasil.offline) {
-      if (btn) btn.disabled = false;
-      if ($('#pelapis-pesan')) $('#pelapis-pesan').textContent = 'Tidak dapat terhubung ke server. Periksa koneksi internet Anda.';
-      return;
-    }
-    if (!hasil.cocok) {
-      if (hasil.tungguDetik > 0) {
-        jedaSaudaraSampai = Date.now() + hasil.tungguDetik * 1000;
-        clearInterval(timerJedaSaudara);
-        const perbaruiJeda = () => {
-          const sisa = Math.ceil((jedaSaudaraSampai - Date.now()) / 1000);
-          if (sisa <= 0) {
-            clearInterval(timerJedaSaudara);
-            if ($('#pelapis-pesan')) $('#pelapis-pesan').textContent = 'Silakan coba ketik kembali dengan tenang.';
-            if (btn) btn.disabled = false;
-            return;
-          }
-          if ($('#pelapis-pesan')) $('#pelapis-pesan').textContent = `Terlalu banyak percobaan keliru. Tunggu ${sisa} detik lalu coba lagi.`;
-          if (btn) btn.disabled = true;
-        };
-        perbaruiJeda();
-        timerJedaSaudara = setInterval(perbaruiJeda, 1000);
-      } else {
+
+  function pasangFormPelapis({ formId, inputId, btnId, pesanId, cekFn, teksSukses, onSukses }) {
+    let timer = null;
+    let jedaSampai = 0;
+    $(formId)?.addEventListener('submit', async e => {
+      e.preventDefault();
+      if (Date.now() < jedaSampai) return;
+      const nilai = ($(inputId)?.value || '').trim().toLowerCase().replace(/\s+/g, '');
+      if (!nilai) return;
+      const btn = $(btnId);
+      const msg = $(pesanId);
+      if (btn) btn.disabled = true;
+      const hasil = typeof cekFn === 'function' ? await cekFn(nilai) : { offline: true };
+      if (hasil.offline) {
         if (btn) btn.disabled = false;
-        if ($('#pelapis-pesan')) {
-          $('#pelapis-pesan').textContent = hasil.sisaPercobaan !== undefined
-            ? `Nama belum sesuai (${hasil.sisaPercobaan} kesempatan sebelum jeda singkat).`
-            : 'Nama belum sesuai. Silakan coba lagi.';
-        }
+        if (msg) msg.innerHTML = 'Tidak dapat terhubung ke server. Periksa koneksi internet Anda.';
+        return;
       }
-      $('#input-pelapis-nama')?.select();
-      return;
+      if (hasil.ulangiSaudara) {
+        if (btn) btn.disabled = false;
+        $('#area-pelapis-kampung')?.classList.add('tersembunyi');
+        $('#area-pelapis-nama')?.classList.remove('tersembunyi');
+        if ($('#pelapis-pesan')) $('#pelapis-pesan').textContent = 'Sesi langkah 1 habis. Silakan isi ulang nama saudara.';
+        return;
+      }
+      if (!hasil.cocok) {
+        if (hasil.tungguDetik > 0) {
+          jedaSampai = Date.now() + hasil.tungguDetik * 1000;
+          clearInterval(timer);
+          const perbarui = () => {
+            const sisa = Math.ceil((jedaSampai - Date.now()) / 1000);
+            if (sisa <= 0) {
+              clearInterval(timer);
+              if (msg) msg.textContent = 'Silakan coba ketik kembali dengan tenang.';
+              if (btn) btn.disabled = false;
+              return;
+            }
+            if (msg) msg.textContent = `Terlalu banyak percobaan keliru. Tunggu ${sisa} detik lalu coba lagi.`;
+            if (btn) btn.disabled = true;
+          };
+          perbarui();
+          timer = setInterval(perbarui, 1000);
+        } else {
+          if (btn) btn.disabled = false;
+          if (msg) {
+            msg.textContent = hasil.sisaPercobaan !== undefined
+              ? `Belum sesuai (${hasil.sisaPercobaan} kesempatan sebelum jeda singkat).`
+              : 'Belum sesuai. Silakan coba lagi.';
+          }
+        }
+        $(inputId)?.select();
+        return;
+      }
+      jedaSampai = 0;
+      clearInterval(timer);
+      if (msg) msg.innerHTML = `<span class="pelapis-sukses">&#10003; ${teksSukses}</span>`;
+      setTimeout(() => {
+        if (btn) btn.disabled = false;
+        if (msg) msg.textContent = '';
+        if ($(inputId)) $(inputId).value = '';
+        onSukses();
+      }, 420);
+    });
+  }
+
+  pasangFormPelapis({
+    formId: '#form-pelapis-nama',
+    inputId: '#input-pelapis-nama',
+    btnId: '#btn-cek-saudara',
+    pesanId: '#pelapis-pesan',
+    cekFn: v => (typeof awanCekSaudara === 'function' ? awanCekSaudara(v) : { offline: true }),
+    teksSukses: 'Benar! Lanjut ke Langkah 2...',
+    onSukses: () => {
+      $('#area-pelapis-nama')?.classList.add('tersembunyi');
+      $('#area-pelapis-kampung')?.classList.remove('tersembunyi');
+      setTimeout(() => $('#input-pelapis-kampung')?.focus(), 60);
     }
-    jedaSaudaraSampai = 0;
-    clearInterval(timerJedaSaudara);
-    if (btn) btn.disabled = false;
-    if ($('#pelapis-pesan')) $('#pelapis-pesan').textContent = '';
-    if ($('#input-pelapis-nama')) $('#input-pelapis-nama').value = '';
-    $('#area-pelapis-nama')?.classList.add('tersembunyi');
-    $('#area-pin-masuk')?.classList.remove('tersembunyi');
+  });
+
+  pasangFormPelapis({
+    formId: '#form-pelapis-kampung',
+    inputId: '#input-pelapis-kampung',
+    btnId: '#btn-cek-kampung',
+    pesanId: '#kampung-pesan',
+    cekFn: v => (typeof awanCekKampung === 'function' ? awanCekKampung(v) : { offline: true }),
+    teksSukses: 'Benar! Membuka papan PIN...',
+    onSukses: () => {
+      $('#area-pelapis-kampung')?.classList.add('tersembunyi');
+      $('#area-pin-masuk')?.classList.remove('tersembunyi');
+    }
   });
 
   /* --- kotak isian uang: titik ribuan otomatis --- */

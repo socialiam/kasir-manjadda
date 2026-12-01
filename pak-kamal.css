@@ -219,8 +219,13 @@
 .langkah-item.aktif b { background: var(--utama, #4f46e5); color: #fff; }
 .langkah-item.selesai { opacity: 1; color: #15803d; }
 .langkah-item.selesai b { background: #16a34a; color: #fff; }
-.langkah-garis { width: 22px; height: 2px; background: var(--garis, #cbd5e1); border-radius: 2px; }
+.langkah-garis { width: 16px; height: 2px; background: var(--garis, #cbd5e1); border-radius: 2px; }
+.langkah-garis.selesai { background: #16a34a; }
 .pelapis-judul { font-size: 14px; font-weight: 800; margin: 0; }
+.pelapis-sukses {
+  display: inline-block; padding: 6px 12px; border-radius: 999px;
+  background: #dcfce7; color: #15803d; font-weight: 800; font-size: 12.5px;
+}
 @media (max-width: 650px) {
   .portal-carousel { padding: 16px 16px 12px; }
   .portal-slides { height: 132px; }

@@ -8,8 +8,8 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="logo-manjadda-192.png">
 <link rel="apple-touch-icon" href="logo-manjadda-192.png">
-<link rel="stylesheet" href="style.css?v=72">
-<link rel="stylesheet" href="pak-kamal.css?v=72">
+<link rel="stylesheet" href="style.css?v=73">
+<link rel="stylesheet" href="pak-kamal.css?v=73">
 </head>
 <body>
 
@@ -140,25 +140,47 @@
 
         <div id="area-pelapis-nama">
           <div class="langkah-masuk" aria-hidden="true">
-            <span class="langkah-item aktif"><b>1</b> Nama Saudara</span>
+            <span class="langkah-item aktif"><b>1</b> Saudara</span>
             <i class="langkah-garis"></i>
-            <span class="langkah-item"><b>2</b> PIN Kasir</span>
+            <span class="langkah-item"><b>2</b> Kampung</span>
+            <i class="langkah-garis"></i>
+            <span class="langkah-item"><b>3</b> PIN</span>
           </div>
-          <p class="pelapis-judul">Pengaman Tambahan: Salah Satu Saudara Bpk Kamal</p>
-          <p class="lemah kecil" style="margin:4px 0 10px">Ketik dulu salah satu nama panggilan saudara Bpk Kamal untuk membuka papan PIN.</p>
+          <p class="pelapis-judul">Langkah 1 dari 3: Salah Satu Saudara Bpk Kamal</p>
+          <p class="lemah kecil" style="margin:4px 0 10px">Ketik salah satu nama panggilan saudara Bpk Kamal.</p>
           <form id="form-pelapis-nama" style="display:grid;gap:10px;margin-top:10px">
             <input id="input-pelapis-nama" class="input" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" style="text-transform:lowercase" placeholder="Ketik salah satu nama saudara..." required>
             <p id="pelapis-pesan" class="kecil pesan-kunci" style="margin:0"></p>
-            <button id="btn-cek-saudara" type="submit" class="tombol tombol-utama lebar">Periksa &amp; Buka Papan PIN &rarr;</button>
+            <button id="btn-cek-saudara" type="submit" class="tombol tombol-utama lebar">Periksa &amp; Lanjut ke Kampung &rarr;</button>
           </form>
           <button id="btn-kembali-portal" type="button" class="tombol-teks" style="margin-top:12px">&larr; Kembali ke Halaman Depan</button>
         </div>
 
+        <div id="area-pelapis-kampung" class="tersembunyi">
+          <div class="langkah-masuk" aria-hidden="true">
+            <span class="langkah-item selesai"><b>&#10003;</b> Saudara</span>
+            <i class="langkah-garis selesai"></i>
+            <span class="langkah-item aktif"><b>2</b> Kampung</span>
+            <i class="langkah-garis"></i>
+            <span class="langkah-item"><b>3</b> PIN</span>
+          </div>
+          <p class="pelapis-judul">Langkah 2 dari 3: Kampung Iyak atau Amak</p>
+          <p class="lemah kecil" style="margin:4px 0 10px">Ketik nama kampung Iyak atau Amak (berawalan D atau L) untuk membuka papan PIN.</p>
+          <form id="form-pelapis-kampung" style="display:grid;gap:10px;margin-top:10px">
+            <input id="input-pelapis-kampung" class="input" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" style="text-transform:lowercase" placeholder="Ketik nama kampung (awalan D atau L)..." required>
+            <p id="kampung-pesan" class="kecil pesan-kunci" style="margin:0"></p>
+            <button id="btn-cek-kampung" type="submit" class="tombol tombol-utama lebar">Periksa &amp; Buka Papan PIN &rarr;</button>
+          </form>
+          <button id="btn-kembali-saudara" type="button" class="tombol-teks" style="margin-top:12px">&larr; Kembali ke Langkah 1</button>
+        </div>
+
         <div id="area-pin-masuk" class="tersembunyi">
           <div class="langkah-masuk" aria-hidden="true">
-            <span class="langkah-item selesai"><b>&#10003;</b> Nama Saudara</span>
-            <i class="langkah-garis"></i>
-            <span class="langkah-item aktif"><b>2</b> PIN Kasir</span>
+            <span class="langkah-item selesai"><b>&#10003;</b> Saudara</span>
+            <i class="langkah-garis selesai"></i>
+            <span class="langkah-item selesai"><b>&#10003;</b> Kampung</span>
+            <i class="langkah-garis selesai"></i>
+            <span class="langkah-item aktif"><b>3</b> PIN</span>
           </div>
           <p class="lemah kecil" style="margin-top:10px">Masukkan 6 angka PIN Anda</p>
           <div class="titik-pin" id="titik-pin"></div>
@@ -924,13 +946,13 @@
 
 <div id="area-cetak"></div>
 
-<script src="ikon-barang.js?v=72"></script>
-<script src="app.js?v=72"></script>
-<script src="pak-kamal.js?v=72"></script>
+<script src="ikon-barang.js?v=73"></script>
+<script src="app.js?v=73"></script>
+<script src="pak-kamal.js?v=73"></script>
 <!-- Data bersama antar perangkat. Sengaja dimuat PALING AKHIR dan
      terpisah: kalau berkas ini gagal, kasir tetap bekerja seperti biasa
      dengan simpanan di perangkat sendiri. -->
-<script src="awan.js?v=72"></script>
+<script src="awan.js?v=73"></script>
 <script>
 /* Penyimpan luring: kasir tetap bisa dibuka walau internet mati. */
 if ('serviceWorker' in navigator) {

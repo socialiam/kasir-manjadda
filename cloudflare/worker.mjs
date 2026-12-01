@@ -193,63 +193,85 @@ const HASH_SAUDARA_SERVER = [
   '5a8ea4329e3e434c93839f697e718d4557924df88da141ccfe31a5b25b731fe7',
   '048407137fb3a4246eba616e50e03cf72f91d95ab3cf4ba62c667246b7d68d84'
 ];
+const KAMPUNG_SALT = 'mjw-kubu-2026-kampung:';
+const HASH_KAMPUNG_SERVER = [
+  '30ada0d91f59c1cc8131de2101fbc56824ad6096136647fd1906b78362a96301',
+  '21021c178e035ad97112ae5d8b1abce2d8261dde5ee74ba2ee879ebf44711b65'
+];
 const saudaraBatas = { salah: 0, kunciSampai: 0, terakhir: 0 };
+const kampungBatas = { salah: 0, kunciSampai: 0, terakhir: 0 };
 
 async function sha256Hex(teks) {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(teks));
   return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
 }
 
-async function tandaSaudara(exp, env) {
+async function tandaToken(jenis, exp, env) {
   const kunci = env.SAUDARA_SECRET || 'mjw-kubu-hmac-key-2026';
-  return sha256Hex(`${kunci}:${exp}`);
+  return sha256Hex(`${kunci}:${jenis}:${exp}`);
+}
+
+async function verifikasiToken(token, jenis, env) {
+  const [expStr, sig] = String(token || '').split('.');
+  const exp = Number(expStr);
+  if (!exp || !sig || Date.now() > exp) return false;
+  return sig === await tandaToken(jenis, exp, env);
+}
+
+async function cekInputBerbatas(nilai, salt, daftarHash, batas) {
+  const sekarang = Date.now();
+  if (sekarang < batas.kunciSampai) {
+    const tungguDetik = Math.max(1, Math.ceil((batas.kunciSampai - sekarang) / 1000));
+    return { status: 429, body: { cocok: false, tungguDetik, galat: `Terlalu banyak percobaan keliru. Tunggu ${tungguDetik} detik.` } };
+  }
+  if (sekarang - batas.terakhir < 350) {
+    return { status: 429, body: { cocok: false, tungguDetik: 1, galat: 'Terlalu cepat. Coba sebentar lagi.' } };
+  }
+  batas.terakhir = sekarang;
+
+  const bersih = String(nilai || '').trim().toLowerCase().replace(/\s+/g, '');
+  const hash = bersih ? await sha256Hex(salt + bersih) : '';
+  if (!daftarHash.includes(hash)) {
+    batas.salah += 1;
+    if (batas.salah >= 5) {
+      batas.salah = 0;
+      batas.kunciSampai = sekarang + 30000;
+      return { status: 429, body: { cocok: false, tungguDetik: 30, sisaPercobaan: 0, galat: 'Terlalu banyak percobaan keliru. Tunggu 30 detik.' } };
+    }
+    return { status: 401, body: { cocok: false, sisaPercobaan: 5 - batas.salah, galat: 'Belum sesuai.' } };
+  }
+  batas.salah = 0;
+  batas.kunciSampai = 0;
+  return { status: 200 };
 }
 
 async function tanganiCekSaudara(payload, env, cors) {
-  const sekarang = Date.now();
-  if (sekarang < saudaraBatas.kunciSampai) {
-    const tungguDetik = Math.max(1, Math.ceil((saudaraBatas.kunciSampai - sekarang) / 1000));
-    return new Response(JSON.stringify({ cocok: false, tungguDetik, galat: `Terlalu banyak percobaan keliru. Tunggu ${tungguDetik} detik.` }), {
-      status: 429, headers: { ...JSON_HEADERS, ...cors }
-    });
+  const cek = await cekInputBerbatas(payload?.nama, SAUDARA_SALT, HASH_SAUDARA_SERVER, saudaraBatas);
+  if (cek.status !== 200) {
+    return new Response(JSON.stringify(cek.body), { status: cek.status, headers: { ...JSON_HEADERS, ...cors } });
   }
-  if (sekarang - saudaraBatas.terakhir < 350) {
-    return new Response(JSON.stringify({ cocok: false, tungguDetik: 1, galat: 'Terlalu cepat. Coba sebentar lagi.' }), {
-      status: 429, headers: { ...JSON_HEADERS, ...cors }
-    });
-  }
-  saudaraBatas.terakhir = sekarang;
-
-  const nama = String(payload?.nama || '').trim().toLowerCase().replace(/\s+/g, '');
-  const hash = nama ? await sha256Hex(SAUDARA_SALT + nama) : '';
-  if (!HASH_SAUDARA_SERVER.includes(hash)) {
-    saudaraBatas.salah += 1;
-    if (saudaraBatas.salah >= 5) {
-      saudaraBatas.salah = 0;
-      saudaraBatas.kunciSampai = sekarang + 30000;
-      return new Response(JSON.stringify({ cocok: false, tungguDetik: 30, sisaPercobaan: 0, galat: 'Terlalu banyak percobaan keliru. Tunggu 30 detik.' }), {
-        status: 429, headers: { ...JSON_HEADERS, ...cors }
-      });
-    }
-    return new Response(JSON.stringify({ cocok: false, sisaPercobaan: 5 - saudaraBatas.salah, galat: 'Nama belum sesuai.' }), {
-      status: 401, headers: { ...JSON_HEADERS, ...cors }
-    });
-  }
-
-  saudaraBatas.salah = 0;
-  saudaraBatas.kunciSampai = 0;
-  const exp = sekarang + 15 * 60 * 1000;
-  const sig = await tandaSaudara(exp, env);
+  const exp = Date.now() + 15 * 60 * 1000;
+  const sig = await tandaToken('saudara', exp, env);
   return new Response(JSON.stringify({ cocok: true, saudaraToken: `${exp}.${sig}` }), {
     status: 200, headers: { ...JSON_HEADERS, ...cors }
   });
 }
 
-async function verifikasiSaudaraToken(token, env) {
-  const [expStr, sig] = String(token || '').split('.');
-  const exp = Number(expStr);
-  if (!exp || !sig || Date.now() > exp) return false;
-  return sig === await tandaSaudara(exp, env);
+async function tanganiCekKampung(payload, env, cors) {
+  if (!(await verifikasiToken(payload?.saudaraToken, 'saudara', env))) {
+    return new Response(JSON.stringify({ cocok: false, galat: 'Langkah 1 (nama saudara) diperlukan lebih dulu.' }), {
+      status: 403, headers: { ...JSON_HEADERS, ...cors }
+    });
+  }
+  const cek = await cekInputBerbatas(payload?.kampung, KAMPUNG_SALT, HASH_KAMPUNG_SERVER, kampungBatas);
+  if (cek.status !== 200) {
+    return new Response(JSON.stringify(cek.body), { status: cek.status, headers: { ...JSON_HEADERS, ...cors } });
+  }
+  const exp = Date.now() + 15 * 60 * 1000;
+  const sig = await tandaToken('kampung', exp, env);
+  return new Response(JSON.stringify({ cocok: true, kampungToken: `${exp}.${sig}` }), {
+    status: 200, headers: { ...JSON_HEADERS, ...cors }
+  });
 }
 
 async function routeRequest(request, env) {
@@ -281,10 +303,14 @@ async function routeRequest(request, env) {
     if (payload?.aksi === 'cekSaudara') {
       return tanganiCekSaudara(payload, env, cors);
     }
+    if (payload?.aksi === 'cekKampung') {
+      return tanganiCekKampung(payload, env, cors);
+    }
     if (payload?.aksi === 'masuk' && env.REQUIRE_SAUDARA_TOKEN === 'true') {
-      const sah = await verifikasiSaudaraToken(payload.saudaraToken, env);
-      if (!sah) {
-        return new Response(JSON.stringify({ galat: 'Verifikasi nama saudara diperlukan terlebih dahulu.' }), {
+      const sahSaudara = await verifikasiToken(payload.saudaraToken, 'saudara', env);
+      const sahKampung = await verifikasiToken(payload.kampungToken, 'kampung', env);
+      if (!sahSaudara || !sahKampung) {
+        return new Response(JSON.stringify({ galat: 'Verifikasi nama saudara & kampung diperlukan terlebih dahulu.' }), {
           status: 403, headers: { ...JSON_HEADERS, ...cors }
         });
       }
