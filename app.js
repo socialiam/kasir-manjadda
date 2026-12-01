@@ -3654,6 +3654,107 @@ function gambarPembayaranAdmin() {
   if ($('#set-qris-label')) $('#set-qris-label').value = p.qris?.label || 'QRIS Toko';
   qrisSementara = p.qris?.gambar || '';
   renderPratinjauQrisAdmin();
+  gambarKoleksiAdmin();
+}
+
+const KOLEKSI_BAWAAN = {
+  banner: [
+    { id: 'bnr-1', judul: 'Spanduk Resmi Toko Man Jadda Wajada (Miyako · Rinnai · Maspion · Lion Star · Napolly)', gambar: 'aset-toko/banner-toko-1.jpg', aktif: true },
+    { id: 'bnr-2', judul: 'Spanduk Mitra Merek Lengkap (Philips · Miyako · Orchid · Rinnai · Maspion · Napolly)', gambar: 'aset-toko/banner-toko-2.jpg', aktif: true },
+    { id: 'bnr-3', judul: 'Tampak Depan Toko Man Jadda Wajada · Pasar Pelita Kubu', gambar: 'aset-toko/toko-fisik.jpg', aktif: true }
+  ],
+  galeri: [
+    { id: 'kol-1', judul: 'Lemari Plastik 4 Susun Anyaman Rotan', kategori: 'Perabot & Lemari', keterangan: 'Lemari susun 4 pintu bermotif anyaman rotan, kokoh, anti rayap, dan mudah dibersihkan.', gambar: 'aset-toko/lemari-rotan-4susun.jpg', aktif: true },
+    { id: 'kol-2', judul: 'Lemari Plastik Karakter Napolly (BCBC-X48)', kategori: 'Perabot & Lemari', keterangan: 'Pilihan lemari karakter berlisensi resmi Napolly (Howl, MGP, Suba, Princess), kuat & mudah dirakit.', gambar: 'aset-toko/lemari-napolly-karakter.jpg', aktif: true },
+    { id: 'kol-3', judul: 'Miyako Dispenser Air Galon WD-190 HC', kategori: 'Elektronik Rumah', keterangan: 'Dispenser air panas & dingin higienis dengan pengaman anak dan hemat listrik.', gambar: 'aset-toko/miyako-dispenser-wd190hc.jpg', aktif: true },
+    { id: 'kol-4', judul: 'Miyako Stand Mixer SM-625', kategori: 'Elektronik Dapur', keterangan: 'Stand mixer multifungsi dengan mangkuk putar food grade, praktis untuk adonan kue & roti.', gambar: 'aset-toko/miyako-mixer-sm625.jpg', aktif: true },
+    { id: 'kol-5', judul: 'Yong Ma Magic Com SMC2117 (2.0 L)', kategori: 'Elektronik Dapur', keterangan: 'Penanak nasi kapasitas 2 liter dengan inner pot marble eco ceramic tebal dan menu nasi goreng.', gambar: 'aset-toko/yongma-magiccom-smc2117.jpg', aktif: true },
+    { id: 'kol-6', judul: 'Yong Ma Digital Rice Cooker Fuzzy Logic', kategori: 'Elektronik Dapur', keterangan: 'Rice cooker digital serbaguna dengan teknologi Fuzzy Logic, timer 24 jam, dan panci anti lengket.', gambar: 'aset-toko/yongma-digital-ricecooker.jpg', aktif: true },
+    { id: 'kol-7', judul: 'Miyako Setrika Listrik EI-1000M', kategori: 'Elektronik Rumah', keterangan: 'Setrika ringan 450 Watt dengan pengatur suhu otomatis, cepat panas, dan hemat listrik.', gambar: 'aset-toko/miyako-setrika-ei1000m.jpg', aktif: true },
+    { id: 'kol-8', judul: 'Miyako Teko Listrik MK-18S (1.8 L)', kategori: 'Elektronik Dapur', keterangan: 'Ketel listrik stainless steel kapasitas 1.8 liter dengan proteksi mati otomatis.', gambar: 'aset-toko/miyako-teko-mk18s.jpg', aktif: true },
+    { id: 'kol-9', judul: 'Juicer Squeezer Buah & Jeruk Stainless Steel', kategori: 'Alat Dapur', keterangan: 'Alat peras jeruk & buah manual 100% stainless steel, kokoh, higienis, dan awet untuk rumah maupun usaha.', gambar: 'aset-toko/juicer-stainless.jpg', aktif: true },
+    { id: 'kol-10', judul: 'QSC Manual Cup Sealer Machine', kategori: 'Peralatan Usaha', keterangan: 'Mesin pres tutup gelas plastik praktis untuk usaha minuman kekinian, hasil rapat dan cepat.', gambar: 'aset-toko/qsc-cup-sealer.jpg', aktif: true },
+    { id: 'kol-11', judul: 'Set Sendok & Garpu 24 PCS Polkadot', kategori: 'Peralatan Makan', keterangan: 'Set alat makan stainless steel isi 24 pcs lengkap dengan wadah koper jinjing cantik.', gambar: 'aset-toko/sendok-set-24pcs.jpg', aktif: true },
+    { id: 'kol-12', judul: 'Botol Minum Karakter Anak', kategori: 'Perlengkapan Anak', keterangan: 'Botol minum warna cerah motif karakter favorit anak (Hello Kitty, Spider-Man, Frozen, Mickey, Keroppi).', gambar: 'aset-toko/botol-minum-karakter.jpg', aktif: true },
+    { id: 'kol-13', judul: 'Tali Pot Gantung Makrame Warna-Warni', kategori: 'Dekorasi Rumah', keterangan: 'Gantungan pot anyaman tali kuat beragam warna untuk mempercantik teras dan halaman rumah.', gambar: 'aset-toko/pot-gantung-makrame.jpg', aktif: true }
+  ]
+};
+
+let bannerAdminSementara = [];
+let galeriAdminSementara = [];
+
+function srcPratinjauKoleksi(g) {
+  if (!g) return '';
+  if (/^(data:image\/|https?:\/\/)/i.test(g)) return g;
+  return 'katalog/' + g.replace(/^katalog\//, '');
+}
+
+function renderBarisKoleksiAdmin(jenis) {
+  const wadah = $(jenis === 'banner' ? '#daftar-banner-admin' : '#daftar-galeri-admin');
+  const daftar = jenis === 'banner' ? bannerAdminSementara : galeriAdminSementara;
+  if (!wadah) return;
+  if (!daftar.length) {
+    wadah.innerHTML = '<p class="lemah kecil" style="margin:4px 0 10px">Daftar kosong.</p>';
+    return;
+  }
+  wadah.innerHTML = daftar.map((item, idx) => `<div class="baris-koleksi-admin" data-kol-jenis="${jenis}" data-kol-idx="${idx}">
+    <img src="${aman(srcPratinjauKoleksi(item.gambar))}" alt="">
+    <div class="koleksi-admin-form">
+      <input class="input" type="text" data-kol-field="judul" placeholder="Judul / nama" value="${aman(item.judul || '')}">
+      ${jenis === 'galeri' ? `<div style="display:grid;grid-template-columns:1fr 1.6fr;gap:6px">
+        <input class="input" type="text" data-kol-field="kategori" placeholder="Kategori" value="${aman(item.kategori || '')}">
+        <input class="input" type="text" data-kol-field="keterangan" placeholder="Keterangan singkat" value="${aman(item.keterangan || '')}">
+      </div>` : ''}
+      <input class="input" type="file" accept="image/*" data-kol-file>
+    </div>
+    <div class="koleksi-admin-aksi">
+      <label class="kecil" style="display:flex;align-items:center;gap:4px"><input type="checkbox" data-kol-field="aktif" ${item.aktif !== false ? 'checked' : ''}> Tampil</label>
+      <button type="button" class="tombol tombol-netral kecil" data-kol-hapus>&times;</button>
+    </div>
+  </div>`).join('');
+}
+
+function gambarKoleksiAdmin() {
+  const sumber = db.toko.koleksi && typeof db.toko.koleksi === 'object' ? db.toko.koleksi : KOLEKSI_BAWAAN;
+  bannerAdminSementara = (Array.isArray(sumber.banner) ? sumber.banner : KOLEKSI_BAWAAN.banner).map(x => ({ ...x }));
+  galeriAdminSementara = (Array.isArray(sumber.galeri) ? sumber.galeri : KOLEKSI_BAWAAN.galeri).map(x => ({ ...x }));
+  renderBarisKoleksiAdmin('banner');
+  renderBarisKoleksiAdmin('galeri');
+}
+
+function simpanKoleksiToko() {
+  db.toko.koleksi = {
+    banner: bannerAdminSementara.filter(x => x.gambar).map(x => ({
+      id: x.id || idBaru('bnr'),
+      judul: (x.judul || '').trim(),
+      gambar: x.gambar,
+      aktif: x.aktif !== false
+    })),
+    galeri: galeriAdminSementara.filter(x => x.gambar && (x.judul || '').trim()).map(x => ({
+      id: x.id || idBaru('kol'),
+      judul: (x.judul || '').trim(),
+      kategori: (x.kategori || 'Koleksi Toko').trim(),
+      keterangan: (x.keterangan || '').trim(),
+      gambar: x.gambar,
+      aktif: x.aktif !== false
+    }))
+  };
+  tandaiMeta();
+  catat('sistem', 'Memperbarui banner & galeri koleksi katalog publik');
+  simpanData();
+  gambarKoleksiAdmin();
+  pesan('Banner & galeri koleksi katalog disimpan.', 'sukses');
+}
+
+async function resetKoleksiToko() {
+  const ya = await konfirmasi('Kembalikan ke Banner & Koleksi Bawaan?',
+    'Pengaturan banner dan galeri koleksi akan dikembalikan ke daftar bawaan asli toko.', 'Ya, kembalikan');
+  if (!ya) return;
+  delete db.toko.koleksi;
+  tandaiMeta();
+  simpanData();
+  gambarKoleksiAdmin();
+  pesan('Banner & galeri koleksi dikembalikan ke bawaan.', 'sukses');
 }
 
 function simpanPembayaranToko() {
@@ -4377,6 +4478,59 @@ function pasangPendengar() {
     qrisSementara = '';
     if ($('#set-qris-file')) $('#set-qris-file').value = '';
     renderPratinjauQrisAdmin();
+  });
+  $('#btn-simpan-koleksi')?.addEventListener('click', simpanKoleksiToko);
+  $('#btn-reset-koleksi')?.addEventListener('click', resetKoleksiToko);
+  $('#btn-tambah-banner')?.addEventListener('click', () => {
+    bannerAdminSementara.push({ id: idBaru('bnr'), judul: 'Banner Baru', gambar: 'aset-toko/banner-toko-1.jpg', aktif: true });
+    renderBarisKoleksiAdmin('banner');
+  });
+  $('#btn-tambah-galeri')?.addEventListener('click', () => {
+    galeriAdminSementara.unshift({ id: idBaru('kol'), judul: '', kategori: 'Koleksi Toko', keterangan: '', gambar: 'aset-toko/toko-fisik.jpg', aktif: true });
+    renderBarisKoleksiAdmin('galeri');
+  });
+  ['#daftar-banner-admin', '#daftar-galeri-admin'].forEach(sel => {
+    const el = $(sel);
+    if (!el) return;
+    el.addEventListener('input', e => {
+      const b = e.target.closest('[data-kol-idx]');
+      const f = e.target.dataset.kolField;
+      if (!b || !f || f === 'aktif') return;
+      const arr = b.dataset.kolJenis === 'banner' ? bannerAdminSementara : galeriAdminSementara;
+      const it = arr[Number(b.dataset.kolIdx)];
+      if (it) it[f] = e.target.value;
+    });
+    el.addEventListener('change', async e => {
+      const b = e.target.closest('[data-kol-idx]');
+      if (!b) return;
+      const arr = b.dataset.kolJenis === 'banner' ? bannerAdminSementara : galeriAdminSementara;
+      const idx = Number(b.dataset.kolIdx);
+      const it = arr[idx];
+      if (!it) return;
+      if (e.target.dataset.kolField === 'aktif') {
+        it.aktif = e.target.checked;
+        return;
+      }
+      if (e.target.matches('[data-kol-file]')) {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          it.gambar = await kompresFotoKatalog(file, b.dataset.kolJenis === 'banner' ? 900 : 640, 0.78);
+          renderBarisKoleksiAdmin(b.dataset.kolJenis);
+          pesan('Gambar diperbarui, klik Simpan Banner & Koleksi.', 'sukses');
+        } catch (err) {
+          pesan(err.message || 'Gagal memproses gambar.', 'peringatan');
+        }
+      }
+    });
+    el.addEventListener('click', e => {
+      if (!e.target.closest('[data-kol-hapus]')) return;
+      const b = e.target.closest('[data-kol-idx]');
+      if (!b) return;
+      const arr = b.dataset.kolJenis === 'banner' ? bannerAdminSementara : galeriAdminSementara;
+      arr.splice(Number(b.dataset.kolIdx), 1);
+      renderBarisKoleksiAdmin(b.dataset.kolJenis);
+    });
   });
   $('#btn-tema').onclick = () => {
     db.toko.tema = db.toko.tema === 'gelap' ? 'terang' : 'gelap';

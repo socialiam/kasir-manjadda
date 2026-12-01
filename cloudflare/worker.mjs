@@ -199,7 +199,8 @@ async function publicCatalog(env) {
       jamBuka: String(data.toko?.jamBuka || 'Setiap hari, 08.00–21.00'),
       peta: String(data.toko?.peta || ''),
       pengumuman: String(data.toko?.pengumuman || ''),
-      pembayaran: pembayaranPublik
+      pembayaran: pembayaranPublik,
+      koleksi: data.toko?.koleksi || null
     },
     barang,
     diperbaruiPada: data.diperbaruiPada || null

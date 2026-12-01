@@ -255,6 +255,13 @@ async function mulai() {
     if ($('#isi-pembayaran-dialog')) $('#isi-pembayaran-dialog').innerHTML = htmlBayar;
     if ($('#isi-pembayaran-modal')) $('#isi-pembayaran-modal').innerHTML = htmlBayar;
     if ($('#btn-bayar-footer')) $('#btn-bayar-footer').hidden = !adaBayar;
+    const kol = data.toko.koleksi;
+    if (kol && typeof kol === 'object') {
+      if (Array.isArray(kol.banner)) renderBannerShowcase(kol.banner.filter(x => x && x.aktif !== false && x.gambar));
+      if (Array.isArray(kol.galeri)) renderGaleriKoleksi(kol.galeri.filter(x => x && x.aktif !== false && x.gambar));
+    } else {
+      renderGaleriKoleksi(KOLEKSI_BAWAAN.galeri);
+    }
     gambarKategori(); gambarBarang();
   } catch (e) {
     $('#status').textContent = 'Katalog belum dapat dimuat. Silakan coba lagi atau hubungi toko melalui WhatsApp.';
@@ -305,37 +312,116 @@ document.addEventListener('click', async e => {
 $('#daftar').addEventListener('click', e => { const kurang=e.target.closest('[data-kurang]'), tambah=e.target.closest('[data-tambah]'), hapus=e.target.closest('[data-hapus]'); const id=(kurang?.dataset.kurang || tambah?.dataset.tambah || hapus?.dataset.hapus); if (!id || !dipilih.has(id)) return; const x=dipilih.get(id); if (hapus || (kurang && x.jumlah <= 1)) dipilih.delete(id); else x.jumlah += tambah ? 1 : -1; gambarPilihan(); gambarBarang(); });
 mulai();
 
-(() => {
-  const slides = [...document.querySelectorAll('.galeri-slide')];
-  const dotsBox = $('#galeri-dots');
-  if (!slides.length || !dotsBox) return;
+const KOLEKSI_BAWAAN = {
+  banner: [
+    { id: 'bnr-1', judul: 'Spanduk Resmi Toko Man Jadda Wajada · Grosir & Eceran', gambar: 'aset-toko/banner-toko-1.jpg' },
+    { id: 'bnr-2', judul: 'Mitra Merek Resmi: Philips, Miyako, Rinnai, Maspion, Napolly, Lion Star', gambar: 'aset-toko/banner-toko-2.jpg' },
+    { id: 'bnr-3', judul: 'Tampak Depan Toko Man Jadda Wajada · Pasar Pelita Kubu', gambar: 'aset-toko/toko-fisik.jpg' }
+  ],
+  galeri: [
+    { id: 'kol-1', judul: 'Lemari Plastik 4 Susun Anyaman Rotan', kategori: 'Perabot & Lemari', keterangan: 'Lemari susun 4 pintu bermotif anyaman rotan, kokoh, anti rayap, dan mudah dibersihkan.', gambar: 'aset-toko/lemari-rotan-4susun.jpg' },
+    { id: 'kol-2', judul: 'Lemari Plastik Karakter Napolly (BCBC-X48)', kategori: 'Perabot & Lemari', keterangan: 'Pilihan lemari karakter berlisensi resmi Napolly (Howl, MGP, Suba, Princess), kuat & mudah dirakit.', gambar: 'aset-toko/lemari-napolly-karakter.jpg' },
+    { id: 'kol-3', judul: 'Miyako Dispenser Air Galon WD-190 HC', kategori: 'Elektronik Rumah', keterangan: 'Dispenser air panas & dingin higienis dengan pengaman anak dan hemat listrik.', gambar: 'aset-toko/miyako-dispenser-wd190hc.jpg' },
+    { id: 'kol-4', judul: 'Miyako Stand Mixer SM-625', kategori: 'Elektronik Dapur', keterangan: 'Stand mixer multifungsi dengan mangkuk putar food grade, praktis untuk adonan kue & roti.', gambar: 'aset-toko/miyako-mixer-sm625.jpg' },
+    { id: 'kol-5', judul: 'Yong Ma Magic Com SMC2117 (2.0 L)', kategori: 'Elektronik Dapur', keterangan: 'Penanak nasi kapasitas 2 liter dengan inner pot marble eco ceramic tebal dan menu nasi goreng.', gambar: 'aset-toko/yongma-magiccom-smc2117.jpg' },
+    { id: 'kol-6', judul: 'Yong Ma Digital Rice Cooker Fuzzy Logic', kategori: 'Elektronik Dapur', keterangan: 'Rice cooker digital serbaguna dengan teknologi Fuzzy Logic, timer 24 jam, dan panci anti lengket.', gambar: 'aset-toko/yongma-digital-ricecooker.jpg' },
+    { id: 'kol-7', judul: 'Miyako Setrika Listrik EI-1000M', kategori: 'Elektronik Rumah', keterangan: 'Setrika ringan 450 Watt dengan pengatur suhu otomatis, cepat panas, dan hemat listrik.', gambar: 'aset-toko/miyako-setrika-ei1000m.jpg' },
+    { id: 'kol-8', judul: 'Miyako Teko Listrik MK-18S (1.8 L)', kategori: 'Elektronik Dapur', keterangan: 'Ketel listrik stainless steel kapasitas 1.8 liter dengan proteksi mati otomatis.', gambar: 'aset-toko/miyako-teko-mk18s.jpg' },
+    { id: 'kol-9', judul: 'Juicer Squeezer Buah & Jeruk Stainless Steel', kategori: 'Alat Dapur', keterangan: 'Alat peras jeruk & buah manual 100% stainless steel, kokoh, higienis, dan awet untuk rumah maupun usaha.', gambar: 'aset-toko/juicer-stainless.jpg' },
+    { id: 'kol-10', judul: 'QSC Manual Cup Sealer Machine', kategori: 'Peralatan Usaha', keterangan: 'Mesin pres tutup gelas plastik praktis untuk usaha minuman kekinian, hasil rapat dan cepat.', gambar: 'aset-toko/qsc-cup-sealer.jpg' },
+    { id: 'kol-11', judul: 'Set Sendok & Garpu 24 PCS Polkadot', kategori: 'Peralatan Makan', keterangan: 'Set alat makan stainless steel isi 24 pcs lengkap dengan wadah koper jinjing cantik.', gambar: 'aset-toko/sendok-set-24pcs.jpg' },
+    { id: 'kol-12', judul: 'Botol Minum Karakter Anak', kategori: 'Perlengkapan Anak', keterangan: 'Botol minum warna cerah motif karakter favorit anak (Hello Kitty, Spider-Man, Frozen, Mickey, Keroppi).', gambar: 'aset-toko/botol-minum-karakter.jpg' },
+    { id: 'kol-13', judul: 'Tali Pot Gantung Makrame Warna-Warni', kategori: 'Dekorasi Rumah', keterangan: 'Gantungan pot anyaman tali kuat beragam warna untuk mempercantik teras dan halaman rumah.', gambar: 'aset-toko/pot-gantung-makrame.jpg' }
+  ]
+};
+
+let bannerTimer = null;
+function renderBannerShowcase(list) {
+  const sec = $('#banner-showcase');
+  const track = $('#banner-track');
+  const dotsBox = $('#banner-dots');
+  const cap = $('#banner-caption');
+  if (!sec || !track || !dotsBox) return;
+  const items = Array.isArray(list) ? list : [];
+  sec.hidden = !items.length;
+  if (!items.length) return;
   let idx = 0;
-  let jeda = false;
-  dotsBox.innerHTML = slides.map((_, i) => `<button type="button" class="${i === 0 ? 'aktif' : ''}" data-gdot="${i}" aria-label="Slide ${i + 1}"></button>`).join('');
+  track.innerHTML = items.map((b, i) => `<div class="banner-slide ${i === 0 ? 'aktif' : ''}"><img src="${aman(b.gambar)}" alt="${aman(b.judul || 'Banner Toko')}" ${i > 0 ? 'loading="lazy"' : ''}></div>`).join('');
+  dotsBox.innerHTML = items.map((_, i) => `<button type="button" class="${i === 0 ? 'aktif' : ''}" data-bdot="${i}" aria-label="Banner ${i + 1}"></button>`).join('');
+  const slides = [...track.querySelectorAll('.banner-slide')];
   const dots = [...dotsBox.querySelectorAll('button')];
-  const tampilSlide = n => {
-    slides[idx].classList.remove('aktif');
+  const tampil = n => {
+    slides[idx]?.classList.remove('aktif');
     dots[idx]?.classList.remove('aktif');
     idx = (n + slides.length) % slides.length;
-    slides[idx].classList.add('aktif');
+    slides[idx]?.classList.add('aktif');
+    dots[idx]?.classList.add('aktif');
+    if (cap) cap.textContent = items[idx]?.judul || 'Spanduk Resmi Toko Man Jadda Wajada';
+  };
+  if (cap) cap.textContent = items[0]?.judul || 'Spanduk Resmi Toko Man Jadda Wajada';
+  $('#banner-prev').onclick = () => tampil(idx - 1);
+  $('#banner-next').onclick = () => tampil(idx + 1);
+  dotsBox.onclick = e => { const b = e.target.closest('[data-bdot]'); if (b) tampil(Number(b.dataset.bdot)); };
+  if (bannerTimer) clearInterval(bannerTimer);
+  if (items.length > 1) bannerTimer = setInterval(() => tampil(idx + 1), 6500);
+}
+
+let galeriTimer = null;
+function renderGaleriKoleksi(list) {
+  const sec = $('#inspirasi');
+  const track = $('#galeri-track');
+  const dotsBox = $('#galeri-dots');
+  if (!sec || !track || !dotsBox) return;
+  const items = Array.isArray(list) ? list : [];
+  sec.hidden = !items.length;
+  if (!items.length) return;
+  let idx = 0;
+  let jeda = false;
+  track.innerHTML = items.map((g, i) => {
+    const teksWa = `Assalamu'alaikum Pak Kamal, saya lihat "${g.judul}" di Koleksi Toko. Apakah tersedia dan berapa harganya?`;
+    const kataCari = (g.judul || '').split(' ')[0] || '';
+    return `<article class="galeri-slide ${i === 0 ? 'aktif' : ''}">
+      <img src="${aman(g.gambar)}" alt="${aman(g.judul)}" loading="lazy">
+      <div class="galeri-info">
+        <span class="galeri-lencana">${aman(g.kategori || 'Koleksi Toko')}</span>
+        <h4>${aman(g.judul)}</h4>
+        <p>${aman(g.keterangan || 'Koleksi pilihan Toko Man Jadda Wajada Kubu.')}</p>
+        <div class="galeri-aksi-baris">
+          <a class="tombol-wa" href="${aman(tautanWa(teksWa))}" target="_blank" rel="noopener">Tanyakan via WA</a>
+          ${kataCari ? `<button type="button" class="tombol-galeri" data-cari-galeri="${aman(kataCari)}">Cari di Etalase</button>` : ''}
+        </div>
+      </div>
+    </article>`;
+  }).join('');
+  dotsBox.innerHTML = items.map((_, i) => `<button type="button" class="${i === 0 ? 'aktif' : ''}" data-gdot="${i}" aria-label="Slide ${i + 1}"></button>`).join('');
+  const slides = [...track.querySelectorAll('.galeri-slide')];
+  const dots = [...dotsBox.querySelectorAll('button')];
+  const tampilSlide = n => {
+    slides[idx]?.classList.remove('aktif');
+    dots[idx]?.classList.remove('aktif');
+    idx = (n + slides.length) % slides.length;
+    slides[idx]?.classList.add('aktif');
     dots[idx]?.classList.add('aktif');
   };
-  $('#galeri-prev')?.addEventListener('click', () => tampilSlide(idx - 1));
-  $('#galeri-next')?.addEventListener('click', () => tampilSlide(idx + 1));
-  dotsBox.addEventListener('click', e => { const b = e.target.closest('[data-gdot]'); if (b) tampilSlide(Number(b.dataset.gdot)); });
-  const wrap = $('.galeri-inspirasi');
-  wrap?.addEventListener('mouseenter', () => { jeda = true; });
-  wrap?.addEventListener('mouseleave', () => { jeda = false; });
-  wrap?.addEventListener('click', e => {
+  $('#galeri-prev').onclick = () => tampilSlide(idx - 1);
+  $('#galeri-next').onclick = () => tampilSlide(idx + 1);
+  dotsBox.onclick = e => { const b = e.target.closest('[data-gdot]'); if (b) tampilSlide(Number(b.dataset.gdot)); };
+  sec.onmouseenter = () => { jeda = true; };
+  sec.onmouseleave = () => { jeda = false; };
+  sec.onclick = e => {
     const btn = e.target.closest('[data-cari-galeri]');
     if (!btn) return;
     $('#cari').value = btn.dataset.cariGaleri;
     halamanKatalog = 1;
     gambarBarang();
     $('#etalase')?.scrollIntoView({ behavior: 'smooth' });
-  });
-  setInterval(() => { if (!jeda) tampilSlide(idx + 1); }, 5500);
-})();
+  };
+  if (galeriTimer) clearInterval(galeriTimer);
+  if (items.length > 1) galeriTimer = setInterval(() => { if (!jeda) tampilSlide(idx + 1); }, 5500);
+}
+
+renderBannerShowcase(KOLEKSI_BAWAAN.banner);
+renderGaleriKoleksi(KOLEKSI_BAWAAN.galeri);
 
 (() => {
   const fab = $('#cs-fab');
