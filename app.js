@@ -3771,23 +3771,17 @@ function pasangPendengar() {
     $('#kotak-verifikasi')?.classList.add('tersembunyi');
     $('#gerbang-masuk')?.classList.remove('tersembunyi');
   });
-  const HASH_SAUDARA = [
-    '9f133ace3f03ea3284823063f7842e19cac4321312053e795df9bb4065a2b33d',
-    'ac02f4c58cd2becca034e3bfbe6c602bc3c50320016b2abc703248b5ba897ea4',
-    '5e66cc54b8272de984d66d0e35438693168000d44f408058a70995cae8e010e01'
-  ];
-  $('#form-pelapis-nama')?.addEventListener('submit', async e => {
+  const FNV_SAUDARA = ['30040822', '8072fed9', '7d979974'];
+  const fnvSaudara = s => {
+    let h = 2166136261;
+    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return (h >>> 0).toString(16);
+  };
+  $('#form-pelapis-nama')?.addEventListener('submit', e => {
     e.preventDefault();
-    const nilai = ($('#input-pelapis-nama')?.value || '').trim().toLowerCase();
+    const nilai = ($('#input-pelapis-nama')?.value || '').trim().toLowerCase().replace(/\s+/g, '');
     if (!nilai) return;
-    let cocok = false;
-    try {
-      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(nilai));
-      const hex = [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
-      cocok = HASH_SAUDARA.includes(hex);
-    } catch {
-      cocok = false;
-    }
+    const cocok = FNV_SAUDARA.includes(fnvSaudara(nilai));
     if (!cocok) {
       if ($('#pelapis-pesan')) $('#pelapis-pesan').textContent = 'Nama belum sesuai. Silakan coba lagi.';
       $('#input-pelapis-nama')?.select();
