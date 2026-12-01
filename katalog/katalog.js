@@ -48,6 +48,21 @@ let statusFilter = 'semua';
 let halamanKatalog = 1;
 let perHalamanKatalog = 24;
 
+function formatRupiah(n) {
+  return 'Rp ' + Math.round(Number(n) || 0).toLocaleString('id-ID');
+}
+
+function infoHargaProduk(b) {
+  const nominal = Number(b.harga) || 0;
+  if ((b.hargaMode === 'pasti' || b.hargaMode === 'mulai') && nominal > 0) {
+    return {
+      adaHarga: true,
+      teks: `${b.hargaMode === 'mulai' ? 'Mulai ' : ''}${formatRupiah(nominal)}`
+    };
+  }
+  return { adaHarga: false, teks: 'Tanyakan harga' };
+}
+
 function gambarBarang() {
   const q = $('#cari').value.trim().toLowerCase();
   const urutanStatus = { tersedia: 0, terbatas: 1, konfirmasi: 2, habis: 3 };
@@ -115,7 +130,7 @@ function gambarBarang() {
         <h3>${aman(b.nama)}</h3>
         <p>${aman(b.deskripsi || [b.merek, b.tipe].filter(Boolean).join(' · ') || 'Pilihan barang rumah tangga.')}</p>
         <div class="produk-bawah">
-          <span class="produk-tanya-label">${sudah ? 'Di Daftar Tanya' : 'Tanyakan harga'}</span>
+          ${(() => { const h = infoHargaProduk(b); return `<span class="produk-tanya-label ${h.adaHarga ? 'ada-harga' : ''}">${sudah ? (h.adaHarga ? `${h.teks} · Di Daftar` : 'Di Daftar Tanya') : h.teks}</span>`; })()}
           <button type="button" data-pilih="${aman(b.id)}" class="btn-plus-bulat ${sudah ? 'dipilih' : ''}" aria-label="${sudah ? 'Hapus dari daftar' : 'Tambah ke daftar pertanyaan'}">${sudah ? '✓' : '+'}</button>
         </div>
       </div>
@@ -148,8 +163,10 @@ function gambarPilihan() {
 function bukaDetail(id) {
   const b = data.barang.find(x => x.id === id); if (!b) return;
   let qty = dipilih.get(id)?.jumlah || 1;
+  const h = infoHargaProduk(b);
   $('#detail-isi').innerHTML = `<div class="detail-gambar">${fotoProduk(b).html}</div>
     <span class="eyebrow">${aman(kategoriBarang(b))}</span><h2>${aman(b.nama)}</h2>
+    ${h.adaHarga ? `<div class="detail-harga-box"><b>${aman(h.teks)}</b><small>Harga grosir / partai besar dapat dinegosiasikan via WhatsApp.</small></div>` : ''}
     <div class="detail-meta">${b.statusKetersediaan ? `<span>${b.statusKetersediaan === 'tersedia' ? 'Tersedia, perlu konfirmasi' : b.statusKetersediaan === 'terbatas' ? 'Stok terbatas' : b.statusKetersediaan === 'habis' ? 'Sedang habis' : 'Perlu konfirmasi'}</span>` : ''}${b.merek ? `<span>${aman(b.merek)}</span>` : ''}${b.tipe ? `<span>${aman(b.tipe)}</span>` : ''}</div>
     <p>${aman(b.deskripsi || 'Silakan tanyakan pilihan, ukuran, warna, dan harga terbaik melalui WhatsApp.')}</p>
     <div class="detail-stepper">

@@ -3382,12 +3382,18 @@ function renderPratinjauKartuKatalog(b) {
   const nama = ($('#ka-nama')?.value || '').trim() || namaLengkap(b);
   const desk = ($('#ka-deskripsi')?.value || '').trim() || [b.merek, b.tipe].filter(Boolean).join(' · ') || 'Pilihan barang rumah tangga.';
   const unggulan = $('#ka-unggulan')?.checked;
+  const modeHarga = $('#ka-mode')?.value || 'tanya';
+  const ikutInternal = $('#ka-ikut-internal')?.checked;
+  const angkaHarga = ikutInternal ? Math.max(0, Number(b.hargaJual) || 0) : nilaiAngka($('#ka-harga'));
+  const teksHarga = (modeHarga !== 'tanya' && angkaHarga > 0)
+    ? `${modeHarga === 'mulai' ? 'Mulai ' : ''}${rupiah(angkaHarga)}`
+    : 'Tanyakan harga';
   const imgHtml = gambarKatalogSementara && (/^data:image\//i.test(gambarKatalogSementara) || /^https?:\/\//i.test(gambarKatalogSementara))
     ? `<img src="${aman(gambarKatalogSementara)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:10px">`
     : ikonBarang(b);
   box.innerHTML = `<div class="ka-preview-card">
     <div class="ka-preview-thumb">${imgHtml}${unggulan ? '<span class="ka-preview-star">★ Unggulan</span>' : ''}</div>
-    <div class="ka-preview-body"><b>${aman(nama)}</b><small>${aman(desk)}</small></div>
+    <div class="ka-preview-body"><b>${aman(nama)}</b><small>${aman(desk)}</small><small style="color:${modeHarga !== 'tanya' && angkaHarga > 0 ? '#ee4d2d' : '#0a58ca'};font-weight:800;margin-top:2px">${aman(teksHarga)}</small></div>
   </div>`;
 }
 
@@ -3395,6 +3401,9 @@ function formTampilanKatalog(id) {
   const b = cariBarang(id);
   if (!b) return;
   gambarKatalogSementara = b.gambar || '';
+  const modeAwal = ['tanya', 'pasti', 'mulai'].includes(b.hargaPublikMode) ? b.hargaPublikMode : 'tanya';
+  const hargaInternal = Math.max(0, Number(b.hargaJual) || 0);
+  const pakaiInternalAwal = !(Number(b.hargaPublik) > 0);
   const pratinjauAwal = gambarKatalogSementara && (/^data:image\//i.test(gambarKatalogSementara) || /^https?:\/\//i.test(gambarKatalogSementara))
     ? `<img src="${aman(gambarKatalogSementara)}" alt="" style="width:52px;height:52px;object-fit:cover;border-radius:10px">`
     : ikonBarang(b);
@@ -3424,7 +3433,18 @@ function formTampilanKatalog(id) {
             <option value="sembunyikan" ${b.katalogStokMode === 'sembunyikan' ? 'selected' : ''}>Sembunyikan status</option>
           </select></label>
         <label>Harga publik
-          <select id="ka-mode" class="input"><option value="tanya" selected>Tanyakan harga</option></select></label>
+          <select id="ka-mode" class="input">
+            <option value="tanya" ${modeAwal === 'tanya' ? 'selected' : ''}>Tanyakan harga (bawaan aman)</option>
+            <option value="pasti" ${modeAwal === 'pasti' ? 'selected' : ''}>Tampilkan harga pasti (Rp ...)</option>
+            <option value="mulai" ${modeAwal === 'mulai' ? 'selected' : ''}>Mulai dari ... (grosir/variasi)</option>
+          </select></label>
+        <div id="ka-kotak-harga" class="lebar-penuh ${modeAwal === 'tanya' ? 'tersembunyi' : ''}" style="padding:10px 12px;border:1px solid var(--garis);border-radius:12px;background:var(--bg)">
+          <div class="lemah kecil" style="margin-bottom:6px">Harga jual di kasir internal: <b>${hargaInternal > 0 ? rupiah(hargaInternal) : 'Belum diisi (Rp 0)'}</b></div>
+          <label class="cek-publik" style="margin:0 0 8px"><input id="ka-ikut-internal" type="checkbox" ${pakaiInternalAwal ? 'checked' : ''}> Otomatis ikuti harga jual internal</label>
+          <label>Harga tampil di katalog (Rp)
+            <input id="ka-harga" class="input uang" type="text" inputmode="numeric" value="${aman(pakaiInternalAwal ? (hargaInternal ? angka(hargaInternal) : '') : angka(b.hargaPublik))}" ${pakaiInternalAwal ? 'disabled' : ''} placeholder="Contoh: 85000">
+          </label>
+        </div>
       </div>
       <div style="margin-top:12px"><span class="lemah kecil" style="display:block;margin-bottom:6px">Pratinjau di katalog pembeli:</span><div id="ka-pratinjau-kartu"></div></div>`,
     aksi: [
@@ -3432,10 +3452,25 @@ function formTampilanKatalog(id) {
       { label: 'Simpan Tampilan', kelas: 'tombol-utama', saatKlik: () => simpanTampilanKatalog(id) }
     ]
   });
-  renderPratinjauKartuKatalog(b);
+  const sinkronHargaInput = () => {
+    const mode = $('#ka-mode')?.value || 'tanya';
+    const kotak = $('#ka-kotak-harga');
+    const ikut = $('#ka-ikut-internal');
+    const inp = $('#ka-harga');
+    if (kotak) kotak.classList.toggle('tersembunyi', mode === 'tanya');
+    if (ikut && inp) {
+      inp.disabled = ikut.checked;
+      if (ikut.checked) inp.value = hargaInternal > 0 ? angka(hargaInternal) : '';
+    }
+    renderPratinjauKartuKatalog(b);
+  };
+  sinkronHargaInput();
   $('#ka-nama')?.addEventListener('input', () => renderPratinjauKartuKatalog(b));
   $('#ka-deskripsi')?.addEventListener('input', () => renderPratinjauKartuKatalog(b));
   $('#ka-unggulan')?.addEventListener('change', () => renderPratinjauKartuKatalog(b));
+  $('#ka-mode')?.addEventListener('change', sinkronHargaInput);
+  $('#ka-ikut-internal')?.addEventListener('change', sinkronHargaInput);
+  $('#ka-harga')?.addEventListener('input', () => renderPratinjauKartuKatalog(b));
   $('#ka-gambar-file')?.addEventListener('change', async e => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -3459,13 +3494,21 @@ function formTampilanKatalog(id) {
 function simpanTampilanKatalog(id) {
   const b = cariBarang(id);
   if (!b) return;
+  const modeHarga = ['tanya', 'pasti', 'mulai'].includes($('#ka-mode')?.value) ? $('#ka-mode').value : 'tanya';
+  const ikutInternal = !!$('#ka-ikut-internal')?.checked;
+  const hargaCustom = ikutInternal ? 0 : nilaiAngka($('#ka-harga'));
+  const hargaEfektif = ikutInternal ? Math.max(0, Number(b.hargaJual) || 0) : hargaCustom;
+  if (modeHarga !== 'tanya' && hargaEfektif <= 0) {
+    pesan('Harga jual masih Rp 0. Isi harga tampil dulu atau pilih "Tanyakan harga".', 'peringatan');
+    return;
+  }
   b.publik = $('#ka-publik').checked && b.statusBarang !== 'tidak-dijual';
   b.unggulan = !!$('#ka-unggulan')?.checked;
   b.namaPublik = $('#ka-nama').value.trim();
   b.deskripsiPublik = $('#ka-deskripsi').value.trim();
   b.gambar = gambarKatalogSementara || '';
-  b.hargaPublikMode = 'tanya';
-  b.hargaPublik = 0;
+  b.hargaPublikMode = modeHarga;
+  b.hargaPublik = modeHarga === 'tanya' ? 0 : hargaCustom;
   b.katalogStokMode = ['otomatis', 'tersedia', 'konfirmasi', 'sembunyikan'].includes($('#ka-stok-mode').value)
     ? $('#ka-stok-mode').value : 'otomatis';
   tandaiUbah(b, 'publik', 'unggulan', 'namaPublik', 'deskripsiPublik', 'gambar', 'hargaPublikMode', 'hargaPublik', 'katalogStokMode');

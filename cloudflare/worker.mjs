@@ -164,7 +164,15 @@ async function publicCatalog(env) {
         return 'tersedia';
       })(),
       tersedia: b.stokDiperiksa === true && Number(b.stok) > 0,
-      unggulan: b.unggulan === true
+      unggulan: b.unggulan === true,
+      ...(() => {
+        const modeHarga = ['tanya', 'pasti', 'mulai'].includes(b.hargaPublikMode) ? b.hargaPublikMode : 'tanya';
+        const angkaHarga = Number(b.hargaPublik) > 0
+          ? Math.round(Number(b.hargaPublik))
+          : Math.max(0, Math.round(Number(b.hargaJual) || 0));
+        const tampilHarga = modeHarga !== 'tanya' && angkaHarga > 0;
+        return { hargaMode: tampilHarga ? modeHarga : 'tanya', harga: tampilHarga ? angkaHarga : 0 };
+      })()
     }));
   const pembayaranPublik = (() => {
     const p = data.toko?.pembayaran;
