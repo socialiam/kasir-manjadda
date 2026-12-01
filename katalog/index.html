@@ -7,7 +7,7 @@
   <meta name="description" content="Katalog barang Toko Man Jadda Wajada Kubu. Tanyakan ketersediaan dan harga terbaik melalui WhatsApp.">
   <title>Katalog Man Jadda Wajada</title>
   <link rel="icon" href="../logo-manjadda-192.png">
-  <link rel="stylesheet" href="katalog.css?v=57">
+  <link rel="stylesheet" href="katalog.css?v=58">
 </head>
 <body>
   <header class="kepala">
@@ -21,8 +21,9 @@
       </div>
       <nav class="nav-atas" aria-label="Navigasi katalog">
         <a href="#etalase">Etalase</a>
-        <a href="#inspirasi">Jenis Barang</a>
-        <a href="#lokasi-toko">Lokasi &amp; Kontak</a>
+        <a href="#layanan">Layanan</a>
+        <a href="#titip-pesan">Titip Pesan</a>
+        <a href="#lokasi-toko">Lokasi</a>
       </nav>
       <div class="kepala-kanan">
         <button id="header-tanya" type="button" class="tanya-atas tersembunyi" aria-label="Lihat daftar pertanyaan">
@@ -35,17 +36,37 @@
   <main>
     <section class="hero">
       <div class="hero-kiri">
-        <span class="pill">Pasar Pelita Kubu · Pecah Belah &amp; Kebutuhan Rumah</span>
-        <h2>Cari barangnya,<br><em>tanyakan harga terbaiknya.</em></h2>
-        <p>Jelajahi pilihan barang di toko kami. Pilih yang Anda butuhkan, lalu diskusikan ketersediaan dan harga terbaiknya langsung dengan Bpk Kamal.</p>
+        <span class="pill">Pasar Pelita Kubu · Eceran, Grosir, Partai &amp; Titip Pesan</span>
+        <h2>Dari sendok hingga lemari,<br><em>tinggal tanya &amp; sepakati.</em></h2>
+        <p>Lengkap untuk kebutuhan rumah tangga, dapur, warung, hingga hajatan. Belum ketemu barang yang dicari? Titip pesan saja — kami carikan di kulakan berikutnya.</p>
         <div class="hero-cta">
           <a href="#etalase" class="tombol-hero">Jelajahi Etalase &darr;</a>
+          <a href="#titip-pesan" class="tombol-hero-sekunder">Titip Carikan Barang</a>
         </div>
       </div>
       <div class="janji">
-        <b>Tanpa akun &amp; kerumitan</b><span>Langsung lihat etalase tanpa perlu daftar</span>
-        <b>Harga tawar-menawar</b><span>Dibicarakan langsung sesuai kebutuhan</span>
-        <b>Ambil langsung di toko</b><span>Pasar Pelita Kubu, Rokan Hilir</span>
+        <b>Eceran, Grosir &amp; Partai</b><span>Melayani beli satuan hingga jumlah besar</span>
+        <b>Bisa Titip Pesan (Indent)</b><span>Barang belum ada? Kami carikan &amp; bawa ke Kubu</span>
+        <b>Harga tawar-menawar</b><span>Datang ke toko atau rundingkan via WhatsApp</span>
+      </div>
+    </section>
+
+    <section id="layanan" class="layanan-grid" aria-label="Layanan toko">
+      <div class="layanan-kartu">
+        <b>Eceran Rumah Tangga</b>
+        <span>Sendok, gelas, piring, cobek, cetakan kue, busa cuci, sapu, baskom &amp; dandang.</span>
+      </div>
+      <div class="layanan-kartu">
+        <b>Grosir &amp; Partai Besar</b>
+        <span>Harga khusus untuk warung, kedai, perlengkapan hajatan, maupun borongan.</span>
+      </div>
+      <div class="layanan-kartu">
+        <b>Titip Pesan / Indent</b>
+        <span>Barang belum tersedia? Titipkan pesanan, kami carikan saat kulakan ke Duri.</span>
+      </div>
+      <div class="layanan-kartu">
+        <b>Ambil di Toko / Pesan WA</b>
+        <span>Cek barang dari rumah, lalu ambil langsung di Pasar Pelita Kubu.</span>
       </div>
     </section>
 
@@ -78,6 +99,30 @@
     </div>
     <section id="grid" class="grid" aria-live="polite"></section>
     <div id="paginasi-katalog" class="paginasi-katalog" hidden></div>
+
+    <section id="titip-pesan" class="titip-pesan" aria-label="Titip pesan atau carikan barang">
+      <div class="titip-kepala">
+        <span class="eyebrow">LAYANAN TITIP PESAN / INDENT</span>
+        <h3>Barang yang dicari belum ada di etalase?</h3>
+        <p>Mulai dari cetakan kue, cobek, dandang, blender, mixer, kompor, hingga lemari plastik — tuliskan kebutuhan Anda (eceran atau partai), nanti Bpk Kamal carikan dan bawa ke Kubu.</p>
+      </div>
+      <form id="form-titip" class="titip-form">
+        <label>Nama barang yang dicari
+          <input id="titip-nama" type="text" required placeholder="Contoh: Dandang kukus 40cm / Mixer Miyako">
+        </label>
+        <label>Jenis pesanan
+          <select id="titip-jenis">
+            <option value="Eceran / Rumah Tangga">Eceran / Rumah Tangga</option>
+            <option value="Grosir / Warung">Grosir / Warung</option>
+            <option value="Partai Besar / Hajatan">Partai Besar / Hajatan</option>
+          </select>
+        </label>
+        <label>Jumlah &amp; catatan (merek/ukuran/warna)
+          <input id="titip-catatan" type="text" placeholder="Contoh: 2 pcs atau 1 lusin, merek bebas">
+        </label>
+        <button type="submit" class="tombol-galeri">Kirim Titipan ke Bpk Kamal &rarr;</button>
+      </form>
+    </section>
 
     <section id="inspirasi" class="galeri-inspirasi" aria-label="Contoh jenis barang di toko">
       <div class="galeri-kepala">
@@ -220,7 +265,8 @@
         </div>
         <div class="cs-quick">
           <button type="button" data-cs-teks="Assalamu'alaikum Pak Kamal, saya mau tanya ketersediaan dan harga barang di toko.">Tanya stok &amp; harga barang</button>
-          <button type="button" data-cs-teks="Assalamu'alaikum Pak Kamal, saya mau tanya harga grosir / beli banyak.">Tanya harga grosir</button>
+          <button type="button" data-cs-teks="Assalamu'alaikum Pak Kamal, saya mau tanya harga grosir / partai besar.">Tanya grosir / partai besar</button>
+          <button type="button" data-cs-teks="Assalamu'alaikum Pak Kamal, saya mau titip carikan barang (indent) yang belum ada di etalase.">Titip carikan barang (indent)</button>
           <button type="button" data-cs-teks="Assalamu'alaikum Pak Kamal, toko buka sampai jam berapa dan lokasinya di sebelah mana Pasar Pelita Kubu?">Tanya lokasi &amp; jam buka</button>
         </div>
       </div>
@@ -235,7 +281,7 @@
     </button>
   </div>
 
-  <script src="../ikon-barang.js?v=57"></script>
-  <script src="katalog.js?v=57"></script>
+  <script src="../ikon-barang.js?v=58"></script>
+  <script src="katalog.js?v=58"></script>
 </body>
 </html>

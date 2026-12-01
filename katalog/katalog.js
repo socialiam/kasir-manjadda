@@ -57,14 +57,17 @@ function gambarBarang() {
   if (!daftar.length) {
     $('#jumlah-terlihat').textContent = '';
     if (boxPag) boxPag.hidden = true;
-    const judul = belumAdaPajangan ? 'Barang pilihan akan segera hadir' : 'Barang belum ditemukan';
+    const judul = belumAdaPajangan ? 'Etalase sedang disiapkan — tetap bisa titip pesan!' : 'Barang belum ditemukan di etalase';
     const keterangan = belumAdaPajangan
-      ? 'Pemilik toko sedang memilih barang yang akan dipajang. Anda tetap dapat menanyakan kebutuhan sekarang melalui WhatsApp.'
-      : 'Coba kata pencarian lain, atau tanyakan langsung kepada Bpk Kamal melalui WhatsApp.';
+      ? 'Bpk Kamal melayani eceran, grosir, partai, hingga titip carikan barang (indent) dari sendok sampai lemari. Tanyakan atau titipkan pesanan Anda sekarang.'
+      : `Tidak menemukan "${q}" di etalase? Tenang, Bpk Kamal bisa mencarikan barangnya saat kulakan berikutnya.`;
+    const teksTanya = q
+      ? `Assalamu'alaikum Pak Kamal. Saya mencari "${q}" di katalog. Apakah tersedia atau bisa titip carikan (indent)?`
+      : pesanUmum();
     $('#grid').innerHTML = `<article class="katalog-kosong">
       <div class="kosong-ikon" aria-hidden="true">${ikonBarang({ nama: 'etalase toko' })}</div>
-      <div><span class="eyebrow">KATALOG PUBLIK</span><h3>${judul}</h3><p>${keterangan}</p></div>
-      <a class="tombol-wa" href="${aman(tautanWa(pesanUmum()))}">Tanyakan barang lewat WhatsApp</a>
+      <div><span class="eyebrow">ECERAN · GROSIR · TITIP PESAN</span><h3>${judul}</h3><p>${keterangan}</p></div>
+      <a class="tombol-wa" href="${aman(tautanWa(teksTanya))}">${q ? 'Titip Carikan via WA' : 'Tanya via WhatsApp'}</a>
     </article>`;
     return;
   }
@@ -239,3 +242,17 @@ mulai();
     toggle(false);
   });
 })();
+
+$('#form-titip')?.addEventListener('submit', e => {
+  e.preventDefault();
+  const nama = ($('#titip-nama')?.value || '').trim();
+  const jenis = $('#titip-jenis')?.value || 'Eceran / Rumah Tangga';
+  const catatan = ($('#titip-catatan')?.value || '').trim();
+  if (!nama) return;
+  const teks = `Assalamu'alaikum Pak Kamal. Saya ingin titip pesan / carikan barang:\n\n` +
+    `• Barang: ${nama}\n` +
+    `• Kebutuhan: ${jenis}\n` +
+    (catatan ? `• Jumlah/Catatan: ${catatan}\n` : '') +
+    `\nMohon infonya jika tersedia atau bisa dicarikan di kulakan berikutnya. Terima kasih.`;
+  window.open(tautanWa(teks), '_blank', 'noopener');
+});

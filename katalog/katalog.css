@@ -30,6 +30,23 @@
 .hero-kiri p{font-size:15px}
 .hero-cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
 .tombol-hero{background:#ffd76a;color:#2b1f00;font-weight:850;text-decoration:none;padding:11px 18px;border-radius:12px;font-size:14px}
+.tombol-hero-sekunder{background:rgba(255,255,255,.14);color:#fff;font-weight:750;text-decoration:none;padding:11px 16px;border-radius:12px;font-size:14px;border:1px solid rgba(255,255,255,.25)}
+
+.layanan-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 18px}
+.layanan-kartu{background:#fff;border:1px solid var(--garis);border-radius:14px;padding:14px 16px;box-shadow:0 4px 14px rgba(15,55,45,.04)}
+.layanan-kartu b{display:block;font-size:14px;color:var(--hijau);margin-bottom:4px}
+.layanan-kartu span{display:block;font-size:12.5px;line-height:1.45;color:var(--lemah)}
+
+.titip-pesan{margin:12px 0 24px;padding:22px;border-radius:18px;background:linear-gradient(135deg,#fff,#f2faf6);border:1px solid #cce3da;box-shadow:0 8px 24px rgba(15,55,45,.05)}
+.titip-kepala h3{margin:4px 0 6px;font-size:20px;color:var(--tinta)}
+.titip-kepala p{margin:0 0 16px;font-size:13.5px;color:var(--lemah);max-width:720px}
+.titip-form{display:grid;grid-template-columns:1.3fr .9fr 1.2fr auto;gap:10px;align-items:end}
+.titip-form label{display:grid;gap:5px;font-size:12px;font-weight:750;color:var(--tinta)}
+.titip-form input,.titip-form select{width:100%;border:1px solid var(--garis);background:#fff;border-radius:10px;padding:10px 12px;font:inherit;font-size:13.5px;outline:0}
+.titip-form input:focus,.titip-form select:focus{border-color:var(--hijau2)}
+.titip-form button{height:41px;background:var(--hijau);color:#fff;border-color:var(--hijau);white-space:nowrap}
+@media(max-width:900px){.layanan-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.titip-form{grid-template-columns:1fr 1fr}.titip-form button{grid-column:1/-1}}
+@media(max-width:560px){.layanan-grid{grid-template-columns:1fr;gap:8px}.layanan-kartu{padding:11px 13px}.titip-pesan{padding:16px}.titip-form{grid-template-columns:1fr}}
 
 .etalase-judul{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px;margin:14px 0 12px}
 .etalase-judul .status{padding:4px 0 0;margin:0;font-size:13px}
