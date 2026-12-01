@@ -3217,8 +3217,11 @@ function gambarAturKatalog() {
     const tersedia = b.stokDiperiksa && b.stok > 0;
     const mode = b.hargaPublikMode === 'tanya' ? 'Tanyakan harga'
       : `${b.hargaPublikMode === 'mulai' ? 'Mulai ' : ''}${rupiah(b.hargaPublik || b.hargaJual || 0)}`;
+    const fotoHtml = b.gambar && (/^data:image\//i.test(b.gambar) || /^https?:\/\//i.test(b.gambar))
+      ? `<img src="${aman(b.gambar)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:8px">`
+      : ikonBarang(b);
     return `<article class="baris-katalog-admin ${b.publik && !tidakDijual ? 'tayang' : ''}">
-      <div class="ikon-katalog-admin">${ikonBarang(b)}</div>
+      <div class="ikon-katalog-admin">${fotoHtml}</div>
       <div class="isi-katalog-admin">
         <b>${aman(b.namaPublik || namaLengkap(b))}</b>
         <span>${tidakDijual ? 'Tidak dijual lagi' : (tersedia ? 'Tersedia' : 'Ketersediaan perlu ditanyakan')} · ${aman(mode)}</span>
@@ -3264,14 +3267,52 @@ async function ubahHasilKatalog(tayang) {
   pesan(`${angka(hasil.length)} barang berhasil ${tayang ? 'ditampilkan' : 'disembunyikan'}.`, 'sukses');
 }
 
+let gambarKatalogSementara = '';
+
+function kompresFotoKatalog(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Gagal membaca gambar'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('Format gambar tidak didukung'));
+      img.onload = () => {
+        const maxSisi = 480;
+        let { width, height } = img;
+        if (width > maxSisi || height > maxSisi) {
+          if (width >= height) { height = Math.round(height * maxSisi / width); width = maxSisi; }
+          else { width = Math.round(width * maxSisi / height); height = maxSisi; }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+        resolve(canvas.toDataURL('image/jpeg', 0.78));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
 function formTampilanKatalog(id) {
   const b = cariBarang(id);
   if (!b) return;
+  gambarKatalogSementara = b.gambar || '';
+  const pratinjauAwal = gambarKatalogSementara && (/^data:image\//i.test(gambarKatalogSementara) || /^https?:\/\//i.test(gambarKatalogSementara))
+    ? `<img src="${aman(gambarKatalogSementara)}" alt="" style="width:52px;height:52px;object-fit:cover;border-radius:10px">`
+    : ikonBarang(b);
   bukaModal({
     judul: 'Tampilan untuk Pembeli',
-    isi: `<div class="pratinjau-katalog-ringkas">${ikonBarang(b)}<div><b>${aman(namaLengkap(b))}</b><br><span class="lemah kecil">Data internal barang tidak diubah dari halaman ini.</span></div></div>
+    isi: `<div class="pratinjau-katalog-ringkas"><div id="ka-pratinjau-foto">${pratinjauAwal}</div><div><b>${aman(namaLengkap(b))}</b><br><span class="lemah kecil">Foto &amp; keterangan ini hanya untuk etalase pembeli, tidak mengubah data stok internal.</span></div></div>
       <label class="cek-publik"><input id="ka-publik" type="checkbox" ${b.publik ? 'checked' : ''}> Tampilkan di katalog publik</label>
       <div class="form-grid">
+        <label class="lebar-penuh">Foto produk untuk katalog <span class="lemah kecil">(opsional, otomatis diperkecil agar ringan)</span>
+          <div class="baris-alat" style="margin-top:4px">
+            <input id="ka-gambar-file" class="input" type="file" accept="image/*">
+            <button id="ka-hapus-gambar" type="button" class="tombol tombol-netral kecil">Hapus Foto</button>
+          </div>
+        </label>
         <label class="lebar-penuh">Nama untuk pembeli <span class="lemah kecil">(kosong = nama internal)</span>
           <input id="ka-nama" class="input" value="${aman(b.namaPublik || '')}"></label>
         <label class="lebar-penuh">Keterangan singkat
@@ -3292,6 +3333,22 @@ function formTampilanKatalog(id) {
       { label: 'Simpan Tampilan', kelas: 'tombol-utama', saatKlik: () => simpanTampilanKatalog(id) }
     ]
   });
+  $('#ka-gambar-file')?.addEventListener('change', async e => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      gambarKatalogSementara = await kompresFotoKatalog(file);
+      $('#ka-pratinjau-foto').innerHTML = `<img src="${aman(gambarKatalogSementara)}" alt="" style="width:52px;height:52px;object-fit:cover;border-radius:10px">`;
+      pesan('Foto siap disimpan untuk katalog.', 'sukses');
+    } catch (err) {
+      pesan(err.message || 'Gagal memproses foto.', 'peringatan');
+    }
+  });
+  $('#ka-hapus-gambar')?.addEventListener('click', () => {
+    gambarKatalogSementara = '';
+    if ($('#ka-gambar-file')) $('#ka-gambar-file').value = '';
+    $('#ka-pratinjau-foto').innerHTML = ikonBarang(b);
+  });
 }
 
 function simpanTampilanKatalog(id) {
@@ -3300,11 +3357,12 @@ function simpanTampilanKatalog(id) {
   b.publik = $('#ka-publik').checked && b.statusBarang !== 'tidak-dijual';
   b.namaPublik = $('#ka-nama').value.trim();
   b.deskripsiPublik = $('#ka-deskripsi').value.trim();
+  b.gambar = gambarKatalogSementara || '';
   b.hargaPublikMode = 'tanya';
   b.hargaPublik = 0;
   b.katalogStokMode = ['otomatis', 'tersedia', 'konfirmasi', 'sembunyikan'].includes($('#ka-stok-mode').value)
     ? $('#ka-stok-mode').value : 'otomatis';
-  tandaiUbah(b, 'publik', 'namaPublik', 'deskripsiPublik', 'hargaPublikMode', 'hargaPublik', 'katalogStokMode');
+  tandaiUbah(b, 'publik', 'namaPublik', 'deskripsiPublik', 'gambar', 'hargaPublikMode', 'hargaPublik', 'katalogStokMode');
   catat('barang', `Mengatur tampilan katalog ${namaLengkap(b)}`);
   simpanData();
   tutupModal();

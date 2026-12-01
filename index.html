@@ -8,8 +8,8 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="logo-manjadda-192.png">
 <link rel="apple-touch-icon" href="logo-manjadda-192.png">
-<link rel="stylesheet" href="style.css?v=54">
-<link rel="stylesheet" href="pak-kamal.css?v=54">
+<link rel="stylesheet" href="style.css?v=59">
+<link rel="stylesheet" href="pak-kamal.css?v=59">
 </head>
 <body>
 
@@ -161,7 +161,10 @@
       <div class="judul-layar">
         <button class="tombol tombol-netral kecil" data-beranda>&larr; Beranda</button>
         <div><h2>Atur Katalog Publik</h2><p class="lemah kecil">Hanya barang yang Anda tampilkan di sini yang dapat dilihat pembeli.</p></div>
-        <a class="tombol tombol-netral kecil" href="katalog/" target="_blank" rel="noopener">Lihat sebagai Pembeli</a>
+        <div class="baris-alat">
+          <button class="tombol tombol-netral kecil" data-buka="layar-pengaturan">Profil, Jam Buka &amp; WA</button>
+          <a class="tombol tombol-utama kecil" href="katalog/" target="_blank" rel="noopener">Lihat sebagai Pembeli</a>
+        </div>
       </div>
 
       <div class="kartu kepala-katalog-admin">
@@ -760,13 +763,13 @@
 
 <div id="area-cetak"></div>
 
-<script src="ikon-barang.js?v=54"></script>
-<script src="app.js?v=54"></script>
-<script src="pak-kamal.js?v=54"></script>
+<script src="ikon-barang.js?v=59"></script>
+<script src="app.js?v=59"></script>
+<script src="pak-kamal.js?v=59"></script>
 <!-- Data bersama antar perangkat. Sengaja dimuat PALING AKHIR dan
      terpisah: kalau berkas ini gagal, kasir tetap bekerja seperti biasa
      dengan simpanan di perangkat sendiri. -->
-<script src="awan.js?v=54"></script>
+<script src="awan.js?v=59"></script>
 <script>
 /* Penyimpan luring: kasir tetap bisa dibuka walau internet mati. */
 if ('serviceWorker' in navigator) {

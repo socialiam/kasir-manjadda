@@ -243,6 +243,37 @@ mulai();
   });
 })();
 
+(() => {
+  const slides = [...document.querySelectorAll('.hero-slide')];
+  const dotsBox = $('#hero-dots');
+  const wrap = $('.hero-carousel');
+  if (!slides.length || !dotsBox) return;
+  let idx = 0;
+  let jeda = false;
+  let touchX = 0;
+  dotsBox.innerHTML = slides.map((_, i) => `<button type="button" class="${i === 0 ? 'aktif' : ''}" data-hdot="${i}" aria-label="Slide hero ${i + 1}"></button>`).join('');
+  const dots = [...dotsBox.querySelectorAll('button')];
+  const tampil = n => {
+    slides[idx].classList.remove('aktif');
+    dots[idx]?.classList.remove('aktif');
+    idx = (n + slides.length) % slides.length;
+    slides[idx].classList.add('aktif');
+    dots[idx]?.classList.add('aktif');
+  };
+  $('#hero-prev')?.addEventListener('click', () => tampil(idx - 1));
+  $('#hero-next')?.addEventListener('click', () => tampil(idx + 1));
+  dotsBox.addEventListener('click', e => { const b = e.target.closest('[data-hdot]'); if (b) tampil(Number(b.dataset.hdot)); });
+  wrap?.addEventListener('mouseenter', () => { jeda = true; });
+  wrap?.addEventListener('mouseleave', () => { jeda = false; });
+  wrap?.addEventListener('touchstart', e => { touchX = e.changedTouches[0]?.clientX || 0; jeda = true; }, { passive: true });
+  wrap?.addEventListener('touchend', e => {
+    const dx = (e.changedTouches[0]?.clientX || 0) - touchX;
+    if (Math.abs(dx) > 40) tampil(dx < 0 ? idx + 1 : idx - 1);
+    jeda = false;
+  }, { passive: true });
+  setInterval(() => { if (!jeda) tampil(idx + 1); }, 7000);
+})();
+
 $('#form-titip')?.addEventListener('submit', e => {
   e.preventDefault();
   const nama = ($('#titip-nama')?.value || '').trim();

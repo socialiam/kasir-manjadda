@@ -7,7 +7,7 @@
   <meta name="description" content="Katalog barang Toko Man Jadda Wajada Kubu. Tanyakan ketersediaan dan harga terbaik melalui WhatsApp.">
   <title>Katalog Man Jadda Wajada</title>
   <link rel="icon" href="../logo-manjadda-192.png">
-  <link rel="stylesheet" href="katalog.css?v=58">
+  <link rel="stylesheet" href="katalog.css?v=59">
 </head>
 <body>
   <header class="kepala">
@@ -34,39 +34,58 @@
   </header>
 
   <main>
-    <section class="hero">
-      <div class="hero-kiri">
-        <span class="pill">Pasar Pelita Kubu · Eceran, Grosir, Partai &amp; Titip Pesan</span>
-        <h2>Dari sendok hingga lemari,<br><em>tinggal tanya &amp; sepakati.</em></h2>
-        <p>Lengkap untuk kebutuhan rumah tangga, dapur, warung, hingga hajatan. Belum ketemu barang yang dicari? Titip pesan saja — kami carikan di kulakan berikutnya.</p>
-        <div class="hero-cta">
-          <a href="#etalase" class="tombol-hero">Jelajahi Etalase &darr;</a>
-          <a href="#titip-pesan" class="tombol-hero-sekunder">Titip Carikan Barang</a>
-        </div>
+    <section class="hero-carousel" aria-label="Sorotan toko">
+      <div class="hero-slides">
+        <article class="hero-slide aktif">
+          <div class="hero-kiri">
+            <span class="pill">Pasar Pelita Kubu · Eceran, Grosir &amp; Partai</span>
+            <h2>Dari sendok hingga lemari,<br><em>tinggal tanya &amp; sepakati.</em></h2>
+            <p>Lengkap untuk kebutuhan rumah tangga, dapur, warung, hingga hajatan. Cek pilihan barangnya dan sepakati harga terbaik bersama Bpk Kamal.</p>
+            <div class="hero-cta">
+              <a href="#etalase" class="tombol-hero">Jelajahi Etalase &darr;</a>
+            </div>
+          </div>
+          <div class="janji">
+            <b>Eceran, Grosir &amp; Partai</b><span>Melayani beli satuan hingga jumlah besar</span>
+            <b>Tanpa akun &amp; kerumitan</b><span>Langsung lihat etalase tanpa daftar</span>
+            <b>Ambil langsung di toko</b><span>Pasar Pelita Kubu, Rokan Hilir</span>
+          </div>
+        </article>
+        <article class="hero-slide">
+          <div class="hero-kiri">
+            <span class="pill">Layanan Titip Pesan / Indent Kulakan</span>
+            <h2>Barang belum ada di etalase?<br><em>Titip pesan, kami carikan.</em></h2>
+            <p>Butuh dandang besar, cetakan kue, blender, mixer, kompor, atau lemari model tertentu? Titipkan pesanan Anda untuk kami bawa dari kulakan berikutnya.</p>
+            <div class="hero-cta">
+              <a href="#titip-pesan" class="tombol-hero">Titip Carikan Barang &darr;</a>
+            </div>
+          </div>
+          <div class="janji">
+            <b>Rutin Kulakan Mingguan</b><span>Barang dicari dan dibawa langsung ke Kubu</span>
+            <b>Semua Kebutuhan Dapur</b><span>Dari alat kecil hingga perabot besar</span>
+            <b>Kabar Cepat via WA</b><span>Diberitahu begitu barang tersedia</span>
+          </div>
+        </article>
+        <article class="hero-slide">
+          <div class="hero-kiri">
+            <span class="pill">Harga Tradisional · Bisa Tawar-Menawar</span>
+            <h2>Belanja warung &amp; hajatan<br><em>lebih hemat &amp; bersahabat.</em></h2>
+            <p>Pembelian lusinan, kodian, atau kebutuhan kenduri mendapat penawaran khusus. Datang ke Pasar Pelita Kubu atau diskusikan langsung lewat pesan.</p>
+            <div class="hero-cta">
+              <a href="#etalase" class="tombol-hero">Lihat Etalase Toko &darr;</a>
+            </div>
+          </div>
+          <div class="janji">
+            <b>Harga Spesial Grosir</b><span>Cocok untuk kedai, warung &amp; reseller</span>
+            <b>Paket Kenduri &amp; Hajatan</b><span>Piring, gelas, sendok &amp; baskom lengkap</span>
+            <b>Langsung Pemilik Toko</b><span>Pelayanan ramah &amp; terpercaya</span>
+          </div>
+        </article>
       </div>
-      <div class="janji">
-        <b>Eceran, Grosir &amp; Partai</b><span>Melayani beli satuan hingga jumlah besar</span>
-        <b>Bisa Titip Pesan (Indent)</b><span>Barang belum ada? Kami carikan &amp; bawa ke Kubu</span>
-        <b>Harga tawar-menawar</b><span>Datang ke toko atau rundingkan via WhatsApp</span>
-      </div>
-    </section>
-
-    <section id="layanan" class="layanan-grid" aria-label="Layanan toko">
-      <div class="layanan-kartu">
-        <b>Eceran Rumah Tangga</b>
-        <span>Sendok, gelas, piring, cobek, cetakan kue, busa cuci, sapu, baskom &amp; dandang.</span>
-      </div>
-      <div class="layanan-kartu">
-        <b>Grosir &amp; Partai Besar</b>
-        <span>Harga khusus untuk warung, kedai, perlengkapan hajatan, maupun borongan.</span>
-      </div>
-      <div class="layanan-kartu">
-        <b>Titip Pesan / Indent</b>
-        <span>Barang belum tersedia? Titipkan pesanan, kami carikan saat kulakan ke Duri.</span>
-      </div>
-      <div class="layanan-kartu">
-        <b>Ambil di Toko / Pesan WA</b>
-        <span>Cek barang dari rumah, lalu ambil langsung di Pasar Pelita Kubu.</span>
+      <div class="hero-nav">
+        <button id="hero-prev" type="button" aria-label="Slide sebelumnya">&lsaquo;</button>
+        <div id="hero-dots" class="hero-dots" aria-label="Pilih slide hero"></div>
+        <button id="hero-next" type="button" aria-label="Slide berikutnya">&rsaquo;</button>
       </div>
     </section>
 
@@ -99,6 +118,13 @@
     </div>
     <section id="grid" class="grid" aria-live="polite"></section>
     <div id="paginasi-katalog" class="paginasi-katalog" hidden></div>
+
+    <section id="layanan" class="layanan-strip" aria-label="Layanan toko">
+      <div class="layanan-item"><b>Eceran</b><span>Satuan rumah tangga</span></div>
+      <div class="layanan-item"><b>Grosir &amp; Partai</b><span>Warung &amp; hajatan</span></div>
+      <div class="layanan-item"><b>Titip Pesan</b><span>Carikan saat kulakan</span></div>
+      <div class="layanan-item"><b>Ambil di Toko</b><span>Pasar Pelita Kubu</span></div>
+    </section>
 
     <section id="titip-pesan" class="titip-pesan" aria-label="Titip pesan atau carikan barang">
       <div class="titip-kepala">
@@ -214,7 +240,7 @@
   </dialog>
 
   <footer id="lokasi-toko" class="footer-modern">
-    <div class="footer-dalam">
+    <div class="footer-dalam footer-dua-kolom">
       <div class="footer-kolom">
         <div class="footer-merek">
           <img src="../logo-manjadda-192.png" alt="Logo Man Jadda Wajada" width="44" height="44">
@@ -232,15 +258,8 @@
         <div class="tautan-footer">
           <a id="maps-footer" href="#" target="_blank" rel="noopener">Petunjuk Lokasi (Maps)</a>
           <a id="fb-footer" href="#" target="_blank" rel="noopener" hidden>Facebook Toko</a>
+          <a id="wa-footer" href="#" target="_blank" rel="noopener">WhatsApp</a>
         </div>
-      </div>
-      <div class="footer-kolom footer-kontak">
-        <div>
-          <h4>Hubungi Bpk Kamal</h4>
-          <p class="footer-desk">Belum menemukan barang atau ingin tanya harga grosir/eceran?</p>
-          <a id="wa-footer" class="tombol-wa" href="#">Chat WhatsApp</a>
-        </div>
-        <div class="qr-wa-footer"><a id="qr-wa-link" href="#" aria-label="Scan QR WhatsApp toko"><img id="qr-wa" src="wa-manjadda.svg" alt="Kode QR WhatsApp toko" width="78" height="78"></a></div>
       </div>
     </div>
     <div class="footer-bawah">
@@ -281,7 +300,7 @@
     </button>
   </div>
 
-  <script src="../ikon-barang.js?v=58"></script>
-  <script src="katalog.js?v=58"></script>
+  <script src="../ikon-barang.js?v=59"></script>
+  <script src="katalog.js?v=59"></script>
 </body>
 </html>
