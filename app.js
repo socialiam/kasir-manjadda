@@ -889,13 +889,12 @@ function gambarLayarKunci() {
   $('#kunci-logo img').alt = `Logo ${db.toko.nama || 'Toko'}`;
   $('#kunci-nama').textContent = p?.nama || '';
   $('#kunci-jenis').textContent = p ? `${labelPeran(p)} · ${db.toko.nama || ''}` : '';
-  /* Sengaja TIDAK menuliskan angkanya. Dulu baris ini mengumumkan 123456
-     kepada siapa pun yang berdiri di depan kasir, termasuk orang yang
-     justru sedang ditahan olehnya. Pemilik tetap diberi tahu di Pengaturan,
-     yang hanya terbuka sesudah masuk. */
-  $('#kunci-catatan').innerHTML = pinBawaanMasih(p)
-    ? 'PIN ini masih bawaan pabrik. Gantilah lewat Pengaturan.'
-    : '';
+  $('#kunci-catatan').textContent = '';
+  if ($('#gerbang-sapa')) {
+    $('#gerbang-sapa').textContent = `${salamWaktu()}, ${p?.nama || 'Bpk Kamal'}`;
+  }
+  $('#gerbang-masuk')?.classList.remove('tersembunyi');
+  $('#area-pin-masuk')?.classList.add('tersembunyi');
 
   $('#papan-angka').innerHTML =
     [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button data-angka="${n}">${n}</button>`).join('') +
@@ -3639,9 +3638,25 @@ function pasangPendengar() {
   });
   document.addEventListener('keydown', e => {
     if (!$('#layar-kunci').classList.contains('aktif')) return;
-    if (/^[0-9]$/.test(e.key)) { ketikPin(e.key); e.preventDefault(); }
+    if (/^[0-9]$/.test(e.key)) {
+      if ($('#area-pin-masuk')?.classList.contains('tersembunyi')) {
+        $('#gerbang-masuk')?.classList.add('tersembunyi');
+        $('#area-pin-masuk')?.classList.remove('tersembunyi');
+      }
+      ketikPin(e.key); e.preventDefault();
+    }
     else if (e.key === 'Backspace') { ketikanPin = ketikanPin.slice(0, -1); gambarTitikPin(); e.preventDefault(); }
     else if (e.key === 'Enter') { cobaBukaKunci(); e.preventDefault(); }
+  });
+  $('#btn-buka-pin')?.addEventListener('click', () => {
+    $('#gerbang-masuk')?.classList.add('tersembunyi');
+    $('#area-pin-masuk')?.classList.remove('tersembunyi');
+  });
+  $('#btn-kembali-gerbang')?.addEventListener('click', () => {
+    ketikanPin = '';
+    gambarTitikPin();
+    $('#area-pin-masuk')?.classList.add('tersembunyi');
+    $('#gerbang-masuk')?.classList.remove('tersembunyi');
   });
 
   /* --- kotak isian uang: titik ribuan otomatis --- */

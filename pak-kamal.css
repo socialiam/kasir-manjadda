@@ -116,6 +116,13 @@
 }
 .kulakan-saran-baris b { display: block; font-size: 13.5px; }
 .kulakan-saran-baris small { display: block; font-size: 12px; opacity: .72; }
+.gerbang-masuk { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--garis, #e2e8f0); }
+.gerbang-sapa { font-size: 16px; font-weight: 800; margin: 0; }
+.tautan-etalase-gerbang {
+  display: inline-block; margin-top: 14px; font-size: 13px; font-weight: 700;
+  color: var(--utama, #4f46e5); text-decoration: none;
+}
+.tautan-etalase-gerbang:hover { text-decoration: underline; }
 @media (max-width: 560px) {
   .baris-kasir-cepat { grid-template-columns: 1fr auto; }
   .kasir-meta { grid-column: 1 / 2; flex-direction: row; align-items: center; gap: 8px; }

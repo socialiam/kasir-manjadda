@@ -8,8 +8,8 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="logo-manjadda-192.png">
 <link rel="apple-touch-icon" href="logo-manjadda-192.png">
-<link rel="stylesheet" href="style.css?v=63">
-<link rel="stylesheet" href="pak-kamal.css?v=63">
+<link rel="stylesheet" href="style.css?v=64">
+<link rel="stylesheet" href="pak-kamal.css?v=64">
 </head>
 <body>
 
@@ -53,22 +53,29 @@
 
   <main class="isi">
 
-    <!-- ====== LAYAR KUNCI ====== -->
+    <!-- ====== LAYAR KUNCI (GERBANG TOKO -> PIN) ====== -->
     <section id="layar-kunci" class="layar">
       <div class="kunci-kotak">
         <div class="logo" id="kunci-logo"><img src="logo-manjadda.png" alt="Logo Manjadda Wajada"></div>
         <h1 id="kunci-nama">Toko Man Jadda Wajada Kubu</h1>
         <p class="lemah" id="kunci-jenis"></p>
-        <p class="lemah kecil" style="margin-top:14px">Masukkan PIN Anda</p>
-        <div class="titik-pin" id="titik-pin"></div>
-        <p id="kunci-pesan" class="kecil pesan-kunci"></p>
-        <div class="papan-angka" id="papan-angka"></div>
-        <p class="lemah kecil" id="kunci-catatan" style="margin-top:16px"></p>
-        <!-- Satu-satunya jalan keluar kalau PIN terlupa. Keterangan yang sama
-             ada di Pengaturan, tetapi itu baru terbuka SESUDAH masuk -- jadi
-             orang yang lupa PIN tidak akan pernah sampai ke sana. -->
-        <button id="btn-lupa-pin-kunci" class="tombol-teks">Lupa PIN?</button>
-
+        <div id="gerbang-masuk" class="gerbang-masuk">
+          <p id="gerbang-sapa" class="gerbang-sapa"></p>
+          <p class="lemah kecil" style="margin:6px 0 18px">Asisten stok, belanja kulakan Duri, kasir harian &amp; laporan toko.</p>
+          <button id="btn-buka-pin" type="button" class="tombol tombol-utama lebar besar-sekali">&#128274; Masuk ke Ruang Kerja Toko</button>
+          <a class="tautan-etalase-gerbang" href="katalog/" rel="noopener">Lihat Etalase Pembeli &rarr;</a>
+        </div>
+        <div id="area-pin-masuk" class="tersembunyi">
+          <p class="lemah kecil" style="margin-top:14px">Masukkan PIN Anda</p>
+          <div class="titik-pin" id="titik-pin"></div>
+          <p id="kunci-pesan" class="kecil pesan-kunci"></p>
+          <div class="papan-angka" id="papan-angka"></div>
+          <p class="lemah kecil" id="kunci-catatan" style="margin-top:16px"></p>
+          <div class="baris-alat" style="justify-content:center;gap:16px;margin-top:6px">
+            <button id="btn-kembali-gerbang" type="button" class="tombol-teks">&larr; Kembali</button>
+            <button id="btn-lupa-pin-kunci" class="tombol-teks">Lupa PIN?</button>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -763,13 +770,13 @@
 
 <div id="area-cetak"></div>
 
-<script src="ikon-barang.js?v=63"></script>
-<script src="app.js?v=63"></script>
-<script src="pak-kamal.js?v=63"></script>
+<script src="ikon-barang.js?v=64"></script>
+<script src="app.js?v=64"></script>
+<script src="pak-kamal.js?v=64"></script>
 <!-- Data bersama antar perangkat. Sengaja dimuat PALING AKHIR dan
      terpisah: kalau berkas ini gagal, kasir tetap bekerja seperti biasa
      dengan simpanan di perangkat sendiri. -->
-<script src="awan.js?v=63"></script>
+<script src="awan.js?v=64"></script>
 <script>
 /* Penyimpan luring: kasir tetap bisa dibuka walau internet mati. */
 if ('serviceWorker' in navigator) {
