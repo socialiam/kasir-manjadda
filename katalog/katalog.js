@@ -373,7 +373,6 @@ function renderBannerShowcase(list) {
   const sec = $('#banner-showcase');
   const track = $('#banner-track');
   const dotsBox = $('#banner-dots');
-  const cap = $('#banner-caption');
   if (!sec || !track || !dotsBox) return;
   const items = Array.isArray(list) ? list : [];
   sec.hidden = !items.length;
@@ -389,9 +388,7 @@ function renderBannerShowcase(list) {
     idx = (n + slides.length) % slides.length;
     slides[idx]?.classList.add('aktif');
     dots[idx]?.classList.add('aktif');
-    if (cap) cap.textContent = items[idx]?.judul || 'Spanduk Resmi Toko Man Jadda Wajada';
   };
-  if (cap) cap.textContent = items[0]?.judul || 'Spanduk Resmi Toko Man Jadda Wajada';
   $('#banner-prev').onclick = () => tampil(idx - 1);
   $('#banner-next').onclick = () => tampil(idx + 1);
   dotsBox.onclick = e => { const b = e.target.closest('[data-bdot]'); if (b) tampil(Number(b.dataset.bdot)); };
@@ -403,8 +400,8 @@ let galeriTimer = null;
 function renderGaleriKoleksi(list) {
   const sec = $('#inspirasi');
   const track = $('#galeri-track');
-  const dotsBox = $('#galeri-dots');
-  if (!sec || !track || !dotsBox) return;
+  const counter = $('#galeri-counter');
+  if (!sec || !track) return;
   const items = Array.isArray(list) ? list : [];
   sec.hidden = !items.length;
   if (!items.length) return;
@@ -413,7 +410,7 @@ function renderGaleriKoleksi(list) {
   track.innerHTML = items.map((g, i) => {
     const teksWa = `Assalamu'alaikum Pak Kamal, saya lihat "${g.judul}" di Koleksi Toko. Apakah tersedia dan berapa harganya?`;
     const kataCari = (g.judul || '').split(' ')[0] || '';
-    return `<article class="galeri-slide ${i === 0 ? 'aktif' : ''}">
+    return `<article class="galeri-slide ${i === 0 ? 'aktif' : ''}" data-kol-detail="${i}">
       <img src="${aman(g.gambar)}" alt="${aman(g.judul)}" loading="lazy">
       <div class="galeri-info">
         <span class="galeri-lencana">${aman(g.kategori || 'Koleksi Toko')}</span>
@@ -426,28 +423,39 @@ function renderGaleriKoleksi(list) {
       </div>
     </article>`;
   }).join('');
-  dotsBox.innerHTML = items.map((_, i) => `<button type="button" class="${i === 0 ? 'aktif' : ''}" data-gdot="${i}" aria-label="Slide ${i + 1}"></button>`).join('');
   const slides = [...track.querySelectorAll('.galeri-slide')];
-  const dots = [...dotsBox.querySelectorAll('button')];
+  const perbaruiCounter = () => { if (counter) counter.textContent = `${idx + 1} / ${slides.length}`; };
+  perbaruiCounter();
   const tampilSlide = n => {
     slides[idx]?.classList.remove('aktif');
-    dots[idx]?.classList.remove('aktif');
     idx = (n + slides.length) % slides.length;
     slides[idx]?.classList.add('aktif');
-    dots[idx]?.classList.add('aktif');
+    perbaruiCounter();
   };
   $('#galeri-prev').onclick = () => tampilSlide(idx - 1);
   $('#galeri-next').onclick = () => tampilSlide(idx + 1);
-  dotsBox.onclick = e => { const b = e.target.closest('[data-gdot]'); if (b) tampilSlide(Number(b.dataset.gdot)); };
   sec.onmouseenter = () => { jeda = true; };
   sec.onmouseleave = () => { jeda = false; };
   sec.onclick = e => {
     const btn = e.target.closest('[data-cari-galeri]');
-    if (!btn) return;
-    $('#cari').value = btn.dataset.cariGaleri;
-    halamanKatalog = 1;
-    gambarBarang();
-    $('#etalase')?.scrollIntoView({ behavior: 'smooth' });
+    if (btn) {
+      $('#cari').value = btn.dataset.cariGaleri;
+      halamanKatalog = 1;
+      gambarBarang();
+      $('#etalase')?.scrollIntoView({ behavior: 'smooth' });
+      return;
+    }
+    if (e.target.closest('a, button')) return;
+    const card = e.target.closest('[data-kol-detail]');
+    if (!card) return;
+    const g = items[Number(card.dataset.kolDetail)];
+    if (!g) return;
+    const teksWa = `Assalamu'alaikum Pak Kamal, saya lihat "${g.judul}" di Koleksi Toko. Apakah tersedia dan berapa harganya?`;
+    $('#detail-isi').innerHTML = `<div class="detail-gambar"><img src="${aman(g.gambar)}" alt="${aman(g.judul)}"></div>
+      <span class="eyebrow">${aman(g.kategori || 'KOLEKSI TOKO')}</span><h2>${aman(g.judul)}</h2>
+      <p>${aman(g.keterangan || '')}</p>
+      <div class="detail-aksi"><a class="tombol-wa" style="margin:0;flex:1" href="${aman(tautanWa(teksWa))}" target="_blank" rel="noopener">Tanyakan via WhatsApp</a></div>`;
+    $('#detail-dialog')?.showModal();
   };
   if (galeriTimer) clearInterval(galeriTimer);
   if (items.length > 1) galeriTimer = setInterval(() => { if (!jeda && !document.hidden) tampilSlide(idx + 1); }, 10000);
@@ -519,37 +527,32 @@ renderGaleriKoleksi(KOLEKSI_BAWAAN.galeri);
 })();
 
 (() => {
-  const pasangSelengkapnya = (wadahPemilih, teksPemilih, judulPemilih) => {
-    document.querySelectorAll(wadahPemilih).forEach(slide => {
-      const p = slide.querySelector(teksPemilih);
-      if (!p || slide.querySelector('.tombol-selengkapnya')) return;
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'tombol-selengkapnya';
-      btn.textContent = 'Selengkapnya';
-      btn.addEventListener('click', () => {
-        const judul = slide.querySelector(judulPemilih)?.textContent || 'Informasi Toko';
-        $('#detail-isi').innerHTML = `<span class="eyebrow">INFORMASI TOKO</span><h2>${aman(judul)}</h2><p style="margin-top:10px">${aman(p.textContent)}</p>`;
-        $('#detail-dialog').showModal();
-      });
-      p.insertAdjacentElement('afterend', btn);
-    });
+  const nav = $('.hero-nav');
+  if (!nav || $('#hero-selengkapnya')) return;
+  const btn = document.createElement('button');
+  btn.id = 'hero-selengkapnya';
+  btn.type = 'button';
+  btn.className = 'tombol-selengkapnya';
+  btn.textContent = 'Selengkapnya';
+  btn.hidden = true;
+  btn.addEventListener('click', () => {
+    const aktif = $('.hero-slide.aktif') || $('.hero-slide');
+    const judul = aktif?.querySelector('h2')?.textContent || 'Informasi Toko';
+    const teks = aktif?.querySelector('.hero-kiri p')?.textContent || '';
+    $('#detail-isi').innerHTML = `<span class="eyebrow">INFORMASI TOKO</span><h2>${aman(judul)}</h2><p style="margin-top:10px">${aman(teks)}</p>`;
+    $('#detail-dialog').showModal();
+  });
+  const cta = nav.querySelector('.tombol-hero');
+  if (cta) cta.insertAdjacentElement('afterend', btn);
+  else nav.prepend(btn);
+  const cekPotong = () => {
+    const p = $('.hero-slide.aktif .hero-kiri p') || $('.hero-slide .hero-kiri p');
+    btn.hidden = !p || p.scrollHeight <= p.clientHeight + 6;
   };
-  const segarkanTombol = () => {
-    document.querySelectorAll('.hero-slide, .galeri-slide').forEach(slide => {
-      const p = slide.querySelector('p');
-      const btn = slide.querySelector('.tombol-selengkapnya');
-      if (!p || !btn) return;
-      const terpotong = p.scrollHeight > p.clientHeight + 2;
-      btn.hidden = !terpotong;
-    });
-  };
-  pasangSelengkapnya('.hero-slide', '.hero-kiri p', 'h2');
-  pasangSelengkapnya('.galeri-slide', '.galeri-info p', 'h4');
-  const obs = new MutationObserver(segarkanTombol);
-  ['.hero-slides', '#galeri-track'].forEach(s => { const el = $(s); if (el) obs.observe(el, { attributes: true, attributeFilter: ['class'], subtree: true }); });
-  setTimeout(segarkanTombol, 80);
-  window.addEventListener('resize', segarkanTombol);
+  const slidesBox = $('.hero-slides');
+  if (slidesBox) new MutationObserver(cekPotong).observe(slidesBox, { attributes: true, attributeFilter: ['class'], subtree: true });
+  setTimeout(cekPotong, 80);
+  window.addEventListener('resize', cekPotong);
 })();
 
 $('#form-titip')?.addEventListener('submit', e => {

@@ -7,7 +7,7 @@
   <meta name="description" content="Katalog barang Toko Man Jadda Wajada Kubu. Tanyakan ketersediaan dan harga terbaik melalui WhatsApp.">
   <title>Katalog Man Jadda Wajada</title>
   <link rel="icon" href="../logo-manjadda-192.png">
-  <link rel="stylesheet" href="katalog.css?v=82">
+  <link rel="stylesheet" href="katalog.css?v=83">
 </head>
 <body>
   <header class="kepala">
@@ -46,7 +46,12 @@
           <b>Man Jadda Wajada</b>
           <small>Lengkap, Terpercaya &amp; Bersahabat · Ps. Pelita Kubu</small>
         </div>
-        <div id="banner-track" class="banner-track"></div>
+        <div class="banner-tengah">
+          <div id="banner-track" class="banner-track"></div>
+          <button id="banner-prev" class="banner-panah kiri" type="button" aria-label="Banner sebelumnya">&lsaquo;</button>
+          <button id="banner-next" class="banner-panah kanan" type="button" aria-label="Banner berikutnya">&rsaquo;</button>
+          <div id="banner-dots" class="banner-dots" aria-label="Pilih banner"></div>
+        </div>
         <a id="banner-wa-link" class="banner-side-kanan" href="https://wa.me/6281371897171" target="_blank" rel="noopener" aria-label="Scan atau klik untuk WhatsApp Bpk Kamal">
           <div class="banner-qr-box">
             <img id="banner-qr-img" src="wa-manjadda.svg" alt="QR WhatsApp Bpk Kamal" width="112" height="112">
@@ -54,14 +59,6 @@
           <b>Scan WA di sini</b>
           <small>0813-7189-7171 · Bpk Kamal</small>
         </a>
-      </div>
-      <div class="banner-nav">
-        <span id="banner-caption" class="banner-caption">Spanduk Resmi Toko Man Jadda Wajada</span>
-        <div class="banner-nav-kanan">
-          <button id="banner-prev" type="button" aria-label="Banner sebelumnya">&lsaquo;</button>
-          <div id="banner-dots" class="hero-dots" aria-label="Pilih banner"></div>
-          <button id="banner-next" type="button" aria-label="Banner berikutnya">&rsaquo;</button>
-        </div>
       </div>
     </section>
 
@@ -174,13 +171,13 @@
     <section id="inspirasi" class="galeri-inspirasi" aria-label="Galeri koleksi barang toko">
       <div class="galeri-kepala">
         <div>
-          <span class="eyebrow">KOLEKSI TOKO MAN JADDA WAJADA</span>
-          <h3>Pilihan barang &amp; merek unggulan di toko</h3>
-          <p class="galeri-sub">Sebagian koleksi produk unggulan Bpk Kamal (bukan daftar stok gudang). Klik <b>Tanyakan via WA</b> untuk cek ketersediaan &amp; harga.</p>
+          <span class="eyebrow">KOLEKSI UNGGULAN TOKO</span>
+          <h3>Pilihan barang &amp; merek</h3>
+          <p class="galeri-sub">Ketuk produk untuk lihat detail atau tanya via WA.</p>
         </div>
         <div class="galeri-nav">
           <button id="galeri-prev" type="button" aria-label="Geser kiri">&lsaquo;</button>
-          <div id="galeri-dots" class="galeri-dots" aria-label="Pilih slide"></div>
+          <span id="galeri-counter" class="galeri-counter">1 / 13</span>
           <button id="galeri-next" type="button" aria-label="Geser kanan">&rsaquo;</button>
         </div>
       </div>
@@ -315,7 +312,7 @@
     </button>
   </nav>
 
-  <script src="../ikon-barang.js?v=82"></script>
-  <script src="katalog.js?v=82"></script>
+  <script src="../ikon-barang.js?v=83"></script>
+  <script src="katalog.js?v=83"></script>
 </body>
 </html>
