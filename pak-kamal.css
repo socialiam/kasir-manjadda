@@ -143,14 +143,15 @@
 .portal-merek small { display: block; font-size: 12px; opacity: .7; }
 .portal-aksi-atas { display: flex; flex-wrap: wrap; gap: 8px; }
 .portal-carousel {
-  border-radius: 18px; padding: 20px 24px 14px;
+  border-radius: 18px; padding: 18px 22px 12px;
   background: linear-gradient(125deg, #ffffff 0%, #eef7f3 60%, #fdf8ea 100%);
   border: 1px solid #d5e5de; box-shadow: 0 12px 30px rgba(15, 55, 45, .07);
 }
-.portal-slides { min-height: 148px; }
-.portal-slide { display: none; grid-template-columns: 1.5fr 170px; gap: 20px; align-items: center; }
+.portal-slides { height: 144px; overflow: hidden; }
+.portal-slide { display: none; grid-template-columns: 1.5fr 160px; gap: 18px; align-items: center; height: 100%; }
 .portal-slide.aktif { display: grid; }
-.portal-slide h2 { margin: 8px 0 6px; font-size: clamp(19px, 3vw, 28px); line-height: 1.15; }
+.portal-slide h2 { margin: 6px 0 4px; font-size: clamp(18px, 2.8vw, 26px); line-height: 1.15; }
+.portal-slide p { margin: 0; font-size: 13px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .portal-foto {
   height: 132px; background: #fff; border: 1px solid var(--garis, #e2e8f0);
   border-radius: 12px; padding: 6px; display: grid; place-items: center;

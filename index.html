@@ -8,8 +8,8 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="logo-manjadda-192.png">
 <link rel="apple-touch-icon" href="logo-manjadda-192.png">
-<link rel="stylesheet" href="style.css?v=67">
-<link rel="stylesheet" href="pak-kamal.css?v=67">
+<link rel="stylesheet" href="style.css?v=68">
+<link rel="stylesheet" href="pak-kamal.css?v=68">
 </head>
 <body>
 
@@ -58,16 +58,13 @@
       <div id="gerbang-masuk" class="portal-toko">
         <div class="portal-kepala">
           <div class="portal-merek">
-            <img src="logo-manjadda-192.png" alt="Logo Manjadda Wajada" width="48" height="48">
+            <img src="logo-manjadda-192.png" alt="Logo Manjadda Wajada" width="44" height="44">
             <div>
               <b>Toko Man Jadda Wajada Kubu</b>
               <small>Pasar Pelita Kubu, Rokan Hilir</small>
             </div>
           </div>
-          <div class="portal-aksi-atas">
-            <a class="tombol tombol-netral kecil" href="katalog/" rel="noopener">Etalase Pembeli</a>
-            <button id="btn-buka-pin" type="button" class="tombol tombol-utama kecil">&#128274; Masuk Ruang Kerja</button>
-          </div>
+          <span class="lencana lencana-baik">Eceran · Grosir · Titip Pesan</span>
         </div>
 
         <div class="portal-carousel" aria-label="Sorotan Toko">
@@ -118,7 +115,7 @@
         <div id="area-pelapis-nama">
           <p class="lemah kecil" style="margin:14px 0 8px"><b>Langkah 1 dari 2 &mdash; Verifikasi Pemilik</b><br>Ketik salah satu nama panggilan saudara laki-laki Bpk Kamal:</p>
           <form id="form-pelapis-nama" style="display:grid;gap:10px;margin-top:10px">
-            <input id="input-pelapis-nama" class="input" type="text" autocomplete="off" placeholder="Ketik nama panggilan..." required>
+            <input id="input-pelapis-nama" class="input" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" style="text-transform:lowercase" placeholder="Ketik nama panggilan (huruf kecil)..." required>
             <p id="pelapis-pesan" class="kecil pesan-kunci" style="margin:0"></p>
             <button type="submit" class="tombol tombol-utama lebar">Lanjut ke PIN &rarr;</button>
           </form>
@@ -890,13 +887,13 @@
 
 <div id="area-cetak"></div>
 
-<script src="ikon-barang.js?v=67"></script>
-<script src="app.js?v=67"></script>
-<script src="pak-kamal.js?v=67"></script>
+<script src="ikon-barang.js?v=68"></script>
+<script src="app.js?v=68"></script>
+<script src="pak-kamal.js?v=68"></script>
 <!-- Data bersama antar perangkat. Sengaja dimuat PALING AKHIR dan
      terpisah: kalau berkas ini gagal, kasir tetap bekerja seperti biasa
      dengan simpanan di perangkat sendiri. -->
-<script src="awan.js?v=67"></script>
+<script src="awan.js?v=68"></script>
 <script>
 /* Penyimpan luring: kasir tetap bisa dibuka walau internet mati. */
 if ('serviceWorker' in navigator) {
