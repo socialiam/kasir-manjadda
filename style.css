@@ -8,11 +8,11 @@
 
 :root{
   /* permukaan */
-  --bg:#faf8f5;
+  --bg:#eef2f7;
   --bg-hias:#e7f1ff;
   --kartu:#ffffff;
   --kartu-2:#f8fafc;
-  --garis:#e3e8ef;
+  --garis:#d5dde8;
   --sorot:#eef5ff;
 
   /* tulisan */
@@ -320,11 +320,6 @@ label .input, label select{ margin-top:6px; font-weight:500; color:var(--teks); 
 }
 #layar-kunci.aktif{
   position:relative; isolation:isolate; min-height:calc(100vh - 42px);
-}
-#layar-kunci.aktif::before{
-  content:''; position:absolute; inset:0; z-index:-1; pointer-events:none;
-  background:url('logo-manjadda.png') center 42% / min(72vw, 720px) auto no-repeat;
-  opacity:.065;
 }
 .kunci-kotak::before{
   content:''; position:absolute; inset:0 0 auto 0; height:5px;
