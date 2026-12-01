@@ -8,8 +8,8 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="logo-manjadda-192.png">
 <link rel="apple-touch-icon" href="logo-manjadda-192.png">
-<link rel="stylesheet" href="style.css?v=53">
-<link rel="stylesheet" href="pak-kamal.css?v=53">
+<link rel="stylesheet" href="style.css?v=54">
+<link rel="stylesheet" href="pak-kamal.css?v=54">
 </head>
 <body>
 
@@ -701,37 +701,36 @@
         </div>
       </div>
 
+      <!-- Cadangan Otomatis Server (aktif saat sinkronisasi Cloudflare berjalan). -->
+      <div class="kartu tersembunyi" id="kartu-cadangan-awan">
+        <h3>Cadangan Otomatis Server <span class="lencana lencana-baik">Berjalan sendiri</span></h3>
+        <p class="lemah">Setiap hari kasir dipakai, satu salinan utuh disimpan di server Cloudflare.
+          Tujuh hari terakhir disimpan bergilir, jadi kalau ada yang salah terhapus hari ini,
+          isi kemarin masih bisa diambil. Tidak ada yang perlu Bapak ingat.</p>
+        <p class="lemah kecil">Setiap kali data dipulihkan, keadaan tepat sebelumnya ikut disimpan
+          sebagai <b>jalan kembali</b> &mdash; jadi salah pilih pun masih bisa dibatalkan sekali.</p>
+        <div id="daftar-cadangan-awan" class="daftar-sederhana"></div>
+      </div>
+
       <details class="opsi-lanjutan">
-        <summary>Opsi lanjutan: penyimpanan, cadangan file &amp; reset data</summary>
-        <div class="kartu">
+        <summary>Opsi lanjutan: ekspor arsip &amp; reset data</summary>
+        <div class="kartu tersembunyi" aria-hidden="true">
           <h3>Penyimpanan Perangkat</h3>
-          <p class="lemah">Catatan toko dirapikan otomatis bila hampir penuh — omzet, untung, dan barang terjual tetap utuh di laporan.</p>
           <div class="meteran"><i id="meteran-isi"></i></div>
-          <div id="info-penyimpanan" class="lemah kecil" style="margin:8px 0 14px"></div>
-          <button id="btn-rapikan" class="tombol tombol-netral">&#129529; Rapikan Sekarang</button>
+          <div id="info-penyimpanan"></div>
+          <button id="btn-rapikan" type="button">Rapikan</button>
         </div>
 
         <div class="kartu">
-          <h3>Cadangan Data <span class="lencana lencana-peringatan">Penting</span></h3>
+          <h3>Ekspor &amp; Impor Arsip (Darurat)</h3>
           <p class="lemah" id="catatan-cadangan"></p>
           <div id="info-cadangan" class="lemah kecil"></div>
           <div class="baris-alat">
-            <button id="btn-cadangan" class="tombol tombol-sukses">&#11015; Unduh Cadangan</button>
-            <button id="btn-pulihkan" class="tombol tombol-netral">&#11014; Pulihkan dari Cadangan</button>
+            <button id="btn-cadangan" class="tombol tombol-netral">&#11015; Unduh Arsip (JSON)</button>
+            <button id="btn-pulihkan" class="tombol tombol-netral">&#11014; Pulihkan dari File</button>
           </div>
           <input id="berkas-pulih" type="file" accept="application/json,.json" hidden>
           <p id="versi-aplikasi" class="lemah kecil" style="margin-top:12px"></p>
-        </div>
-
-        <!-- Hanya muncul kalau data toko memang dipakai bersama. -->
-        <div class="kartu tersembunyi" id="kartu-cadangan-awan">
-          <h3>Cadangan Otomatis <span class="lencana lencana-baik">Berjalan sendiri</span></h3>
-          <p class="lemah">Setiap hari kasir dipakai, satu salinan utuh disimpan di server.
-            Tujuh hari terakhir disimpan bergilir, jadi kalau ada yang salah terhapus hari ini,
-            isi kemarin masih bisa diambil. Tidak ada yang perlu Bapak ingat.</p>
-          <p class="lemah kecil">Setiap kali data dipulihkan, keadaan tepat sebelumnya ikut disimpan
-            sebagai <b>jalan kembali</b> &mdash; jadi salah pilih pun masih bisa dibatalkan sekali.</p>
-          <div id="daftar-cadangan-awan" class="daftar-sederhana"></div>
         </div>
 
         <div class="kartu">
@@ -761,14 +760,13 @@
 
 <div id="area-cetak"></div>
 
-<script src="ikon-barang.js?v=53"></script>
-<script src="app.js?v=53"></script>
-<script src="pak-kamal.js?v=53"></script>
+<script src="ikon-barang.js?v=54"></script>
+<script src="app.js?v=54"></script>
+<script src="pak-kamal.js?v=54"></script>
 <!-- Data bersama antar perangkat. Sengaja dimuat PALING AKHIR dan
      terpisah: kalau berkas ini gagal, kasir tetap bekerja seperti biasa
      dengan simpanan di perangkat sendiri. -->
-<script src="awan.js?v=50"></script>
-<script src="bahasa.js?v=50"></script>
+<script src="awan.js?v=54"></script>
 <script>
 /* Penyimpan luring: kasir tetap bisa dibuka walau internet mati. */
 if ('serviceWorker' in navigator) {

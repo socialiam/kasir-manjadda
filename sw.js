@@ -12,7 +12,7 @@
    ============================================================ */
 'use strict';
 
-const VERSI = 'kasir-manjadda-v29';
+const VERSI = 'kasir-manjadda-v30';
 const INTI = [
   './',
   'index.html',
@@ -21,7 +21,6 @@ const INTI = [
   'app.js',
   'pak-kamal.js',
   'awan.js',
-  'bahasa.js',
   'logo-manjadda.png',
   'logo-manjadda-192.png',
   'ikon-barang.js',
