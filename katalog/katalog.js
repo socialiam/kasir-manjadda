@@ -525,19 +525,31 @@ function renderGaleriKoleksi(list) {
     </article>`;
   }).join('');
   const slides = [...track.querySelectorAll('.galeri-slide')];
-  const perbaruiCounter = () => { if (counter) counter.textContent = `${idx + 1} / ${slides.length}`; };
+  const perLayar = () => (window.innerWidth <= 850 ? 2 : 3);
+  const perbaruiCounter = () => {
+    if (!counter) return;
+    const n = perLayar();
+    const awal = idx + 1;
+    const akhir = Math.min(slides.length, idx + n);
+    counter.textContent = akhir > awal ? `${awal}–${akhir} / ${slides.length}` : `${awal} / ${slides.length}`;
+  };
   perbaruiCounter();
   const geserKe = n => {
-    idx = (n + slides.length) % slides.length;
+    const step = perLayar();
+    const maksAwal = Math.max(0, slides.length - step);
+    if (n < 0) idx = maksAwal;
+    else if (n > maksAwal) idx = 0;
+    else idx = n;
     const target = slides[idx];
     if (target) track.scrollTo({ left: target.offsetLeft - track.offsetLeft, behavior: 'smooth' });
     perbaruiCounter();
   };
-  $('#galeri-prev').onclick = () => geserKe(idx - 1);
-  $('#galeri-next').onclick = () => geserKe(idx + 1);
+  $('#galeri-prev').onclick = () => geserKe(idx - perLayar());
+  $('#galeri-next').onclick = () => geserKe(idx + perLayar());
   track.onscroll = () => {
-    const lebar = slides[0]?.offsetWidth || 260;
-    const baru = Math.max(0, Math.min(slides.length - 1, Math.round(track.scrollLeft / (lebar + 12))));
+    const gap = window.innerWidth <= 850 ? 8 : 12;
+    const lebar = (slides[0]?.offsetWidth || 160) + gap;
+    const baru = Math.max(0, Math.min(slides.length - 1, Math.round(track.scrollLeft / lebar)));
     if (baru !== idx) { idx = baru; perbaruiCounter(); }
   };
   sec.onmouseenter = () => { jeda = true; };
