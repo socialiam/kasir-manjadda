@@ -163,16 +163,43 @@ async function publicCatalog(env) {
         if (Number(b.stok) <= Math.max(1, Number(b.stokMinimum) || 5)) return 'terbatas';
         return 'tersedia';
       })(),
-      tersedia: b.stokDiperiksa === true && Number(b.stok) > 0
+      tersedia: b.stokDiperiksa === true && Number(b.stok) > 0,
+      unggulan: b.unggulan === true
     }));
+  const pembayaranPublik = (() => {
+    const p = data.toko?.pembayaran;
+    if (!p || p.aktif !== true) return null;
+    const rekening = Array.isArray(p.rekening)
+      ? p.rekening
+          .filter(r => r && r.aktif !== false && (String(r.bank || '').trim() || String(r.nomor || '').trim()))
+          .map(r => ({
+            bank: String(r.bank || '').trim(),
+            nomor: String(r.nomor || '').trim(),
+            atasNama: String(r.atasNama || '').trim()
+          }))
+      : [];
+    const qris = (p.qris && p.qris.aktif === true && p.qris.gambar)
+      ? { gambar: String(p.qris.gambar), label: String(p.qris.label || 'QRIS Toko') }
+      : null;
+    if (!rekening.length && !qris) return null;
+    return {
+      catatan: String(p.catatan || 'Konfirmasi stok dan total harga lewat WhatsApp terlebih dahulu sebelum transfer.'),
+      rekening,
+      qris
+    };
+  })();
   return new Response(JSON.stringify({
     toko: {
       nama: String(data.toko?.nama || 'Toko Man Jadda Wajada Kubu'),
       alamat: String(data.toko?.alamat || ''),
       whatsapp: String(data.toko?.whatsapp || data.toko?.telepon || ''),
       facebook: String(data.toko?.facebook || 'https://facebook.com/tokopecahbelahkubu/'),
+      instagram: String(data.toko?.instagram || ''),
+      tiktok: String(data.toko?.tiktok || ''),
       jamBuka: String(data.toko?.jamBuka || 'Setiap hari, 08.00–21.00'),
-      peta: String(data.toko?.peta || '')
+      peta: String(data.toko?.peta || ''),
+      pengumuman: String(data.toko?.pengumuman || ''),
+      pembayaran: pembayaranPublik
     },
     barang,
     diperbaruiPada: data.diperbaruiPada || null

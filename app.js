@@ -3351,7 +3351,7 @@ async function ubahHasilKatalog(tayang) {
 
 let gambarKatalogSementara = '';
 
-function kompresFotoKatalog(file) {
+function kompresFotoKatalog(file, maxSisi = 420, kualitas = 0.74) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onerror = () => reject(new Error('Gagal membaca gambar'));
@@ -3359,7 +3359,6 @@ function kompresFotoKatalog(file) {
       const img = new Image();
       img.onerror = () => reject(new Error('Format gambar tidak didukung'));
       img.onload = () => {
-        const maxSisi = 480;
         let { width, height } = img;
         if (width > maxSisi || height > maxSisi) {
           if (width >= height) { height = Math.round(height * maxSisi / width); width = maxSisi; }
@@ -3369,12 +3368,27 @@ function kompresFotoKatalog(file) {
         canvas.width = width;
         canvas.height = height;
         canvas.getContext('2d').drawImage(img, 0, 0, width, height);
-        resolve(canvas.toDataURL('image/jpeg', 0.78));
+        resolve(canvas.toDataURL('image/jpeg', kualitas));
       };
       img.src = reader.result;
     };
     reader.readAsDataURL(file);
   });
+}
+
+function renderPratinjauKartuKatalog(b) {
+  const box = $('#ka-pratinjau-kartu');
+  if (!box) return;
+  const nama = ($('#ka-nama')?.value || '').trim() || namaLengkap(b);
+  const desk = ($('#ka-deskripsi')?.value || '').trim() || [b.merek, b.tipe].filter(Boolean).join(' · ') || 'Pilihan barang rumah tangga.';
+  const unggulan = $('#ka-unggulan')?.checked;
+  const imgHtml = gambarKatalogSementara && (/^data:image\//i.test(gambarKatalogSementara) || /^https?:\/\//i.test(gambarKatalogSementara))
+    ? `<img src="${aman(gambarKatalogSementara)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:10px">`
+    : ikonBarang(b);
+  box.innerHTML = `<div class="ka-preview-card">
+    <div class="ka-preview-thumb">${imgHtml}${unggulan ? '<span class="ka-preview-star">★ Unggulan</span>' : ''}</div>
+    <div class="ka-preview-body"><b>${aman(nama)}</b><small>${aman(desk)}</small></div>
+  </div>`;
 }
 
 function formTampilanKatalog(id) {
@@ -3387,9 +3401,12 @@ function formTampilanKatalog(id) {
   bukaModal({
     judul: 'Tampilan untuk Pembeli',
     isi: `<div class="pratinjau-katalog-ringkas"><div id="ka-pratinjau-foto">${pratinjauAwal}</div><div><b>${aman(namaLengkap(b))}</b><br><span class="lemah kecil">Foto &amp; keterangan ini hanya untuk etalase pembeli, tidak mengubah data stok internal.</span></div></div>
-      <label class="cek-publik"><input id="ka-publik" type="checkbox" ${b.publik ? 'checked' : ''}> Tampilkan di katalog publik</label>
+      <div class="baris-alat" style="gap:16px;flex-wrap:wrap;margin-bottom:8px">
+        <label class="cek-publik" style="margin:0"><input id="ka-publik" type="checkbox" ${b.publik ? 'checked' : ''}> Tampilkan di katalog publik</label>
+        <label class="cek-publik" style="margin:0"><input id="ka-unggulan" type="checkbox" ${b.unggulan ? 'checked' : ''}> ★ Tandai barang unggulan (paling atas)</label>
+      </div>
       <div class="form-grid">
-        <label class="lebar-penuh">Foto produk untuk katalog <span class="lemah kecil">(opsional, otomatis diperkecil agar ringan)</span>
+        <label class="lebar-penuh">Foto produk untuk katalog <span class="lemah kecil">(opsional, otomatis diperkecil agar hemat ruang)</span>
           <div class="baris-alat" style="margin-top:4px">
             <input id="ka-gambar-file" class="input" type="file" accept="image/*">
             <button id="ka-hapus-gambar" type="button" class="tombol tombol-netral kecil">Hapus Foto</button>
@@ -3409,18 +3426,23 @@ function formTampilanKatalog(id) {
         <label>Harga publik
           <select id="ka-mode" class="input"><option value="tanya" selected>Tanyakan harga</option></select></label>
       </div>
-      <p class="lemah kecil" style="margin-top:12px">Angka stok dan harga internal tidak pernah ditampilkan. Pembeli memilih barang lalu bertanya melalui WhatsApp toko.</p>`,
+      <div style="margin-top:12px"><span class="lemah kecil" style="display:block;margin-bottom:6px">Pratinjau di katalog pembeli:</span><div id="ka-pratinjau-kartu"></div></div>`,
     aksi: [
       { label: 'Batal', kelas: 'tombol-netral', saatKlik: tutupModal },
       { label: 'Simpan Tampilan', kelas: 'tombol-utama', saatKlik: () => simpanTampilanKatalog(id) }
     ]
   });
+  renderPratinjauKartuKatalog(b);
+  $('#ka-nama')?.addEventListener('input', () => renderPratinjauKartuKatalog(b));
+  $('#ka-deskripsi')?.addEventListener('input', () => renderPratinjauKartuKatalog(b));
+  $('#ka-unggulan')?.addEventListener('change', () => renderPratinjauKartuKatalog(b));
   $('#ka-gambar-file')?.addEventListener('change', async e => {
     const file = e.target.files?.[0];
     if (!file) return;
     try {
       gambarKatalogSementara = await kompresFotoKatalog(file);
       $('#ka-pratinjau-foto').innerHTML = `<img src="${aman(gambarKatalogSementara)}" alt="" style="width:52px;height:52px;object-fit:cover;border-radius:10px">`;
+      renderPratinjauKartuKatalog(b);
       pesan('Foto siap disimpan untuk katalog.', 'sukses');
     } catch (err) {
       pesan(err.message || 'Gagal memproses foto.', 'peringatan');
@@ -3430,6 +3452,7 @@ function formTampilanKatalog(id) {
     gambarKatalogSementara = '';
     if ($('#ka-gambar-file')) $('#ka-gambar-file').value = '';
     $('#ka-pratinjau-foto').innerHTML = ikonBarang(b);
+    renderPratinjauKartuKatalog(b);
   });
 }
 
@@ -3437,6 +3460,7 @@ function simpanTampilanKatalog(id) {
   const b = cariBarang(id);
   if (!b) return;
   b.publik = $('#ka-publik').checked && b.statusBarang !== 'tidak-dijual';
+  b.unggulan = !!$('#ka-unggulan')?.checked;
   b.namaPublik = $('#ka-nama').value.trim();
   b.deskripsiPublik = $('#ka-deskripsi').value.trim();
   b.gambar = gambarKatalogSementara || '';
@@ -3444,12 +3468,95 @@ function simpanTampilanKatalog(id) {
   b.hargaPublik = 0;
   b.katalogStokMode = ['otomatis', 'tersedia', 'konfirmasi', 'sembunyikan'].includes($('#ka-stok-mode').value)
     ? $('#ka-stok-mode').value : 'otomatis';
-  tandaiUbah(b, 'publik', 'namaPublik', 'deskripsiPublik', 'gambar', 'hargaPublikMode', 'hargaPublik', 'katalogStokMode');
+  tandaiUbah(b, 'publik', 'unggulan', 'namaPublik', 'deskripsiPublik', 'gambar', 'hargaPublikMode', 'hargaPublik', 'katalogStokMode');
   catat('barang', `Mengatur tampilan katalog ${namaLengkap(b)}`);
   simpanData();
   tutupModal();
   gambarAturKatalog();
   pesan('Tampilan katalog disimpan.', 'sukses');
+}
+
+function tambahBarangKatalogCepat() {
+  if (!bolehPemilik()) { pesan('Hanya pemilik yang boleh menambah barang.', 'peringatan'); return; }
+  gambarKatalogSementara = '';
+  bukaModal({
+    judul: 'Tambah Barang ke Katalog',
+    isi: `<p class="lemah kecil" style="margin-top:0">Barang baru ini langsung masuk daftar barang toko dan tampil di katalog pembeli.</p>
+      <div class="form-grid">
+        <label class="lebar-penuh">Nama barang *
+          <input id="kc-nama" class="input" type="text" placeholder="Contoh: Panci Kukus Stainless"></label>
+        <label>Merek <span class="lemah kecil">(opsional)</span>
+          <input id="kc-merek" class="input" type="text" placeholder="Contoh: Zebra"></label>
+        <label>Ukuran / Tipe <span class="lemah kecil">(opsional)</span>
+          <input id="kc-tipe" class="input" type="text" placeholder="Contoh: 24 cm"></label>
+        <label>Satuan
+          <input id="kc-satuan" class="input" type="text" value="${aman(satuanBawaan())}" placeholder="pcs"></label>
+        <label>Status di katalog
+          <select id="kc-stok-mode" class="input">
+            <option value="tersedia">Tersedia</option>
+            <option value="konfirmasi">Perlu konfirmasi</option>
+          </select></label>
+        <label class="lebar-penuh">Keterangan singkat untuk pembeli
+          <input id="kc-deskripsi" class="input" type="text" placeholder="Contoh: bahan tebal, tersedia ukuran lain"></label>
+        <label class="lebar-penuh">Foto produk <span class="lemah kecil">(opsional, otomatis diperkecil)</span>
+          <div class="baris-alat" style="margin-top:4px">
+            <input id="kc-gambar-file" class="input" type="file" accept="image/*">
+            <span id="kc-pratinjau" class="lemah kecil">Belum ada foto</span>
+          </div>
+        </label>
+      </div>
+      <label class="cek-publik" style="margin-top:10px"><input id="kc-unggulan" type="checkbox"> ★ Tandai sebagai barang unggulan</label>`,
+    aksi: [
+      { label: 'Batal', kelas: 'tombol-netral', saatKlik: tutupModal },
+      { label: 'Simpan & Pajang', kelas: 'tombol-utama', saatKlik: () => {
+        const nama = ($('#kc-nama')?.value || '').trim();
+        if (!nama) { pesan('Nama barang belum diisi.', 'peringatan'); $('#kc-nama')?.focus(); return; }
+        const baru = {
+          id: idBaru('brg'),
+          nama,
+          merek: ($('#kc-merek')?.value || '').trim(),
+          tipe: ($('#kc-tipe')?.value || '').trim(),
+          kode: '',
+          supplier: '',
+          warna: '',
+          lokasi: '',
+          alias: '',
+          statusBarang: 'aktif',
+          stokDiperiksa: false,
+          publik: true,
+          unggulan: !!$('#kc-unggulan')?.checked,
+          namaPublik: '',
+          deskripsiPublik: ($('#kc-deskripsi')?.value || '').trim(),
+          hargaPublikMode: 'tanya',
+          hargaPublik: 0,
+          katalogStokMode: $('#kc-stok-mode')?.value === 'konfirmasi' ? 'konfirmasi' : 'tersedia',
+          satuan: ($('#kc-satuan')?.value || '').trim() || satuanBawaan(),
+          hargaBeli: 0,
+          hargaJual: 0,
+          stok: 0,
+          stokMinimum: 0,
+          gambar: gambarKatalogSementara || ''
+        };
+        tandaiUbah(baru, ...Object.keys(baru));
+        db.barang.unshift(baru);
+        catat('barang', `Menambah barang baru langsung ke katalog: ${namaLengkap(baru)}`);
+        simpanData();
+        tutupModal();
+        gambarAturKatalog();
+        pesan('Barang baru ditambahkan dan dipajang di katalog.', 'sukses');
+      } }
+    ]
+  });
+  $('#kc-gambar-file')?.addEventListener('change', async e => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      gambarKatalogSementara = await kompresFotoKatalog(file);
+      $('#kc-pratinjau').innerHTML = `<img src="${aman(gambarKatalogSementara)}" alt="" style="width:44px;height:44px;object-fit:cover;border-radius:8px;vertical-align:middle">`;
+    } catch (err) {
+      pesan(err.message || 'Gagal memproses foto.', 'peringatan');
+    }
+  });
 }
 
 function gambarPengaturan() {
@@ -3459,9 +3566,13 @@ function gambarPengaturan() {
   $('#set-whatsapp').value = db.toko.whatsapp || db.toko.telepon || '';
   $('#set-alamat').value = db.toko.alamat || '';
   $('#set-facebook').value = db.toko.facebook || 'https://facebook.com/tokopecahbelahkubu/';
+  if ($('#set-instagram')) $('#set-instagram').value = db.toko.instagram || '';
+  if ($('#set-tiktok')) $('#set-tiktok').value = db.toko.tiktok || '';
+  if ($('#set-pengumuman')) $('#set-pengumuman').value = db.toko.pengumuman || '';
   $('#set-jam-buka').value = db.toko.jamBuka || '';
   $('#set-peta').value = db.toko.peta || '';
   $('#set-catatan').value = db.toko.catatanStruk || '';
+  gambarPembayaranAdmin();
   const jumlahPublik = db.barang.filter(b => b.publik && b.statusBarang !== 'tidak-dijual').length;
   $('#ringkas-katalog').innerHTML = `<b>${angka(jumlahPublik)} barang ditampilkan.</b> ` +
     (db.toko.whatsapp || db.toko.telepon
@@ -3494,6 +3605,82 @@ function gambarPengaturan() {
     : '<b>Belum pernah mengunduh cadangan.</b>';
 }
 
+let qrisSementara = '';
+let rekeningSementara = [];
+
+function pastikanPembayaranToko() {
+  if (!db.toko.pembayaran || typeof db.toko.pembayaran !== 'object') {
+    db.toko.pembayaran = {
+      aktif: false,
+      catatan: 'Konfirmasi stok dan total harga lewat WhatsApp terlebih dahulu sebelum transfer.',
+      rekening: [],
+      qris: { aktif: false, gambar: '', label: 'QRIS Toko' }
+    };
+  }
+  return db.toko.pembayaran;
+}
+
+function renderDaftarRekeningAdmin() {
+  const wadah = $('#daftar-rekening-admin');
+  if (!wadah) return;
+  if (!rekeningSementara.length) {
+    wadah.innerHTML = '<p class="lemah kecil" style="margin:6px 0 12px">Belum ada rekening ditambahkan. Klik "+ Tambah Rekening" jika sudah siap.</p>';
+    return;
+  }
+  wadah.innerHTML = rekeningSementara.map((r, i) => `<div class="baris-rekening-admin" data-rek-idx="${i}">
+    <input class="input" type="text" data-rek-field="bank" placeholder="Bank (mis. BRI / BSI)" value="${aman(r.bank || '')}">
+    <input class="input" type="text" data-rek-field="nomor" placeholder="Nomor Rekening" value="${aman(r.nomor || '')}">
+    <input class="input" type="text" data-rek-field="atasNama" placeholder="Atas Nama" value="${aman(r.atasNama || '')}">
+    <label class="kecil" style="display:flex;align-items:center;gap:4px;white-space:nowrap"><input type="checkbox" data-rek-field="aktif" ${r.aktif !== false ? 'checked' : ''}> Aktif</label>
+    <button type="button" class="tombol tombol-netral kecil" data-hapus-rek="${i}" aria-label="Hapus rekening">&times;</button>
+  </div>`).join('');
+}
+
+function renderPratinjauQrisAdmin() {
+  const box = $('#pratinjau-qris-admin');
+  if (!box) return;
+  box.innerHTML = qrisSementara
+    ? `<img src="${aman(qrisSementara)}" alt="Pratinjau QRIS" style="width:100%;height:100%;object-fit:contain;border-radius:10px">`
+    : '<span class="lemah kecil">Belum ada QRIS</span>';
+}
+
+function gambarPembayaranAdmin() {
+  const p = pastikanPembayaranToko();
+  if ($('#set-bayar-aktif')) $('#set-bayar-aktif').checked = !!p.aktif;
+  if ($('#set-bayar-catatan')) $('#set-bayar-catatan').value = p.catatan || 'Konfirmasi stok dan total harga lewat WhatsApp terlebih dahulu sebelum transfer.';
+  rekeningSementara = Array.isArray(p.rekening) ? p.rekening.map(r => ({ ...r })) : [];
+  renderDaftarRekeningAdmin();
+  if ($('#set-qris-aktif')) $('#set-qris-aktif').checked = !!p.qris?.aktif;
+  if ($('#set-qris-label')) $('#set-qris-label').value = p.qris?.label || 'QRIS Toko';
+  qrisSementara = p.qris?.gambar || '';
+  renderPratinjauQrisAdmin();
+}
+
+function simpanPembayaranToko() {
+  const p = pastikanPembayaranToko();
+  p.aktif = !!$('#set-bayar-aktif')?.checked;
+  p.catatan = ($('#set-bayar-catatan')?.value || '').trim() || 'Konfirmasi stok dan total harga lewat WhatsApp terlebih dahulu sebelum transfer.';
+  p.rekening = rekeningSementara
+    .filter(r => (r.bank || '').trim() || (r.nomor || '').trim())
+    .map(r => ({
+      id: r.id || idBaru('rek'),
+      bank: (r.bank || '').trim(),
+      nomor: (r.nomor || '').trim(),
+      atasNama: (r.atasNama || '').trim(),
+      aktif: r.aktif !== false
+    }));
+  p.qris = {
+    aktif: !!$('#set-qris-aktif')?.checked && !!qrisSementara,
+    label: ($('#set-qris-label')?.value || '').trim() || 'QRIS Toko',
+    gambar: qrisSementara || ''
+  };
+  tandaiMeta();
+  catat('sistem', 'Memperbarui pengaturan pembayaran katalog (rekening & QRIS)');
+  simpanData();
+  gambarPembayaranAdmin();
+  pesan('Pengaturan pembayaran katalog disimpan.', 'sukses');
+}
+
 function simpanToko() {
   db.toko.nama = $('#set-nama').value.trim() || 'Toko';
   db.toko.jenis = $('#set-jenis').value.trim();
@@ -3501,6 +3688,9 @@ function simpanToko() {
   db.toko.whatsapp = $('#set-whatsapp').value.trim();
   db.toko.alamat = $('#set-alamat').value.trim();
   db.toko.facebook = $('#set-facebook').value.trim();
+  if ($('#set-instagram')) db.toko.instagram = $('#set-instagram').value.trim();
+  if ($('#set-tiktok')) db.toko.tiktok = $('#set-tiktok').value.trim();
+  if ($('#set-pengumuman')) db.toko.pengumuman = $('#set-pengumuman').value.trim();
   db.toko.jamBuka = $('#set-jam-buka').value.trim();
   db.toko.peta = $('#set-peta').value.trim();
   db.toko.catatanStruk = $('#set-catatan').value.trim();
@@ -4088,6 +4278,7 @@ function pasangPendengar() {
   });
 
   /* --- katalog publik: area pengelolaan khusus, terpisah dari stok --- */
+  $('#btn-tambah-katalog-cepat')?.addEventListener('click', tambahBarangKatalogCepat);
   $('#cari-katalog-admin').addEventListener('input', () => { halamanKatalogAdmin = 1; gambarAturKatalog(); });
   $('#saring-katalog-admin').addEventListener('change', () => { halamanKatalogAdmin = 1; gambarAturKatalog(); });
   $('#btn-tampilkan-hasil-katalog').onclick = () => ubahHasilKatalog(true);
@@ -4147,6 +4338,46 @@ function pasangPendengar() {
 
   /* --- pengaturan --- */
   $('#btn-simpan-toko').onclick = simpanToko;
+  $('#btn-simpan-pembayaran')?.addEventListener('click', simpanPembayaranToko);
+  $('#btn-tambah-rekening')?.addEventListener('click', () => {
+    rekeningSementara.push({ id: idBaru('rek'), bank: '', nomor: '', atasNama: '', aktif: true });
+    renderDaftarRekeningAdmin();
+  });
+  $('#daftar-rekening-admin')?.addEventListener('input', e => {
+    const baris = e.target.closest('[data-rek-idx]');
+    const field = e.target.dataset.rekField;
+    if (!baris || !field || field === 'aktif') return;
+    const idx = Number(baris.dataset.rekIdx);
+    if (rekeningSementara[idx]) rekeningSementara[idx][field] = e.target.value;
+  });
+  $('#daftar-rekening-admin')?.addEventListener('change', e => {
+    const baris = e.target.closest('[data-rek-idx]');
+    if (!baris || e.target.dataset.rekField !== 'aktif') return;
+    const idx = Number(baris.dataset.rekIdx);
+    if (rekeningSementara[idx]) rekeningSementara[idx].aktif = e.target.checked;
+  });
+  $('#daftar-rekening-admin')?.addEventListener('click', e => {
+    const h = e.target.closest('[data-hapus-rek]');
+    if (!h) return;
+    rekeningSementara.splice(Number(h.dataset.hapusRek), 1);
+    renderDaftarRekeningAdmin();
+  });
+  $('#set-qris-file')?.addEventListener('change', async e => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      qrisSementara = await kompresFotoKatalog(file, 420, 0.85);
+      renderPratinjauQrisAdmin();
+      pesan('Gambar QRIS siap disimpan.', 'sukses');
+    } catch (err) {
+      pesan(err.message || 'Gagal memproses gambar QRIS.', 'peringatan');
+    }
+  });
+  $('#btn-hapus-qris')?.addEventListener('click', () => {
+    qrisSementara = '';
+    if ($('#set-qris-file')) $('#set-qris-file').value = '';
+    renderPratinjauQrisAdmin();
+  });
   $('#btn-tema').onclick = () => {
     db.toko.tema = db.toko.tema === 'gelap' ? 'terang' : 'gelap';
     simpanData(); terapkanTema();

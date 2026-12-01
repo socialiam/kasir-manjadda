@@ -8,8 +8,8 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="logo-manjadda-192.png">
 <link rel="apple-touch-icon" href="logo-manjadda-192.png">
-<link rel="stylesheet" href="style.css?v=75">
-<link rel="stylesheet" href="pak-kamal.css?v=75">
+<link rel="stylesheet" href="style.css?v=76">
+<link rel="stylesheet" href="pak-kamal.css?v=76">
 </head>
 <body>
 
@@ -285,8 +285,9 @@
         <button class="tombol tombol-netral kecil" data-beranda>&larr; Beranda</button>
         <div><h2>Atur Katalog Publik</h2><p class="lemah kecil">Hanya barang yang Anda tampilkan di sini yang dapat dilihat pembeli.</p></div>
         <div class="baris-alat">
-          <button class="tombol tombol-netral kecil" data-buka="layar-pengaturan">Profil, Jam Buka &amp; WA</button>
-          <a class="tombol tombol-utama kecil" href="katalog/" target="_blank" rel="noopener">Lihat sebagai Pembeli</a>
+          <button id="btn-tambah-katalog-cepat" type="button" class="tombol tombol-utama kecil">+ Tambah Barang</button>
+          <button class="tombol tombol-netral kecil" data-buka="layar-pengaturan">Profil, Medsos &amp; Pembayaran</button>
+          <a class="tombol tombol-netral kecil" href="katalog/" target="_blank" rel="noopener">Lihat sebagai Pembeli</a>
         </div>
       </div>
 
@@ -842,13 +843,56 @@
             placeholder="Contoh: Jl. Raya Kubu No. 12"></label>
           <label>Facebook toko <span class="lemah kecil">(opsional)</span>
             <input id="set-facebook" class="input" type="url" placeholder="https://facebook.com/namatoko"></label>
+          <label>Instagram toko <span class="lemah kecil">(opsional)</span>
+            <input id="set-instagram" class="input" type="url" placeholder="https://instagram.com/namatoko"></label>
+          <label>TikTok toko <span class="lemah kecil">(opsional)</span>
+            <input id="set-tiktok" class="input" type="url" placeholder="https://tiktok.com/@namatoko"></label>
           <label>Jam buka <span class="lemah kecil">(opsional)</span>
             <input id="set-jam-buka" class="input" type="text" placeholder="Setiap hari, 08.00–21.00"></label>
+          <label class="lebar-penuh">Pengumuman di katalog publik <span class="lemah kecil">(opsional, kosong = tidak tampil)</span>
+            <input id="set-pengumuman" class="input" type="text" placeholder="Contoh: Melayani eceran &amp; partai besar. Tanya stok cepat via WhatsApp."></label>
           <label class="lebar-penuh">Tautan peta <span class="lemah kecil">(opsional, kosong = cari dari alamat)</span>
             <input id="set-peta" class="input" type="url" placeholder="https://maps.google.com/..."></label>
           <label class="lebar-penuh">Kalimat penutup struk <input id="set-catatan" class="input" type="text"></label>
         </div>
         <button id="btn-simpan-toko" class="tombol tombol-utama">Simpan</button>
+      </div>
+
+      <div class="kartu" id="kartu-pembayaran-katalog">
+        <h3>Pembayaran Katalog (Transfer &amp; QRIS)</h3>
+        <p class="lemah kecil">Kerangka siap pakai: hanya muncul di katalog pembeli jika diaktifkan dan minimal 1 rekening atau QRIS sudah diisi.</p>
+        <label class="cek-publik" style="margin-bottom:10px">
+          <input id="set-bayar-aktif" type="checkbox"> Tampilkan info pembayaran di katalog publik
+        </label>
+        <div class="form-grid">
+          <label class="lebar-penuh">Catatan sebelum transfer
+            <input id="set-bayar-catatan" class="input" type="text" placeholder="Konfirmasi stok dan total harga lewat WhatsApp terlebih dahulu sebelum transfer.">
+          </label>
+        </div>
+        <div class="kepala-sub-admin">
+          <b>Daftar Rekening Bank</b>
+          <button id="btn-tambah-rekening" type="button" class="tombol tombol-netral kecil">+ Tambah Rekening</button>
+        </div>
+        <div id="daftar-rekening-admin" class="daftar-rekening-admin"></div>
+        <div class="qris-admin-kotak">
+          <div class="qris-admin-info">
+            <label class="cek-publik" style="margin-bottom:6px">
+              <input id="set-qris-aktif" type="checkbox"> Aktifkan QRIS / Barcode
+            </label>
+            <label>Label QRIS
+              <input id="set-qris-label" class="input" type="text" placeholder="QRIS Toko Man Jadda Wajada Kubu">
+            </label>
+            <div class="baris-alat" style="margin-top:8px">
+              <input id="set-qris-file" class="input" type="file" accept="image/*">
+              <button id="btn-hapus-qris" type="button" class="tombol tombol-netral kecil">Hapus QRIS</button>
+            </div>
+            <p class="lemah kecil" style="margin:6px 0 0">Gambar otomatis diperkecil agar hemat ruang penyimpanan namun tetap tajam terbaca scanner.</p>
+          </div>
+          <div id="pratinjau-qris-admin" class="pratinjau-qris-admin">
+            <span class="lemah kecil">Belum ada QRIS</span>
+          </div>
+        </div>
+        <button id="btn-simpan-pembayaran" type="button" class="tombol tombol-utama" style="margin-top:12px">Simpan Pembayaran</button>
       </div>
 
       <div class="kartu kartu-katalog-pengaturan">
@@ -965,13 +1009,13 @@
 
 <div id="area-cetak"></div>
 
-<script src="ikon-barang.js?v=75"></script>
-<script src="app.js?v=75"></script>
-<script src="pak-kamal.js?v=75"></script>
+<script src="ikon-barang.js?v=76"></script>
+<script src="app.js?v=76"></script>
+<script src="pak-kamal.js?v=76"></script>
 <!-- Data bersama antar perangkat. Sengaja dimuat PALING AKHIR dan
      terpisah: kalau berkas ini gagal, kasir tetap bekerja seperti biasa
      dengan simpanan di perangkat sendiri. -->
-<script src="awan.js?v=75"></script>
+<script src="awan.js?v=76"></script>
 <script>
 /* Penyimpan luring: kasir tetap bisa dibuka walau internet mati. */
 if ('serviceWorker' in navigator) {

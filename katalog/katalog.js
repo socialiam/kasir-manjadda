@@ -83,6 +83,7 @@ function gambarBarang() {
     return;
   }
 
+  daftar.sort((a, b) => (b.unggulan ? 1 : 0) - (a.unggulan ? 1 : 0));
   const ukuran = perHalamanKatalog > 0 ? perHalamanKatalog : daftar.length;
   const totalHal = Math.max(1, Math.ceil(daftar.length / ukuran));
   if (halamanKatalog > totalHal) halamanKatalog = totalHal;
@@ -108,7 +109,7 @@ function gambarBarang() {
       : b.statusKetersediaan === 'habis' ? 'Sedang habis'
       : 'Konfirmasi stok';
     return `<article class="produk">
-      <div class="gambar ${foto.kelas}" data-detail="${aman(b.id)}" role="button" tabindex="0" aria-label="Lihat detail ${aman(b.nama)}">${foto.html}</div>
+      <div class="gambar ${foto.kelas}" data-detail="${aman(b.id)}" role="button" tabindex="0" aria-label="Lihat detail ${aman(b.nama)}">${foto.html}${b.unggulan ? '<span class="badge-unggulan">★ Unggulan</span>' : ''}</div>
       <div class="produk-isi">
         <span class="tersedia ${b.statusKetersediaan === 'habis' ? 'habis' : ''}">${labelStatus}</span>
         <h3>${aman(b.nama)}</h3>
@@ -179,6 +180,32 @@ function bukaDetail(id) {
   $('#detail-dialog').showModal();
 }
 
+function renderPembayaranPublik(p) {
+  if (!p) return '';
+  const catatanHtml = p.catatan ? `<p class="bayar-catatan">${aman(p.catatan)}</p>` : '';
+  const rekHtml = (p.rekening || []).length
+    ? `<div class="bayar-rek-list">${p.rekening.map(r => `<div class="kartu-rek">
+        <div class="kartu-rek-info">
+          <span class="badge-bank">${aman(r.bank || 'Transfer Bank')}</span>
+          <b class="rek-nomor">${aman(r.nomor || '-')}</b>
+          ${r.atasNama ? `<small>a.n. ${aman(r.atasNama)}</small>` : ''}
+        </div>
+        ${r.nomor ? `<button type="button" class="btn-salin-rek" data-salin-rek="${aman(r.nomor)}">Salin</button>` : ''}
+      </div>`).join('')}</div>`
+    : '';
+  const qrisHtml = p.qris && p.qris.gambar
+    ? `<div class="kartu-qris">
+        <span class="qris-judul">${aman(p.qris.label || 'QRIS Toko')}</span>
+        <div class="qris-frame"><img src="${aman(p.qris.gambar)}" alt="${aman(p.qris.label || 'QRIS Toko')}"></div>
+        <div class="qris-aksi">
+          <button type="button" class="btn-salin-rek" data-zoom-qris>Perbesar QR</button>
+          <a class="btn-salin-rek" href="${aman(p.qris.gambar)}" download="qris-toko-manjadda.jpg" style="text-decoration:none">Unduh QR</a>
+        </div>
+      </div>`
+    : '';
+  return catatanHtml + rekHtml + qrisHtml;
+}
+
 async function mulai() {
   try {
     const jawaban = await fetch(PINTU, { headers: { Accept: 'application/json' } });
@@ -191,6 +218,12 @@ async function mulai() {
     if ($('#alamat-footer')) $('#alamat-footer').textContent = data.toko.alamat || 'Jln. Jend Sudirman, Pasar Pelita Kubu, Rokan Hilir';
     $('#jam-toko').textContent = data.toko.jamBuka ? `Jam buka: ${data.toko.jamBuka}` : '';
     if ($('#jam-footer')) $('#jam-footer').textContent = data.toko.jamBuka ? `Jam buka: ${data.toko.jamBuka}` : '';
+    const banner = $('#banner-pengumuman');
+    if (banner) {
+      const teks = (data.toko.pengumuman || '').trim();
+      banner.hidden = !teks;
+      banner.textContent = teks;
+    }
     const wa = tautanWa(pesanUmum());
     if ($('#wa-atas')) $('#wa-atas').href = wa;
     if ($('#wa-umum')) $('#wa-umum').href = wa;
@@ -206,6 +239,22 @@ async function mulai() {
     $('#maps-footer').href = data.toko.peta || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(alamat)}`;
     const facebook = data.toko.facebook || 'https://facebook.com/tokopecahbelahkubu/';
     $('#fb-footer').href = facebook; $('#fb-footer').hidden = false;
+    if ($('#ig-footer')) {
+      const ig = (data.toko.instagram || '').trim();
+      $('#ig-footer').hidden = !ig;
+      if (ig) $('#ig-footer').href = ig;
+    }
+    if ($('#tiktok-footer')) {
+      const tt = (data.toko.tiktok || '').trim();
+      $('#tiktok-footer').hidden = !tt;
+      if (tt) $('#tiktok-footer').href = tt;
+    }
+    const htmlBayar = renderPembayaranPublik(data.toko.pembayaran);
+    const adaBayar = !!htmlBayar;
+    if ($('#panel-pembayaran-dialog')) $('#panel-pembayaran-dialog').hidden = !adaBayar;
+    if ($('#isi-pembayaran-dialog')) $('#isi-pembayaran-dialog').innerHTML = htmlBayar;
+    if ($('#isi-pembayaran-modal')) $('#isi-pembayaran-modal').innerHTML = htmlBayar;
+    if ($('#btn-bayar-footer')) $('#btn-bayar-footer').hidden = !adaBayar;
     gambarKategori(); gambarBarang();
   } catch (e) {
     $('#status').textContent = 'Katalog belum dapat dimuat. Silakan coba lagi atau hubungi toko melalui WhatsApp.';
@@ -230,6 +279,29 @@ $('#buka-daftar').onclick = () => { gambarPilihan(); $('#dialog').showModal(); }
 $('#bnav-daftar')?.addEventListener('click', () => { gambarPilihan(); $('#dialog').showModal(); });
 $('#bnav-cs')?.addEventListener('click', () => { const p = $('#cs-popup'); if (p) p.hidden = !p.hidden; });
 $('#detail-tutup').onclick = () => $('#detail-dialog').close();
+$('#pembayaran-tutup')?.addEventListener('click', () => $('#pembayaran-dialog')?.close());
+$('#qris-tutup')?.addEventListener('click', () => $('#qris-dialog')?.close());
+$('#btn-bayar-footer')?.addEventListener('click', () => $('#pembayaran-dialog')?.showModal());
+document.addEventListener('click', async e => {
+  const salin = e.target.closest('[data-salin-rek]');
+  if (salin) {
+    try {
+      await navigator.clipboard.writeText(salin.dataset.salinRek);
+      const awal = salin.textContent;
+      salin.textContent = '✓ Tersalin';
+      setTimeout(() => { salin.textContent = awal; }, 1800);
+    } catch {}
+    return;
+  }
+  if (e.target.closest('[data-zoom-qris]')) {
+    const qris = data?.toko?.pembayaran?.qris;
+    if (!qris || !qris.gambar) return;
+    if ($('#qris-zoom-label')) $('#qris-zoom-label').textContent = qris.label || 'QRIS Toko';
+    if ($('#qris-zoom-img')) $('#qris-zoom-img').src = qris.gambar;
+    if ($('#qris-unduh')) $('#qris-unduh').href = qris.gambar;
+    $('#qris-dialog')?.showModal();
+  }
+});
 $('#daftar').addEventListener('click', e => { const kurang=e.target.closest('[data-kurang]'), tambah=e.target.closest('[data-tambah]'), hapus=e.target.closest('[data-hapus]'); const id=(kurang?.dataset.kurang || tambah?.dataset.tambah || hapus?.dataset.hapus); if (!id || !dipilih.has(id)) return; const x=dipilih.get(id); if (hapus || (kurang && x.jumlah <= 1)) dipilih.delete(id); else x.jumlah += tambah ? 1 : -1; gambarPilihan(); gambarBarang(); });
 mulai();
 

@@ -7,7 +7,7 @@
   <meta name="description" content="Katalog barang Toko Man Jadda Wajada Kubu. Tanyakan ketersediaan dan harga terbaik melalui WhatsApp.">
   <title>Katalog Man Jadda Wajada</title>
   <link rel="icon" href="../logo-manjadda-192.png">
-  <link rel="stylesheet" href="katalog.css?v=75">
+  <link rel="stylesheet" href="katalog.css?v=76">
 </head>
 <body>
   <header class="kepala">
@@ -76,6 +76,8 @@
         </div>
       </div>
     </section>
+
+    <div id="banner-pengumuman" class="banner-pengumuman" hidden></div>
 
     <section id="etalase" class="alat">
       <label class="cari"><span aria-hidden="true">&#8981;</span><input id="cari" type="search" placeholder="Cari baskom, piring, blender, lemari, ukuran, atau merek…" autocomplete="off"></label>
@@ -215,11 +217,33 @@
       <div id="daftar" class="daftar"></div>
       <p class="catatan">Menekan tombol WhatsApp tidak langsung membeli. Harga, jumlah, pengambilan, dan pembayaran tetap disepakati bersama Bpk Kamal.</p>
       <a id="kirim-wa" class="tombol-wa besar" href="#">Tanyakan semuanya lewat WhatsApp</a>
+      <details id="panel-pembayaran-dialog" class="panel-pembayaran" hidden>
+        <summary>Info Transfer Rekening &amp; QRIS (setelah sepakat via WA)</summary>
+        <div id="isi-pembayaran-dialog" class="isi-pembayaran"></div>
+      </details>
     </form>
   </dialog>
 
   <dialog id="detail-dialog">
     <div class="detail-dalam"><button id="detail-tutup" class="tutup" type="button" aria-label="Tutup">×</button><div id="detail-isi"></div></div>
+  </dialog>
+
+  <dialog id="pembayaran-dialog">
+    <div class="detail-dalam">
+      <button id="pembayaran-tutup" class="tutup" type="button" aria-label="Tutup">×</button>
+      <span class="eyebrow">PEMBAYARAN TOKO</span>
+      <h2 style="margin:4px 0 8px">Transfer Rekening &amp; QRIS</h2>
+      <div id="isi-pembayaran-modal" class="isi-pembayaran"></div>
+    </div>
+  </dialog>
+
+  <dialog id="qris-dialog">
+    <div class="detail-dalam qris-zoom-dalam">
+      <button id="qris-tutup" class="tutup" type="button" aria-label="Tutup">×</button>
+      <b id="qris-zoom-label" style="display:block;margin-bottom:10px">QRIS Toko</b>
+      <div class="qris-zoom-frame"><img id="qris-zoom-img" src="" alt="QRIS Toko"></div>
+      <a id="qris-unduh" class="tombol-salin-detail" download="qris-toko-manjadda.jpg" href="#" style="display:inline-flex;margin-top:12px;text-decoration:none">Unduh Gambar QRIS</a>
+    </div>
   </dialog>
 
   <footer id="lokasi-toko" class="footer-modern">
@@ -241,7 +265,10 @@
         <div class="tautan-footer">
           <a id="maps-footer" href="#" target="_blank" rel="noopener">Petunjuk Lokasi (Maps)</a>
           <a id="fb-footer" href="#" target="_blank" rel="noopener" hidden>Facebook Toko</a>
+          <a id="ig-footer" href="#" target="_blank" rel="noopener" hidden>Instagram</a>
+          <a id="tiktok-footer" href="#" target="_blank" rel="noopener" hidden>TikTok</a>
           <a id="wa-footer" href="#" target="_blank" rel="noopener">WhatsApp</a>
+          <button id="btn-bayar-footer" type="button" class="link-bayar-footer" hidden>Rekening &amp; QRIS</button>
         </div>
       </div>
     </div>
@@ -302,7 +329,7 @@
     </button>
   </nav>
 
-  <script src="../ikon-barang.js?v=75"></script>
-  <script src="katalog.js?v=75"></script>
+  <script src="../ikon-barang.js?v=76"></script>
+  <script src="katalog.js?v=76"></script>
 </body>
 </html>
