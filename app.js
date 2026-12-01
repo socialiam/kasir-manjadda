@@ -598,7 +598,7 @@ const labelPeran = () => 'Pemilik';   // hanya ada satu peran sekarang
 const bolehPemilik = () => !!petugasSekarang;
 
 /** Layar yang hanya boleh dibuka pemilik. */
-const LAYAR_PEMILIK = ['layar-pengaturan', 'layar-catatan', 'layar-atur-katalog'];
+const LAYAR_PEMILIK = ['layar-pengaturan', 'layar-catatan', 'layar-atur-katalog', 'layar-isi-banyak'];
 
 /* ----- buku catatan -----
    Catatan hanya ditambah, tidak pernah diubah. Dibatasi 3.000 baris terakhir
@@ -631,6 +631,7 @@ const saatTampil = {
     gambarTabelBarang();
     setTimeout(() => $('#cari-barang').focus(), 80);
   },
+  'layar-isi-banyak': () => siapkanIsiBanyak(),
   'layar-masuk-barang': () => {
     gambarPilihanMasuk(); gambarRiwayatMasuk();
     $('#saran-supplier').innerHTML = daftarSaranSupplier();
@@ -2325,123 +2326,165 @@ async function hapusBarang(id) {
 }
 
 
-/* ----- isi cepat banyak barang sekaligus -----
-   Mengetik seratus barang satu per satu terlalu lama, jadi daftarnya boleh
-   ditulis sekaligus, satu baris satu barang, dipisah tanda titik koma. */
+/* ----- isi banyak barang sekaligus (halaman penuh gaya Excel, tanpa popup) ----- */
+
+let barisIsiBanyak = [];
+const barisKosongBaru = () => ({ nama: '', merek: '', tipe: '', kode: '', jual: '', beli: '', stok: '', supplier: '' });
 
 function formImporBarang() {
   if (!bolehPemilik()) { pesan('Hanya pemilik yang boleh mengisi daftar barang.', 'peringatan'); return; }
-  bukaModal({
-    judul: 'Isi Cepat Banyak Barang',
-    isi: `<p><b>Cara paling sederhana: tulis namanya saja, satu baris satu barang.</b></p>
-      <p style="font-family:monospace;background:var(--sorot);padding:10px;border-radius:8px;font-size:13.5px">Baskom Stainless<br>Ember plastik besar<br>Gayung plastik</p>
-      <p class="lemah kecil">Sudah cukup begitu. Tidak perlu titik koma, tidak perlu harga.
-        Harga dan stok bisa diisi menyusul lewat <b>Ubah</b> di Daftar Barang, atau ditempel
-        ulang ke sini nanti.</p>
-
-      <p style="margin-top:16px">Kalau mau sekalian mengisi yang lain, tambahkan di belakangnya
-        dipisah titik koma, dengan urutan ini:</p>
-      <p style="font-family:monospace;background:var(--sorot);padding:10px;border-radius:8px;font-size:13px">
-        nama ; merek ; tipe/ukuran ; kode ; harga jual ; harga modal ; stok ; supplier</p>
-      <p class="lemah kecil">Boleh berhenti di tengah &mdash; <span style="font-family:monospace">Gayung plastik ; ; ; ; 7000</span>
-        mengisi harga jualnya saja. Boleh juga dicampur: sebagian baris lengkap, sebagian
-        namanya saja.</p>
-      <p class="lemah kecil">Barang dianggap sama kalau <b>nama, merek, dan tipenya</b> sama; yang sudah ada
-        diperbarui, bukan dibuat dua kali. Kolom yang dikosongkan tidak menghapus isi lama.</p>
-      <p class="lemah kecil"><b>Dari Excel:</b> sorot kolomnya dengan urutan di atas, salin, lalu tempel
-        langsung ke kotak ini. Hasil unduhan daftar barang juga bisa ditempel balik ke sini.</p>
-      <textarea id="impor-teks" class="input" spellcheck="false"
-        placeholder="Hapus tulisan ini, lalu tulis daftar Bapak sendiri.&#10;&#10;Cukup nama saja:&#10;Baskom Stainless&#10;Ember plastik besar&#10;&#10;Atau sekalian lengkap:&#10;Baskom Stainless ; Dalam ; 24 CM ; BSD24 ; 35000 ; 27000 ; 12&#10;Gayung plastik ; ; ; ; 7000"></textarea>
-      <p class="lemah kecil" style="margin-top:10px"><b>Angka di contoh itu hanya karangan.</b>
-        Isi dengan harga toko Bapak yang sebenarnya.</p>`,
-    aksi: [
-      { label: 'Batal', kelas: 'tombol-netral', saatKlik: tutupModal },
-      { label: 'Periksa & Masukkan', kelas: 'tombol-utama', saatKlik: imporBarang }
-    ]
-  });
+  gantiLayar('layar-isi-banyak');
 }
 
-async function imporBarang() {
-  const baris = $('#impor-teks').value.split('\n');
-  const tambah = [], perbarui = [], lewat = [];
+function siapkanIsiBanyak() {
+  if (!barisIsiBanyak.length) {
+    barisIsiBanyak = Array.from({ length: 8 }, barisKosongBaru);
+  }
+  gambarTabelIsiBanyak();
+}
 
-  /* Excel menyalin dengan tanda tab, orang mengetik dengan titik koma, dan
-     hasil unduhan CSV membungkus tiap sel dengan tanda kutip. Ketiganya
-     harus diterima, kalau tidak "tempel dari Excel" cuma janji. */
-  const belahBaris = t => t.split(/[;\t]/)
-    .map(x => x.trim().replace(/^"(.*)"$/s, '$1').replace(/""/g, '"').trim());
-  const keAngka = t => parseInt(String(t ?? '').replace(/\D/g, ''), 10) || 0;
-  const angkaMurni = t => t !== undefined && /^[\d.,]*$/.test(t);
+function cariBarangSerupa(b) {
+  const kunci = namaLengkap(b).toLowerCase();
+  return kunci ? db.barang.find(x => namaLengkap(x).toLowerCase() === kunci) : null;
+}
 
-  baris.forEach((b, nomorBaris) => {
-    if (!b.trim()) return;
-    let [nama, merek, tipe, kode, jual, beli, stok, pemasok] = belahBaris(b);
+function perbaruiRingkasIsiBanyak() {
+  let baru = 0, ubah = 0;
+  barisIsiBanyak.forEach(b => {
+    if (!b.nama.trim()) return;
+    if (cariBarangSerupa(b)) ubah++;
+    else baru++;
+  });
+  if ($('#ringkas-isi-banyak')) {
+    $('#ringkas-isi-banyak').innerHTML = (baru || ubah)
+      ? `Siap disimpan: <b>${angka(baru)} barang baru</b>, <b>${angka(ubah)} perbarui barang lama</b>. (Baris kosong diabaikan)`
+      : 'Ketik data barang di tabel di bawah, atau gunakan tombol Excel/CSV di atas.';
+  }
+}
 
-    /* Urutan lama hanya punya empat kolom: nama ; jual ; beli ; stok.
-       Kalau ketiga kolom sesudah nama semuanya angka, itu pasti bentuk lama,
-       sebab merek toko tidak pernah berupa angka telanjang. Tanpa penjagaan
-       ini, 450000 akan tersimpan sebagai nama merek tanpa ada yang tahu. */
-    if (jual === undefined && angkaMurni(merek) && angkaMurni(tipe) && angkaMurni(kode)) {
+function gambarTabelIsiBanyak() {
+  const tbody = $('#tabel-isi-banyak tbody');
+  if (!tbody) return;
+  tbody.innerHTML = barisIsiBanyak.map((b, i) => {
+    const ada = b.nama.trim() ? cariBarangSerupa(b) : null;
+    const statusHtml = !b.nama.trim()
+      ? '<span class="lemah kecil">-</span>'
+      : (ada ? '<span class="lencana lencana-info">Perbarui lama</span>' : '<span class="lencana lencana-baik">Barang baru</span>');
+    return `<tr data-ib-row="${i}">
+      <td class="tengah lemah">${i + 1}</td>
+      <td><input class="input" data-ib="nama" value="${aman(b.nama)}" placeholder="Nama barang"></td>
+      <td><input class="input" data-ib="merek" value="${aman(b.merek)}" placeholder="Merek"></td>
+      <td><input class="input" data-ib="tipe" value="${aman(b.tipe)}" placeholder="Ukuran/Tipe"></td>
+      <td><input class="input" data-ib="kode" value="${aman(b.kode)}" placeholder="Kode"></td>
+      <td><input class="input uang" data-ib="jual" inputmode="numeric" value="${aman(b.jual)}" placeholder="0"></td>
+      <td><input class="input uang" data-ib="beli" inputmode="numeric" value="${aman(b.beli)}" placeholder="0"></td>
+      <td><input class="input" data-ib="stok" type="number" min="0" step="1" value="${aman(b.stok)}" placeholder="-"></td>
+      <td><input class="input" data-ib="supplier" value="${aman(b.supplier)}" placeholder="Supplier"></td>
+      <td data-ib-status="${i}">${statusHtml}</td>
+      <td><button type="button" class="tombol-ikon" data-ib-hapus="${i}" aria-label="Hapus baris">&times;</button></td>
+    </tr>`;
+  }).join('');
+  perbaruiRingkasIsiBanyak();
+}
+
+function uraiTeksKeBaris(teks) {
+  const lines = String(teks || '').replace(/^\uFEFF/, '').split(/\r?\n/);
+  const hasil = [];
+  const belah = t => {
+    const sep = t.includes('\t') ? '\t' : (t.includes(';') ? ';' : ',');
+    return t.split(sep).map(x => x.trim().replace(/^"(.*)"$/s, '$1').replace(/""/g, '"').trim());
+  };
+  lines.forEach((line, idx) => {
+    if (!line.trim()) return;
+    let [nama, merek, tipe, kode, jual, beli, stok, supplier] = belah(line);
+    if (idx === 0 && /^nama(\s+barang)?$/i.test(nama)) return;
+    if (jual === undefined && merek !== undefined && /^[\d.,]*$/.test(merek) && /^[\d.,]*$/.test(tipe || '') && /^[\d.,]*$/.test(kode || '')) {
       [jual, beli, stok] = [merek, tipe, kode];
       merek = tipe = kode = '';
     }
-
-    if (!nama) { lewat.push(`Baris ${nomorBaris + 1}: nama kosong`); return; }
-    const isian = {
+    if (!nama) return;
+    hasil.push({
       nama, merek: merek || '', tipe: tipe || '', kode: kode || '',
-      supplier: pemasok || '',
-      hargaJual: keAngka(jual), hargaBeli: keAngka(beli), stok: keAngka(stok)
-    };
+      jual: jual ? angka(parseInt(String(jual).replace(/\D/g, ''), 10) || 0) : '',
+      beli: beli ? angka(parseInt(String(beli).replace(/\D/g, ''), 10) || 0) : '',
+      stok: stok !== undefined && stok !== '' ? String(parseInt(String(stok).replace(/\D/g, ''), 10) || 0) : '',
+      supplier: supplier || ''
+    });
+  });
+  return hasil;
+}
 
-    // Yang membedakan satu barang dari yang lain adalah ketiga tingkatnya,
-    // bukan namanya saja. Tanpa ini, semua ukuran baskom jadi satu barang.
-    const kunci = namaLengkap(isian).toLowerCase();
-    const sudahAda = db.barang.find(x => namaLengkap(x).toLowerCase() === kunci);
+function muatBarisDariTeks(teks) {
+  const baru = uraiTeksKeBaris(teks);
+  if (!baru.length) { pesan('Tidak ada baris barang yang terbaca.', 'peringatan'); return; }
+  const isiSekarang = barisIsiBanyak.filter(b => b.nama.trim());
+  barisIsiBanyak = [...isiSekarang, ...baru, barisKosongBaru(), barisKosongBaru()];
+  gambarTabelIsiBanyak();
+  pesan(`${angka(baru.length)} baris berhasil dimuat ke tabel kerja.`, 'sukses');
+}
+
+function unduhTemplateCsv() {
+  const bom = '\uFEFF';
+  const isi = bom + [
+    'Nama Barang;Merek;Ukuran/Tipe;Kode;Harga Jual;Harga Modal;Stok;Supplier',
+    'Baskom Stainless;Dalam;24 CM;BSD24;35000;27000;12;Grosir Duri',
+    'Ember Plastik Besar;;80 Liter;;45000;36000;6;'
+  ].join('\r\n');
+  const blob = new Blob([isi], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'template-barang-pak-kamal.csv';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+function imporBarang() {
+  const keAngka = t => parseInt(String(t ?? '').replace(/\D/g, ''), 10) || 0;
+  const tambah = [], perbarui = [];
+  barisIsiBanyak.forEach(b => {
+    const nama = b.nama.trim();
+    if (!nama) return;
+    const isian = {
+      nama, merek: b.merek.trim(), tipe: b.tipe.trim(), kode: b.kode.trim(),
+      supplier: b.supplier.trim(),
+      hargaJual: keAngka(b.jual), hargaBeli: keAngka(b.beli),
+      stokStr: String(b.stok ?? '').trim(),
+      stok: keAngka(b.stok)
+    };
+    const sudahAda = cariBarangSerupa(isian);
     (sudahAda ? perbarui : tambah).push({ ...isian, lama: sudahAda });
   });
 
   if (!tambah.length && !perbarui.length) {
-    pesan(lewat.length ? 'Tidak ada baris yang bisa dipakai. ' + lewat[0] : 'Daftarnya masih kosong.', 'peringatan', 5000);
+    pesan('Isi minimal satu nama barang di tabel terlebih dahulu.', 'peringatan');
     return;
   }
-
-  const tanpaHarga = [...tambah, ...perbarui].filter(x => !(x.hargaJual > 0)).length;
-  const ya = await konfirmasi('Periksa dulu',
-    `<b>${tambah.length}</b> barang baru akan ditambahkan.<br>
-     <b>${perbarui.length}</b> barang yang sudah ada akan diperbarui.<br>
-     ${tanpaHarga ? `<span class="lencana lencana-peringatan">${tanpaHarga} baris belum ada harga jual</span>
-       <span class="kecil">&mdash; tetap dimasukkan, harganya bisa diisi menyusul.</span><br>` : ''}
-     ${lewat.length ? `<b style="color:var(--bahaya)">${lewat.length} baris dilewati:</b><br>
-       <span class="kecil">${lewat.slice(0, 5).map(aman).join('<br>')}${lewat.length > 5 ? '<br>dan lainnya' : ''}</span>` : ''}`,
-    'Ya, masukkan', false);
-  if (!ya) return;
 
   tambah.forEach(x => db.barang.push(tandaiSemua({
     id: idBaru(), kode: x.kode, nama: x.nama, merek: x.merek, tipe: x.tipe,
     supplier: x.supplier, riwayatModal: [], satuan: satuanBawaan(),
     hargaBeli: x.hargaBeli, hargaJual: x.hargaJual, stok: x.stok, stokMinimum: 5,
-    stokDiperiksa: x.stok > 0, statusBarang: 'aktif', publik: false
+    stokDiperiksa: x.stokStr !== '', statusBarang: 'aktif', publik: false
   })));
-  // Kolom yang dikosongkan berarti "jangan diubah", bukan "jadikan nol".
-  // Sekali saja harga tergantikan nol, angkanya tidak bisa dikembalikan.
+
   perbarui.forEach(x => {
+    const stokDiisi = x.stokStr !== '';
     Object.assign(x.lama, {
       kode: x.kode || x.lama.kode,
       supplier: x.supplier || x.lama.supplier,
       hargaJual: x.hargaJual || x.lama.hargaJual,
       hargaBeli: x.hargaBeli || x.lama.hargaBeli,
-      stok: x.stok,
-      stokDiperiksa: x.stok > 0 || x.lama.stokDiperiksa
+      stok: stokDiisi ? x.stok : x.lama.stok,
+      stokDiperiksa: stokDiisi || x.lama.stokDiperiksa
     });
     tandaiUbah(x.lama, 'kode', 'supplier', 'hargaJual', 'hargaBeli', 'stok', 'stokDiperiksa');
   });
 
-  catat('barang', `Isi cepat daftar barang: ${tambah.length} barang baru, ${perbarui.length} diperbarui` +
-    (lewat.length ? `, ${lewat.length} baris dilewati` : ''));
+  catat('barang', `Isi banyak barang: ${tambah.length} barang baru, ${perbarui.length} diperbarui`);
   simpanData();
-  tutupModal();
-  gambarTabelBarang();
-  pesan(`Selesai: ${tambah.length} baru, ${perbarui.length} diperbarui.`, 'sukses', 5000);
+  barisIsiBanyak = Array.from({ length: 8 }, barisKosongBaru);
+  gantiLayar('layar-barang');
+  pesan(`Tersimpan: ${tambah.length} barang baru, ${perbarui.length} diperbarui.`, 'sukses', 4500);
 }
 
 function unduhDaftarBarang() {
@@ -3622,6 +3665,66 @@ function pasangPendengar() {
       $$('#layar-barang .chip').forEach(c => c.classList.toggle('aktif', c.dataset.saring === 'menipis'));
       gantiLayar('layar-barang');
     }
+  });
+
+  $('#btn-unduh-template-csv')?.addEventListener('click', unduhTemplateCsv);
+  $('#btn-unggah-csv')?.addEventListener('click', () => $('#file-impor-csv')?.click());
+  $('#file-impor-csv')?.addEventListener('change', async e => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      muatBarisDariTeks(await file.text());
+    } catch { pesan('Gagal membaca file CSV.', 'bahaya'); }
+    e.target.value = '';
+  });
+  $('#btn-buka-tempel-excel')?.addEventListener('click', () => {
+    $('#kotak-tempel-excel')?.classList.toggle('tersembunyi');
+    $('#impor-teks')?.focus();
+  });
+  $('#btn-tutup-tempel')?.addEventListener('click', () => $('#kotak-tempel-excel')?.classList.add('tersembunyi'));
+  $('#btn-urai-tempel')?.addEventListener('click', () => {
+    muatBarisDariTeks($('#impor-teks')?.value || '');
+    if ($('#impor-teks')) $('#impor-teks').value = '';
+    $('#kotak-tempel-excel')?.classList.add('tersembunyi');
+  });
+  $('#btn-tambah-5-baris')?.addEventListener('click', () => {
+    for (let i = 0; i < 5; i++) barisIsiBanyak.push(barisKosongBaru());
+    gambarTabelIsiBanyak();
+  });
+  $('#btn-kosongkan-isi-banyak')?.addEventListener('click', () => {
+    barisIsiBanyak = Array.from({ length: 8 }, barisKosongBaru);
+    gambarTabelIsiBanyak();
+  });
+  $('#btn-simpan-isi-banyak')?.addEventListener('click', imporBarang);
+  $('#tabel-isi-banyak')?.addEventListener('input', e => {
+    const tr = e.target.closest('tr[data-ib-row]');
+    const field = e.target.dataset.ib;
+    if (!tr || !field) return;
+    const idx = Number(tr.dataset.ibRow);
+    if (!barisIsiBanyak[idx]) return;
+    barisIsiBanyak[idx][field] = e.target.value;
+    const cell = tr.querySelector(`[data-ib-status="${idx}"]`);
+    if (cell) {
+      const nama = barisIsiBanyak[idx].nama.trim();
+      const ada = nama ? cariBarangSerupa(barisIsiBanyak[idx]) : null;
+      cell.innerHTML = !nama
+        ? '<span class="lemah kecil">-</span>'
+        : (ada ? '<span class="lencana lencana-info">Perbarui lama</span>' : '<span class="lencana lencana-baik">Barang baru</span>');
+    }
+    perbaruiRingkasIsiBanyak();
+  });
+  $('#tabel-isi-banyak')?.addEventListener('paste', e => {
+    const text = e.clipboardData?.getData('text/plain') || '';
+    if (!text.includes('\n') && !text.includes('\t')) return;
+    e.preventDefault();
+    muatBarisDariTeks(text);
+  });
+  $('#tabel-isi-banyak')?.addEventListener('click', e => {
+    const btn = e.target.closest('[data-ib-hapus]');
+    if (!btn) return;
+    barisIsiBanyak.splice(Number(btn.dataset.ibHapus), 1);
+    if (!barisIsiBanyak.length) barisIsiBanyak.push(barisKosongBaru());
+    gambarTabelIsiBanyak();
   });
 
   $('#btn-ganti-petugas').onclick = gantiPetugas;

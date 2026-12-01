@@ -123,6 +123,14 @@
   color: var(--utama, #4f46e5); text-decoration: none;
 }
 .tautan-etalase-gerbang:hover { text-decoration: underline; }
+.alat-excel { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.tempel-excel-box {
+  padding: 12px; margin-bottom: 12px; border-radius: 12px;
+  border: 1px dashed rgba(79, 70, 229, .4); background: rgba(79, 70, 229, .04);
+}
+.tabel-excel th, .tabel-excel td { padding: 6px; vertical-align: middle; }
+.tabel-excel input.input { min-width: 96px; padding: 6px 8px; font-size: 13px; }
+.tabel-excel td:first-child { width: 36px; }
 @media (max-width: 560px) {
   .baris-kasir-cepat { grid-template-columns: 1fr auto; }
   .kasir-meta { grid-column: 1 / 2; flex-direction: row; align-items: center; gap: 8px; }

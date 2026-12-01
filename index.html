@@ -8,8 +8,8 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="logo-manjadda-192.png">
 <link rel="apple-touch-icon" href="logo-manjadda-192.png">
-<link rel="stylesheet" href="style.css?v=64">
-<link rel="stylesheet" href="pak-kamal.css?v=64">
+<link rel="stylesheet" href="style.css?v=65">
+<link rel="stylesheet" href="pak-kamal.css?v=65">
 </head>
 <body>
 
@@ -345,6 +345,66 @@
           <button type="button" class="tombol tombol-netral kecil" data-halaman="berikutnya" aria-label="Halaman berikutnya">&#8250;</button>
           <button type="button" class="tombol tombol-netral kecil" data-halaman="akhir" aria-label="Halaman terakhir">&#187;</button>
         </nav>
+      </div>
+    </section>
+
+    <!-- ====== ISI BANYAK BARANG (HALAMAN PENUH GAYA EXCEL, TANPA POPUP) ====== -->
+    <section id="layar-isi-banyak" class="layar">
+      <div class="judul-layar">
+        <button class="tombol tombol-netral kecil" data-buka="layar-barang">&larr; Daftar Barang</button>
+        <div>
+          <h2>&#128203; Isi Banyak Barang</h2>
+          <p class="lemah kecil">Ketik langsung seperti Excel, tempel dari Excel/Sheets, atau unggah file CSV &mdash; tanpa perlu login email.</p>
+        </div>
+      </div>
+
+      <div class="kartu">
+        <div class="alat-excel">
+          <button id="btn-unduh-template-csv" type="button" class="tombol tombol-netral kecil">&#11015; Unduh Template Excel (.csv)</button>
+          <button id="btn-unggah-csv" type="button" class="tombol tombol-netral kecil">&#11014; Unggah File Excel / CSV</button>
+          <button id="btn-buka-tempel-excel" type="button" class="tombol tombol-netral kecil">&#128203; Tempel Teks / Salinan Excel</button>
+          <input id="file-impor-csv" type="file" accept=".csv,.tsv,.txt,text/csv" hidden>
+        </div>
+
+        <div id="kotak-tempel-excel" class="tempel-excel-box tersembunyi">
+          <p class="lemah kecil" style="margin:0 0 6px">Salin baris dari Excel / Google Sheets (atau ketik 1 barang per baris), lalu tempel di bawah dan klik <b>Masukkan ke Tabel Kerja</b> untuk diperiksa sebelum disimpan:</p>
+          <textarea id="impor-teks" class="input" rows="5" spellcheck="false" placeholder="Contoh dari Excel (kolom: Nama | Merek | Ukuran | Kode | Harga Jual | Harga Modal | Stok | Supplier) atau cukup tulis nama barang per baris."></textarea>
+          <div class="baris-alat" style="margin-top:8px">
+            <button id="btn-urai-tempel" type="button" class="tombol tombol-utama kecil">Masukkan ke Tabel Kerja</button>
+            <button id="btn-tutup-tempel" type="button" class="tombol tombol-netral kecil">Tutup</button>
+          </div>
+        </div>
+
+        <div id="ringkas-isi-banyak" class="kecil lemah" style="margin:10px 0"></div>
+
+        <div class="tabel-bungkus">
+          <table class="tabel tabel-excel" id="tabel-isi-banyak">
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Nama Barang*</th>
+                <th>Merek</th>
+                <th>Ukuran / Tipe</th>
+                <th>Kode</th>
+                <th>Harga Jual</th>
+                <th>Harga Modal</th>
+                <th>Stok</th>
+                <th>Supplier</th>
+                <th>Status</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <div class="baris-alat" style="justify-content:space-between;margin-top:14px">
+          <div class="baris-alat">
+            <button id="btn-tambah-5-baris" type="button" class="tombol tombol-netral">+ Tambah 5 Baris</button>
+            <button id="btn-kosongkan-isi-banyak" type="button" class="tombol tombol-netral">Kosongkan Tabel</button>
+          </div>
+          <button id="btn-simpan-isi-banyak" type="button" class="tombol tombol-sukses">Simpan Semua ke Daftar Barang</button>
+        </div>
       </div>
     </section>
 
@@ -770,13 +830,13 @@
 
 <div id="area-cetak"></div>
 
-<script src="ikon-barang.js?v=64"></script>
-<script src="app.js?v=64"></script>
-<script src="pak-kamal.js?v=64"></script>
+<script src="ikon-barang.js?v=65"></script>
+<script src="app.js?v=65"></script>
+<script src="pak-kamal.js?v=65"></script>
 <!-- Data bersama antar perangkat. Sengaja dimuat PALING AKHIR dan
      terpisah: kalau berkas ini gagal, kasir tetap bekerja seperti biasa
      dengan simpanan di perangkat sendiri. -->
-<script src="awan.js?v=64"></script>
+<script src="awan.js?v=65"></script>
 <script>
 /* Penyimpan luring: kasir tetap bisa dibuka walau internet mati. */
 if ('serviceWorker' in navigator) {
