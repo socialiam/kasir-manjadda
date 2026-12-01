@@ -64,3 +64,10 @@
 }
 .baris-centang input { width: 18px; height: 18px; accent-color: #4f46e5; }
 #pemilih-bahasa { display: none !important; }
+.pemberitahuan-domain {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 12px 14px; margin-bottom: 14px; border-radius: 12px;
+  border: 1px solid rgba(2, 132, 199, .35); background: rgba(2, 132, 199, .08);
+}
+.pemberitahuan-domain b { display: block; font-size: 14px; }
+.pemberitahuan-domain small { display: block; opacity: .82; }

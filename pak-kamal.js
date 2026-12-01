@@ -299,8 +299,26 @@
     });
   }
 
+  function pasangPengingatDomainBaru() {
+    if (!location.hostname.endsWith('.netlify.app')) return;
+    const beranda = document.getElementById('layar-beranda');
+    if (!beranda || document.getElementById('info-domain-baru')) return;
+    const box = document.createElement('div');
+    box.id = 'info-domain-baru';
+    box.className = 'pemberitahuan-domain';
+    box.innerHTML = `
+      <div>
+        <b>Alamat utama baru sudah aktif: manjadda.pages.dev</b>
+        <small>Data toko tetap sama &amp; tersinkron otomatis. Bapak bisa mulai memakai alamat baru kapan saja.</small>
+      </div>
+      <a class="tombol tombol-utama kecil" href="https://manjadda.pages.dev/" rel="noopener">Buka Alamat Baru &rarr;</a>
+    `;
+    beranda.prepend(box);
+  }
+
   window.addEventListener('DOMContentLoaded', () => {
     pasangKalkulatorKemasan();
     pasangEventKulakan();
+    pasangPengingatDomainBaru();
   });
 })();
