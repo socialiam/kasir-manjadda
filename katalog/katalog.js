@@ -320,6 +320,8 @@ $('#buka-daftar').onclick = () => { gambarPilihan(); $('#dialog').showModal(); }
 $('#bnav-daftar')?.addEventListener('click', () => { gambarPilihan(); $('#dialog').showModal(); });
 $('#bnav-cs')?.addEventListener('click', () => { const p = $('#cs-popup'); if (p) p.hidden = !p.hidden; });
 $('#detail-tutup').onclick = () => $('#detail-dialog').close();
+$('#titip-tutup')?.addEventListener('click', () => $('#titip-dialog')?.close());
+$('#btn-buka-titip')?.addEventListener('click', () => { sinkronFormPelanggan(); $('#titip-dialog')?.showModal(); });
 $('#pembayaran-tutup')?.addEventListener('click', () => $('#pembayaran-dialog')?.close());
 $('#qris-tutup')?.addEventListener('click', () => $('#qris-dialog')?.close());
 $('#btn-bayar-footer')?.addEventListener('click', () => $('#pembayaran-dialog')?.showModal());

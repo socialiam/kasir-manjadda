@@ -7,7 +7,7 @@
   <meta name="description" content="Katalog barang Toko Man Jadda Wajada Kubu. Tanyakan ketersediaan dan harga terbaik melalui WhatsApp.">
   <title>Katalog Man Jadda Wajada</title>
   <link rel="icon" href="../logo-manjadda-192.png">
-  <link rel="stylesheet" href="katalog.css?v=95">
+  <link rel="stylesheet" href="katalog.css?v=96">
 </head>
 <body>
   <header class="kepala">
@@ -67,10 +67,6 @@
           <span id="jam-toko" class="banner-jam-pill">Setiap hari, 08.00–21.00</span>
         </a>
       </div>
-      <div class="banner-mobile-info" aria-label="Alamat dan jam buka toko">
-        <span><svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg><b id="alamat-mobile">Ps. Pelita Kubu</b></span>
-        <span><svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><b id="jam-mobile">08.00–21.00</b></span>
-      </div>
     </section>
 
     <div id="banner-pengumuman" class="banner-pengumuman" hidden></div>
@@ -106,49 +102,6 @@
     <section id="grid" class="grid" aria-live="polite"></section>
     <div id="paginasi-katalog" class="paginasi-katalog" hidden></div>
 
-    <section class="hero-carousel" aria-label="Sorotan toko">
-      <div class="hero-slides">
-        <article class="hero-slide aktif">
-          <div class="hero-kiri">
-            <span class="pill">Pasar Pelita Kubu · Eceran &amp; Grosir</span>
-            <h2>Dari sendok hingga lemari, <em>tinggal tanya &amp; sepakati.</em></h2>
-            <p>Cek etalase di atas, lalu sepakati harga terbaik bersama Bpk Kamal.</p>
-          </div>
-          <div class="hero-media">
-            <img src="galeri/galeri-3.jpg" alt="Peralatan dapur dan rak piring">
-          </div>
-        </article>
-        <article class="hero-slide">
-          <div class="hero-kiri">
-            <span class="pill">Titip Pesan / Indent Kulakan</span>
-            <h2>Belum ada di etalase? <em>Titip pesan, kami carikan.</em></h2>
-            <p>Butuh alat dapur, elektronik rumah, atau lemari tertentu? Kami carikan di kulakan berikutnya.</p>
-          </div>
-          <div class="hero-media">
-            <img src="galeri/galeri-1.jpg" alt="Lemari plastik dan perabot rumah">
-          </div>
-        </article>
-        <article class="hero-slide">
-          <div class="hero-kiri">
-            <span class="pill">Harga Tradisional · Bisa Nego</span>
-            <h2>Belanja warung &amp; hajatan <em>lebih hemat &amp; bersahabat.</em></h2>
-            <p>Pembelian lusinan, kodian, atau kenduri mendapat penawaran khusus di toko.</p>
-          </div>
-          <div class="hero-media">
-            <img src="galeri/galeri-6.jpg" alt="Kursi plastik dan perlengkapan hajatan">
-          </div>
-        </article>
-      </div>
-      <div class="hero-nav">
-        <a href="#titip-pesan" class="tombol-hero">Titip Pesan / Tanya Grosir &darr;</a>
-        <div class="hero-nav-kanan">
-          <button id="hero-prev" type="button" aria-label="Slide sebelumnya">&lsaquo;</button>
-          <div id="hero-dots" class="hero-dots" aria-label="Pilih slide hero"></div>
-          <button id="hero-next" type="button" aria-label="Slide berikutnya">&rsaquo;</button>
-        </div>
-      </div>
-    </section>
-
     <section id="layanan" class="layanan-strip" aria-label="Layanan toko">
       <div class="layanan-item"><b>Eceran</b><span>Satuan rumah tangga</span></div>
       <div class="layanan-item"><b>Grosir &amp; Partai</b><span>Warung &amp; hajatan</span></div>
@@ -156,35 +109,13 @@
       <div class="layanan-item"><b>Ambil di Toko</b><span>Pasar Pelita Kubu</span></div>
     </section>
 
-    <section id="titip-pesan" class="titip-pesan" aria-label="Titip pesan atau carikan barang">
+    <section id="titip-pesan" class="titip-pesan titip-ringkas" aria-label="Titip pesan atau carikan barang">
       <div class="titip-kepala">
         <span class="eyebrow">LAYANAN TITIP PESAN / INDENT</span>
         <h3>Barang yang dicari belum ada di etalase?</h3>
-        <p>Mulai dari cetakan kue, cobek, dandang, blender, mixer, kompor, hingga lemari plastik — tuliskan kebutuhan Anda (eceran atau partai), nanti Bpk Kamal carikan dan bawa ke Kubu.</p>
+        <p>Eceran, grosir warung, atau partai hajatan — titipkan kebutuhan Anda agar dicarikan Bpk Kamal.</p>
       </div>
-      <form id="form-titip" class="titip-form">
-        <label>Nama barang yang dicari
-          <input id="titip-nama" type="text" required placeholder="Contoh: Dandang kukus 40cm / Mixer Miyako">
-        </label>
-        <label>Jenis pesanan
-          <select id="titip-jenis">
-            <option value="Eceran / Rumah Tangga">Eceran / Rumah Tangga</option>
-            <option value="Grosir / Warung">Grosir / Warung</option>
-            <option value="Partai Besar / Hajatan">Partai Besar / Hajatan</option>
-          </select>
-        </label>
-        <label>Jumlah &amp; catatan (merek/ukuran/warna)
-          <input id="titip-catatan" type="text" placeholder="Contoh: 2 pcs atau 1 lusin, merek bebas">
-        </label>
-        <label>Nama Anda <span class="lemah kecil">(diingat otomatis)</span>
-          <input id="titip-pelanggan-nama" type="text" placeholder="Contoh: Ibu Ani / Pak Budi">
-        </label>
-        <label>No. WhatsApp Anda <span class="lemah kecil">(0812... / +62812... / 812...)</span>
-          <input id="titip-pelanggan-wa" type="tel" required placeholder="0812 3456 7890">
-        </label>
-        <button type="submit" class="tombol-galeri">Kirim Titipan ke Bpk Kamal &rarr;</button>
-      </form>
-      <p id="sapaan-member-titip" class="sapaan-member" hidden></p>
+      <button id="btn-buka-titip" type="button" class="tombol-hero titip-cta-btn">Isi Formulir Titip Pesan &rarr;</button>
     </section>
 
     <section id="inspirasi" class="galeri-inspirasi" aria-label="Galeri koleksi barang toko">
@@ -256,22 +187,40 @@
     </div>
   </dialog>
 
+  <dialog id="titip-dialog">
+    <div class="detail-dalam">
+      <button id="titip-tutup" class="tutup" type="button" aria-label="Tutup">&times;</button>
+      <span class="eyebrow">TITIP PESAN / INDENT KULAKAN</span>
+      <h2 style="margin:4px 0 6px">Carikan Barang di Toko</h2>
+      <p style="margin:0 0 12px;font-size:13px">Tuliskan barang yang Anda cari, lalu kirim langsung ke WhatsApp Bpk Kamal.</p>
+      <form id="form-titip" class="titip-form titip-form-modal">
+        <label>Nama barang yang dicari
+          <input id="titip-nama" type="text" required placeholder="Contoh: Dandang kukus 40cm / Mixer Miyako">
+        </label>
+        <label>Jenis pesanan
+          <select id="titip-jenis">
+            <option value="Eceran / Rumah Tangga">Eceran / Rumah Tangga</option>
+            <option value="Grosir / Warung">Grosir / Warung</option>
+            <option value="Partai Besar / Hajatan">Partai Besar / Hajatan</option>
+          </select>
+        </label>
+        <label>Jumlah &amp; catatan (merek/ukuran/warna)
+          <input id="titip-catatan" type="text" placeholder="Contoh: 2 pcs atau 1 lusin, merek bebas">
+        </label>
+        <label>Nama Anda <span class="lemah kecil">(diingat otomatis)</span>
+          <input id="titip-pelanggan-nama" type="text" placeholder="Contoh: Ibu Ani / Pak Budi">
+        </label>
+        <label>No. WhatsApp Anda <span class="lemah kecil">(0812... / +62812... / 812...)</span>
+          <input id="titip-pelanggan-wa" type="tel" required placeholder="0812 3456 7890">
+        </label>
+        <button type="submit" class="tombol-wa besar" style="border:0;cursor:pointer">Kirim Titipan ke WhatsApp Bpk Kamal &rarr;</button>
+      </form>
+      <p id="sapaan-member-titip" class="sapaan-member" hidden></p>
+    </div>
+  </dialog>
+
   <footer id="lokasi-toko" class="footer-modern">
-    <div class="footer-dalam footer-dua-kolom">
-      <div class="footer-kolom">
-        <div class="footer-merek">
-          <img src="../logo-manjadda-192.png" alt="Logo Man Jadda Wajada" width="44" height="44">
-          <div>
-            <b id="nama-footer">Toko Man Jadda Wajada Kubu</b>
-            <small>Toko pecah belah &amp; kebutuhan rumah tangga</small>
-          </div>
-        </div>
-        <p class="footer-desk">Melayani perlengkapan dapur, plastik, dan perabot rumah tangga dengan harga tawar-menawar yang bersahabat.</p>
-        <figure class="footer-foto-toko">
-          <img src="aset-toko/toko-fisik.jpg" alt="Tampak depan Toko Man Jadda Wajada Pasar Pelita Kubu" loading="lazy">
-          <figcaption>Tampak depan Toko Man Jadda Wajada · Pasar Pelita Kubu</figcaption>
-        </figure>
-      </div>
+    <div class="footer-dalam footer-satu-kolom">
       <div class="footer-kolom">
         <h4>Lokasi &amp; Jam Buka</h4>
         <p id="alamat-footer" class="footer-desk">Jln. Jend Sudirman, Pasar Pelita Kubu, Rokan Hilir</p>
@@ -287,7 +236,7 @@
       </div>
     </div>
     <div class="footer-bawah">
-      <span>&copy; Toko Man Jadda Wajada Kubu</span>
+      <span id="nama-footer">Toko Man Jadda Wajada Kubu</span>
       <span>Melayani Eceran, Grosir &amp; Titip Pesan · Pasar Pelita Kubu</span>
     </div>
   </footer>
@@ -343,7 +292,7 @@
     </button>
   </nav>
 
-  <script src="../ikon-barang.js?v=95"></script>
-  <script src="katalog.js?v=95"></script>
+  <script src="../ikon-barang.js?v=96"></script>
+  <script src="katalog.js?v=96"></script>
 </body>
 </html>
