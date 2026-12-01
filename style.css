@@ -8,21 +8,24 @@
 
 :root{
   /* permukaan */
-  --bg:#eef1f8;
-  --bg-hias:#dfe5f5;
+  --bg:#faf8f5;
+  --bg-hias:#e7f1ff;
   --kartu:#ffffff;
   --kartu-2:#f8fafc;
-  --garis:#e5e9f2;
-  --sorot:#eef2ff;
+  --garis:#e3e8ef;
+  --sorot:#eef5ff;
 
   /* tulisan */
   --teks:#0f172a;
-  --lemah:#64748b;
+  --lemah:#5b6778;
 
-  /* warna pokok */
-  --utama:#4f46e5;
-  --utama-gelap:#4338ca;
-  --utama-muda:#e0e7ff;
+  /* warna pokok: Biru Facebook (kecerahan ala OCBC) + Oranye Shopee */
+  --utama:#1877f2;
+  --utama-gelap:#0a58ca;
+  --utama-muda:#e7f1ff;
+  --shopee:#ee4d2d;
+  --shopee-gelap:#d73211;
+  --shopee-muda:#fff1ed;
   --sukses:#15a34a;
   --sukses-muda:#dcfce7;
   --bahaya:#e11d48;
@@ -30,7 +33,7 @@
   --peringatan:#d97706;
   --peringatan-muda:#fef3c7;
   --ungu:#7c3aed;
-  --jingga:#ea580c;
+  --jingga:#ee4d2d;
   --coklat:#b45309;
   --abu:#475569;
 
@@ -38,9 +41,9 @@
   --lengkung:18px;
   --lengkung-kecil:12px;
   --bayang-1:0 1px 2px rgba(15,23,42,.05);
-  --bayang-2:0 2px 4px rgba(15,23,42,.04), 0 12px 28px -12px rgba(15,23,42,.18);
-  --bayang-3:0 18px 45px -18px rgba(15,23,42,.35);
-  --cincin:0 0 0 3px rgba(79,70,229,.28);
+  --bayang-2:0 2px 4px rgba(15,23,42,.04), 0 12px 28px -12px rgba(15,23,42,.14);
+  --bayang-3:0 18px 45px -18px rgba(15,23,42,.32);
+  --cincin:0 0 0 3px rgba(24,119,242,.26);
 }
 
 [data-tema="gelap"]{
@@ -49,12 +52,15 @@
   --kartu:#141c2e;
   --kartu-2:#1a2337;
   --garis:#263149;
-  --sorot:#1e2a45;
+  --sorot:#16243d;
   --teks:#e8edf7;
   --lemah:#93a3bd;
-  --utama:#818cf8;
-  --utama-gelap:#6366f1;
-  --utama-muda:#312e81;
+  --utama:#4c9aff;
+  --utama-gelap:#1877f2;
+  --utama-muda:#102a4c;
+  --shopee:#ff6b4a;
+  --shopee-gelap:#ee4d2d;
+  --shopee-muda:#3b1810;
   --sukses:#4ade80;
   --sukses-muda:#14532d;
   --bahaya:#fb7185;
@@ -442,7 +448,7 @@ label .input, label select{ margin-top:6px; font-weight:500; color:var(--teks); 
 .menu-teks small{ font-size:12.5px; opacity:.85; font-weight:500; margin-top:2px; }
 
 .menu-btn.hijau{ background:linear-gradient(135deg,#16a34a,#059669); }
-.menu-btn.biru{ background:linear-gradient(135deg,#4f46e5,#2563eb); }
+.menu-btn.biru{ background:linear-gradient(135deg,#1877f2,#0a58ca); }
 .menu-btn.ungu{ background:linear-gradient(135deg,#7c3aed,#a21caf); }
 .menu-btn.jingga{ background:linear-gradient(135deg,#ea580c,#f59e0b); }
 .menu-btn.merah{ background:linear-gradient(135deg,#e11d48,#be123c); }
