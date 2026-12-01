@@ -555,14 +555,98 @@ renderGaleriKoleksi(KOLEKSI_BAWAAN.galeri);
   window.addEventListener('resize', cekPotong);
 })();
 
-$('#form-titip')?.addEventListener('submit', e => {
+const KUNCI_PELANGGAN = 'mjw_pelanggan_v1';
+function normalisasiWaPengunjung(raw) {
+  let d = String(raw || '').replace(/\D/g, '');
+  if (!d) return '';
+  if (d.startsWith('0')) d = '62' + d.slice(1);
+  else if (d.startsWith('8')) d = '62' + d;
+  return /^628\d{7,13}$/.test(d) ? d : '';
+}
+function muatPelangganLokal() {
+  try { return JSON.parse(localStorage.getItem(KUNCI_PELANGGAN) || 'null'); } catch { return null; }
+}
+function simpanPelangganLokal(nama, whatsapp) {
+  try { localStorage.setItem(KUNCI_PELANGGAN, JSON.stringify({ nama, whatsapp })); } catch {}
+}
+function sinkronFormPelanggan() {
+  const p = muatPelangganLokal();
+  if (!p || !p.whatsapp) return;
+  if ($('#titip-pelanggan-nama') && !$('#titip-pelanggan-nama').value) $('#titip-pelanggan-nama').value = p.nama || '';
+  if ($('#titip-pelanggan-wa') && !$('#titip-pelanggan-wa').value) $('#titip-pelanggan-wa').value = p.whatsapp;
+  if ($('#tanya-pelanggan-nama') && !$('#tanya-pelanggan-nama').value) $('#tanya-pelanggan-nama').value = p.nama || '';
+  if ($('#tanya-pelanggan-wa') && !$('#tanya-pelanggan-wa').value) $('#tanya-pelanggan-wa').value = p.whatsapp;
+  const sapaan = `Halo kembali, ${p.nama || 'Pelanggan'} (${p.whatsapp}) — data Anda otomatis diingat.`;
+  if ($('#sapaan-member-titip')) { $('#sapaan-member-titip').textContent = sapaan; $('#sapaan-member-titip').hidden = false; }
+  if ($('#sapaan-member-tanya')) { $('#sapaan-member-tanya').textContent = sapaan; $('#sapaan-member-tanya').hidden = false; }
+}
+async function catatInteraksiWa({ nama, whatsapp, jenis, ringkasan }) {
+  const wa = normalisasiWaPengunjung(whatsapp);
+  if (!wa) return { ok: false, galat: 'Format nomor WhatsApp belum valid. Contoh: 0812 3456 7890, +62812..., atau 812...' };
+  const namaBersih = String(nama || '').trim() || 'Pelanggan';
+  const endpoint = PINTU.replace(/\/katalog$/, '/katalog/interaksi');
+  try {
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ nama: namaBersih, whatsapp: wa, jenis, ringkasan })
+    });
+    const hasil = await res.json().catch(() => ({}));
+    if (!res.ok) return { ok: false, galat: hasil.galat || 'Permintaan tidak dapat diproses.' };
+    simpanPelangganLokal(hasil.nama || namaBersih, hasil.whatsapp || wa);
+    sinkronFormPelanggan();
+    return { ok: true, nama: hasil.nama || namaBersih, whatsapp: hasil.whatsapp || wa, kembali: !!hasil.kembali };
+  } catch {
+    simpanPelangganLokal(namaBersih, wa);
+    sinkronFormPelanggan();
+    return { ok: true, nama: namaBersih, whatsapp: wa, offline: true };
+  }
+}
+
+sinkronFormPelanggan();
+
+$('#kirim-wa')?.addEventListener('click', async e => {
   e.preventDefault();
-  const nama = ($('#titip-nama')?.value || '').trim();
+  const errBox = $('#tanya-status-member');
+  if (errBox) errBox.hidden = true;
+  const nama = ($('#tanya-pelanggan-nama')?.value || '').trim();
+  const waInput = ($('#tanya-pelanggan-wa')?.value || '').trim();
+  const ringkasan = [...dipilih.values()].map(x => `${x.barang.nama} (${x.jumlah})`).join(', ').slice(0, 120);
+  const res = await catatInteraksiWa({ nama, whatsapp: waInput, jenis: 'tanya', ringkasan });
+  if (!res.ok) {
+    if (errBox) { errBox.textContent = res.galat; errBox.hidden = false; }
+    $('#tanya-pelanggan-wa')?.focus();
+    return;
+  }
+  const baris = [...dipilih.values()].map((x, i) => `${i + 1}. ${x.barang.nama} — ${x.jumlah} ${x.barang.satuan || 'pcs'}`).join('\n');
+  const pesanWa = `Assalamu'alaikum Pak Kamal. Saya ${res.nama} (WA: ${res.whatsapp}) melihat katalog ${data.toko.nama || 'Toko Man Jadda Wajada'} dan ingin menanyakan:\n\n${baris}\n\nApakah barang tersedia dan berapa harga terbaiknya?`;
+  window.open(tautanWa(pesanWa), '_blank', 'noopener');
+});
+
+$('#form-titip')?.addEventListener('submit', async e => {
+  e.preventDefault();
+  const namaBarang = ($('#titip-nama')?.value || '').trim();
   const jenis = $('#titip-jenis')?.value || 'Eceran / Rumah Tangga';
   const catatan = ($('#titip-catatan')?.value || '').trim();
-  if (!nama) return;
-  const teks = `Assalamu'alaikum Pak Kamal. Saya ingin titip pesan / carikan barang:\n\n` +
-    `• Barang: ${nama}\n` +
+  const namaPelanggan = ($('#titip-pelanggan-nama')?.value || '').trim();
+  const waPelanggan = ($('#titip-pelanggan-wa')?.value || '').trim();
+  if (!namaBarang) return;
+  const res = await catatInteraksiWa({
+    nama: namaPelanggan,
+    whatsapp: waPelanggan,
+    jenis: 'titip',
+    ringkasan: `${namaBarang} (${jenis})`.slice(0, 120)
+  });
+  if (!res.ok) {
+    if ($('#sapaan-member-titip')) {
+      $('#sapaan-member-titip').textContent = res.galat;
+      $('#sapaan-member-titip').hidden = false;
+    }
+    $('#titip-pelanggan-wa')?.focus();
+    return;
+  }
+  const teks = `Assalamu'alaikum Pak Kamal. Saya ${res.nama} (WA: ${res.whatsapp}) ingin titip pesan / carikan barang:\n\n` +
+    `• Barang: ${namaBarang}\n` +
     `• Kebutuhan: ${jenis}\n` +
     (catatan ? `• Jumlah/Catatan: ${catatan}\n` : '') +
     `\nMohon infonya jika tersedia atau bisa dicarikan di kulakan berikutnya. Terima kasih.`;

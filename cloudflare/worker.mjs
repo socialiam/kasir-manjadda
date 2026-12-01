@@ -316,8 +316,117 @@ async function tanganiCekKampung(payload, env, cors) {
   });
 }
 
+function normalisasiWa(raw) {
+  let d = String(raw || '').replace(/\D/g, '');
+  if (!d) return '';
+  if (d.startsWith('0')) d = '62' + d.slice(1);
+  else if (d.startsWith('8')) d = '62' + d;
+  return /^628\d{7,13}$/.test(d) ? d : '';
+}
+
+const interaksiBatas = new Map();
+function cekBatasInteraksi(kunci) {
+  const kini = Date.now();
+  const entri = interaksiBatas.get(kunci);
+  if (!entri || kini - entri.mulai > 60000) {
+    interaksiBatas.set(kunci, { mulai: kini, hitung: 1 });
+    return true;
+  }
+  if (entri.hitung >= 15) return false;
+  entri.hitung += 1;
+  return true;
+}
+
+async function tanganiInteraksiKatalog(request, env) {
+  const headersPublik = {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type',
+    'Cache-Control': 'no-store'
+  };
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return new Response(JSON.stringify({ galat: 'Permintaan tidak terbaca.' }), { status: 400, headers: headersPublik });
+  }
+  const wa = normalisasiWa(body?.whatsapp);
+  if (!wa) {
+    return new Response(JSON.stringify({
+      galat: 'Format nomor WhatsApp belum valid. Contoh: 0812 3456 7890, +62812..., atau 812...'
+    }), { status: 400, headers: headersPublik });
+  }
+  const ip = request.headers.get('CF-Connecting-IP') || 'umum';
+  if (!cekBatasInteraksi(`${ip}:${wa}`)) {
+    return new Response(JSON.stringify({ galat: 'Terlalu sering mengirim dalam 1 menit. Tunggu sebentar ya.' }), {
+      status: 429, headers: headersPublik
+    });
+  }
+  const nama = String(body?.nama || '').trim().slice(0, 60) || 'Pelanggan';
+  const jenis = body?.jenis === 'titip' ? 'titip' : 'tanya';
+  const ringkasan = String(body?.ringkasan || '').trim().slice(0, 140);
+  const store = d1Store(env.DB);
+  const tersimpan = (await store.get('pelanggan_katalog', { type: 'json' })) || { daftar: [] };
+  const daftar = Array.isArray(tersimpan.daftar) ? tersimpan.daftar : [];
+  const idx = daftar.findIndex(x => x && x.whatsapp === wa);
+  if (idx >= 0 && daftar[idx].diblokir === true) {
+    return new Response(JSON.stringify({ galat: 'Maaf, nomor WhatsApp ini sedang dibatasi oleh toko.' }), {
+      status: 403, headers: headersPublik
+    });
+  }
+  const kini = new Date().toISOString();
+  const entriRiwayat = { waktu: kini, jenis, ringkasan };
+  let jumlahInteraksi = 1;
+  let kembali = false;
+  if (idx >= 0) {
+    const lama = daftar[idx];
+    jumlahInteraksi = (Number(lama.jumlahInteraksi) || 0) + 1;
+    kembali = true;
+    lama.nama = nama !== 'Pelanggan' ? nama : (lama.nama || nama);
+    lama.jumlahInteraksi = jumlahInteraksi;
+    lama.terakhirAktif = kini;
+    const riw = Array.isArray(lama.riwayatTerakhir) ? lama.riwayatTerakhir : [];
+    if (ringkasan) lama.riwayatTerakhir = [entriRiwayat, ...riw].slice(0, 5);
+  } else {
+    daftar.unshift({
+      whatsapp: wa,
+      nama,
+      catatan: '',
+      diblokir: false,
+      jumlahInteraksi: 1,
+      pertamaAktif: kini,
+      terakhirAktif: kini,
+      riwayatTerakhir: ringkasan ? [entriRiwayat] : []
+    });
+    if (daftar.length > 500) {
+      const buangIdx = daftar.findLastIndex(x => !x.diblokir);
+      if (buangIdx >= 0) daftar.splice(buangIdx, 1);
+      else daftar.length = 500;
+    }
+  }
+  await store.setJSON('pelanggan_katalog', { daftar });
+  return new Response(JSON.stringify({ ok: true, nama, whatsapp: wa, kembali, jumlahInteraksi }), {
+    status: 200, headers: headersPublik
+  });
+}
+
 async function routeRequest(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === '/katalog/interaksi') {
+      if (request.method === 'OPTIONS') {
+        return new Response(null, {
+          status: 204,
+          headers: {
+            'Access-Control-Allow-Origin': '*',
+            'Access-Control-Allow-Methods': 'POST, OPTIONS',
+            'Access-Control-Allow-Headers': 'Content-Type',
+            'Access-Control-Max-Age': '86400'
+          }
+        });
+      }
+      if (request.method === 'POST') return tanganiInteraksiKatalog(request, env);
+    }
     const cors = corsHeaders(request, env);
     if (request.method === 'OPTIONS') {
       return new Response(null, { status: 204, headers: cors });

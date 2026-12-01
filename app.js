@@ -3799,6 +3799,71 @@ async function resetKoleksiToko() {
   pesan('Banner & galeri koleksi dikembalikan ke bawaan.', 'sukses');
 }
 
+let pelangganKatalogCache = [];
+
+function renderPelangganKatalogAdmin() {
+  const wadah = $('#daftar-pelanggan-katalog');
+  if (!wadah) return;
+  const q = ($('#cari-pelanggan-katalog')?.value || '').trim().toLowerCase();
+  const hasil = pelangganKatalogCache.filter(p =>
+    !q || [p.nama, p.whatsapp, p.catatan].join(' ').toLowerCase().includes(q)
+  );
+  if (!hasil.length) {
+    wadah.innerHTML = `<p class="lemah kecil" style="margin:0">${pelangganKatalogCache.length ? 'Tidak ada pelanggan yang cocok.' : 'Belum ada pelanggan katalog yang tercatat.'}</p>`;
+    return;
+  }
+  wadah.innerHTML = hasil.map(p => {
+    const blok = !!p.diblokir;
+    const riw = Array.isArray(p.riwayatTerakhir) && p.riwayatTerakhir[0]
+      ? `Terakhir: ${p.riwayatTerakhir[0].jenis === 'titip' ? 'Titip' : 'Tanya'} — ${p.riwayatTerakhir[0].ringkasan || '-'}`
+      : 'Belum ada ringkasan barang';
+    return `<div class="baris-pelanggan-katalog ${blok ? 'diblokir' : ''}" data-wa="${aman(p.whatsapp)}">
+      <div class="pelanggan-info">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <b>${aman(p.nama || 'Pelanggan')}</b>
+          <span class="kecil" style="font-family:monospace">${aman(p.whatsapp)}</span>
+          <span class="lencana ${blok ? 'lencana-bahaya' : 'lencana-baik'}">${blok ? 'Diblokir' : `${angka(p.jumlahInteraksi || 1)}× interaksi`}</span>
+        </div>
+        <span class="lemah kecil">${aman(riw)} · Aktif: ${waktuSingkat(p.terakhirAktif)}</span>
+        <div style="display:flex;gap:6px;margin-top:4px;max-width:460px">
+          <input class="input" type="text" data-pelanggan-catatan value="${aman(p.catatan || '')}" placeholder="Catatan (mis. Langganan warung)">
+          <button type="button" class="tombol tombol-netral kecil" data-simpan-catatan-wa>Simpan</button>
+        </div>
+      </div>
+      <div class="pelanggan-aksi">
+        <a class="tombol tombol-netral kecil" href="https://wa.me/${aman(p.whatsapp)}" target="_blank" rel="noopener">Chat WA</a>
+        <button type="button" class="tombol ${blok ? 'tombol-utama' : 'tombol-bahaya'} kecil" data-toggle-blokir-wa>${blok ? 'Buka Blokir' : 'Blokir'}</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function muatPelangganKatalogAdmin() {
+  if (typeof awanPanggil !== 'function' || !awan?.token) {
+    pesan('Mode bersama/awan belum aktif.', 'peringatan');
+    return;
+  }
+  try {
+    const r = await awanPanggil({ aksi: 'daftarPelangganKatalog', token: awan.token });
+    pelangganKatalogCache = Array.isArray(r?.daftar) ? r.daftar : [];
+    renderPelangganKatalogAdmin();
+  } catch (err) {
+    pesan(err.message || 'Gagal memuat daftar pelanggan.', 'peringatan');
+  }
+}
+
+async function ubahPelangganKatalogAdmin(payload) {
+  if (typeof awanPanggil !== 'function' || !awan?.token) return;
+  try {
+    const r = await awanPanggil({ aksi: 'ubahPelangganKatalog', token: awan.token, ...payload });
+    pelangganKatalogCache = Array.isArray(r?.daftar) ? r.daftar : [];
+    renderPelangganKatalogAdmin();
+    pesan('Data pelanggan diperbarui.', 'sukses');
+  } catch (err) {
+    pesan(err.message || 'Gagal memperbarui data pelanggan.', 'peringatan');
+  }
+}
+
 function simpanPembayaranToko() {
   const p = pastikanPembayaranToko();
   p.aktif = !!$('#set-bayar-aktif')?.checked;
@@ -4422,6 +4487,22 @@ function pasangPendengar() {
 
   /* --- katalog publik: area pengelolaan khusus, terpisah dari stok --- */
   $('#btn-tambah-katalog-cepat')?.addEventListener('click', tambahBarangKatalogCepat);
+  $('#btn-muat-pelanggan-katalog')?.addEventListener('click', muatPelangganKatalogAdmin);
+  $('#cari-pelanggan-katalog')?.addEventListener('input', renderPelangganKatalogAdmin);
+  $('#daftar-pelanggan-katalog')?.addEventListener('click', e => {
+    const baris = e.target.closest('[data-wa]');
+    if (!baris) return;
+    const wa = baris.dataset.wa;
+    if (e.target.closest('[data-simpan-catatan-wa]')) {
+      const catatan = baris.querySelector('[data-pelanggan-catatan]')?.value || '';
+      ubahPelangganKatalogAdmin({ whatsapp: wa, catatan });
+      return;
+    }
+    if (e.target.closest('[data-toggle-blokir-wa]')) {
+      const entri = pelangganKatalogCache.find(x => x.whatsapp === wa);
+      ubahPelangganKatalogAdmin({ whatsapp: wa, diblokir: !(entri?.diblokir) });
+    }
+  });
   $('#cari-katalog-admin').addEventListener('input', () => { halamanKatalogAdmin = 1; gambarAturKatalog(); });
   $('#saring-katalog-admin').addEventListener('change', () => { halamanKatalogAdmin = 1; gambarAturKatalog(); });
   $('#btn-tampilkan-hasil-katalog').onclick = () => ubahHasilKatalog(true);

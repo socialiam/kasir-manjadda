@@ -555,6 +555,28 @@ export async function tangani(minta, layanan = {}) {
       return jawab(200, { dibuat: !!hari, hari: hari ? hari.nama : null });
     }
 
+    /* --- daftar pelanggan katalog & status blokir --- */
+    if (minta.aksi === 'daftarPelangganKatalog') {
+      const isi = (await toko.get('pelanggan_katalog', { type: 'json' })) || { daftar: [] };
+      return jawab(200, { daftar: Array.isArray(isi.daftar) ? isi.daftar : [] });
+    }
+    if (minta.aksi === 'ubahPelangganKatalog') {
+      const wa = String(minta.whatsapp || '').trim();
+      if (!wa) return jawab(400, { galat: 'Nomor WhatsApp wajib diisi.' });
+      const isi = (await toko.get('pelanggan_katalog', { type: 'json' })) || { daftar: [] };
+      const daftar = Array.isArray(isi.daftar) ? isi.daftar : [];
+      const idx = daftar.findIndex(x => x && x.whatsapp === wa);
+      if (idx < 0) return jawab(404, { galat: 'Pelanggan tidak ditemukan.' });
+      if (minta.hapus === true) {
+        daftar.splice(idx, 1);
+      } else {
+        if (typeof minta.diblokir === 'boolean') daftar[idx].diblokir = minta.diblokir;
+        if (typeof minta.catatan === 'string') daftar[idx].catatan = minta.catatan.trim().slice(0, 120);
+      }
+      await toko.setJSON('pelanggan_katalog', { daftar });
+      return jawab(200, { daftar });
+    }
+
     /* --- apa saja cadangan yang ada --- */
     if (minta.aksi === 'daftarCadangan') {
       const daftar = [];

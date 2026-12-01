@@ -328,3 +328,31 @@ test('verifikasi nama saudara di server menghasilkan token dan menolak PIN tanpa
   assert.equal(isiKampung.cocok, true);
   assert.ok(isiKampung.kampungToken);
 });
+
+test('interaksi WA katalog menormalisasi semua format nomor dan memblokir nomor nakal', async () => {
+  const cf = { ...env, DB: new FakeD1() };
+  const formatUji = ['0812 3456 7890', '62812 3456 7890', '+62812 3456 7890', '812 3456 7890'];
+  for (let i = 0; i < formatUji.length; i++) {
+    const r = await worker.fetch(new Request('https://api.test/katalog/interaksi', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ nama: 'Ibu Ani', whatsapp: formatUji[i], jenis: 'tanya', ringkasan: 'Baskom' })
+    }), cf);
+    assert.equal(r.status, 200);
+    const j = await r.json();
+    assert.equal(j.whatsapp, '6281234567890');
+    assert.equal(j.jumlahInteraksi, i + 1);
+    assert.equal(j.kembali, i > 0);
+  }
+  const simpan = JSON.parse(cf.DB.values.get('pelanggan_katalog'));
+  assert.equal(simpan.daftar.length, 1);
+  simpan.daftar[0].diblokir = true;
+  cf.DB.values.set('pelanggan_katalog', JSON.stringify(simpan));
+
+  const ditolak = await worker.fetch(new Request('https://api.test/katalog/interaksi', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ nama: 'Ibu Ani', whatsapp: '+62812 3456 7890', jenis: 'titip', ringkasan: 'Spam' })
+  }), cf);
+  assert.equal(ditolak.status, 403);
+});

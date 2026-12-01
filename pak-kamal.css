@@ -322,3 +322,15 @@
   .baris-koleksi-admin img { width: 56px; height: 44px; }
   .koleksi-admin-aksi { grid-column: 1 / -1; flex-direction: row; justify-content: space-between; width: 100%; }
 }
+.daftar-pelanggan-katalog { display: grid; gap: 8px; }
+.baris-pelanggan-katalog {
+  display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center;
+  padding: 10px 12px; border: 1px solid var(--garis, #e3e8ef); border-radius: 12px; background: var(--latar, #faf8f5);
+}
+.baris-pelanggan-katalog.diblokir { background: #fef2f2; border-color: #fecaca; }
+.pelanggan-info { display: grid; gap: 4px; min-width: 0; }
+.pelanggan-aksi { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+@media (max-width: 640px) {
+  .baris-pelanggan-katalog { grid-template-columns: 1fr; }
+  .pelanggan-aksi { justify-content: flex-start; }
+}

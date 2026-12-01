@@ -8,8 +8,8 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="logo-manjadda-192.png">
 <link rel="apple-touch-icon" href="logo-manjadda-192.png">
-<link rel="stylesheet" href="style.css?v=84">
-<link rel="stylesheet" href="pak-kamal.css?v=84">
+<link rel="stylesheet" href="style.css?v=85">
+<link rel="stylesheet" href="pak-kamal.css?v=85">
 </head>
 <body>
 
@@ -312,6 +312,20 @@
 
       <div id="daftar-katalog-admin" class="daftar-katalog-admin"></div>
       <div id="katalog-admin-kosong" class="kosong tersembunyi"></div>
+
+      <div class="kartu" id="kartu-pelanggan-katalog" style="margin-top:18px">
+        <div class="kepala-sub-admin" style="margin-top:0">
+          <div>
+            <h3 style="margin:0">Pelanggan &amp; Kontak WA Katalog</h3>
+            <p class="lemah kecil" style="margin:3px 0 0">Pengunjung yang bertanya/titip pesan otomatis tercatat sebagai member tanpa daftar. Anda dapat memberi catatan atau memblokir nomor nakal.</p>
+          </div>
+          <button id="btn-muat-pelanggan-katalog" type="button" class="tombol tombol-netral kecil">Muat / Segarkan</button>
+        </div>
+        <input id="cari-pelanggan-katalog" class="input" type="search" placeholder="Cari nama, nomor WA (628...), atau catatan..." style="margin-bottom:10px">
+        <div id="daftar-pelanggan-katalog" class="daftar-pelanggan-katalog">
+          <p class="lemah kecil" style="margin:0">Klik <b>Muat / Segarkan</b> untuk menampilkan daftar pelanggan katalog dari server.</p>
+        </div>
+      </div>
     </section>
 
     <!-- ====== JUAL ====== -->
@@ -1029,13 +1043,13 @@
 
 <div id="area-cetak"></div>
 
-<script src="ikon-barang.js?v=84"></script>
-<script src="app.js?v=84"></script>
-<script src="pak-kamal.js?v=84"></script>
+<script src="ikon-barang.js?v=85"></script>
+<script src="app.js?v=85"></script>
+<script src="pak-kamal.js?v=85"></script>
 <!-- Data bersama antar perangkat. Sengaja dimuat PALING AKHIR dan
      terpisah: kalau berkas ini gagal, kasir tetap bekerja seperti biasa
      dengan simpanan di perangkat sendiri. -->
-<script src="awan.js?v=84"></script>
+<script src="awan.js?v=85"></script>
 <script>
 /* Penyimpan luring: kasir tetap bisa dibuka walau internet mati. */
 if ('serviceWorker' in navigator) {

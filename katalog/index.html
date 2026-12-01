@@ -7,7 +7,7 @@
   <meta name="description" content="Katalog barang Toko Man Jadda Wajada Kubu. Tanyakan ketersediaan dan harga terbaik melalui WhatsApp.">
   <title>Katalog Man Jadda Wajada</title>
   <link rel="icon" href="../logo-manjadda-192.png">
-  <link rel="stylesheet" href="katalog.css?v=84">
+  <link rel="stylesheet" href="katalog.css?v=85">
 </head>
 <body>
   <header class="kepala">
@@ -170,8 +170,15 @@
         <label>Jumlah &amp; catatan (merek/ukuran/warna)
           <input id="titip-catatan" type="text" placeholder="Contoh: 2 pcs atau 1 lusin, merek bebas">
         </label>
+        <label>Nama Anda <span class="lemah kecil">(diingat otomatis)</span>
+          <input id="titip-pelanggan-nama" type="text" placeholder="Contoh: Ibu Ani / Pak Budi">
+        </label>
+        <label>No. WhatsApp Anda <span class="lemah kecil">(0812... / +62812... / 812...)</span>
+          <input id="titip-pelanggan-wa" type="tel" required placeholder="0812 3456 7890">
+        </label>
         <button type="submit" class="tombol-galeri">Kirim Titipan ke Bpk Kamal &rarr;</button>
       </form>
+      <p id="sapaan-member-titip" class="sapaan-member" hidden></p>
     </section>
 
     <section id="inspirasi" class="galeri-inspirasi" aria-label="Galeri koleksi barang toko">
@@ -200,6 +207,18 @@
     <form method="dialog" class="dialog-dalam">
       <div class="dialog-kepala"><div><span class="eyebrow">DAFTAR PERTANYAAN</span><h2>Barang yang ingin ditanyakan</h2></div><button class="tutup" value="batal" aria-label="Tutup">×</button></div>
       <div id="daftar" class="daftar"></div>
+      <div class="kotak-member-tanya">
+        <div id="sapaan-member-tanya" class="sapaan-member" hidden></div>
+        <div class="grid-member-tanya">
+          <label>Nama Anda
+            <input id="tanya-pelanggan-nama" type="text" placeholder="Contoh: Ibu Ani">
+          </label>
+          <label>No. WhatsApp (0812... / +62812...)
+            <input id="tanya-pelanggan-wa" type="tel" placeholder="0812 3456 7890">
+          </label>
+        </div>
+        <p id="tanya-status-member" class="status-member-err" hidden></p>
+      </div>
       <p class="catatan">Menekan tombol WhatsApp tidak langsung membeli. Harga, jumlah, pengambilan, dan pembayaran tetap disepakati bersama Bpk Kamal.</p>
       <a id="kirim-wa" class="tombol-wa besar" href="#">Tanyakan semuanya lewat WhatsApp</a>
       <details id="panel-pembayaran-dialog" class="panel-pembayaran" hidden>
@@ -318,7 +337,7 @@
     </button>
   </nav>
 
-  <script src="../ikon-barang.js?v=84"></script>
-  <script src="katalog.js?v=84"></script>
+  <script src="../ikon-barang.js?v=85"></script>
+  <script src="katalog.js?v=85"></script>
 </body>
 </html>
