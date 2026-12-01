@@ -379,7 +379,7 @@ function renderBannerShowcase(list) {
   $('#banner-next').onclick = () => tampil(idx + 1);
   dotsBox.onclick = e => { const b = e.target.closest('[data-bdot]'); if (b) tampil(Number(b.dataset.bdot)); };
   if (bannerTimer) clearInterval(bannerTimer);
-  if (items.length > 1) bannerTimer = setInterval(() => tampil(idx + 1), 6500);
+  if (items.length > 1) bannerTimer = setInterval(() => { if (!document.hidden) tampil(idx + 1); }, 12000);
 }
 
 let galeriTimer = null;
@@ -433,7 +433,7 @@ function renderGaleriKoleksi(list) {
     $('#etalase')?.scrollIntoView({ behavior: 'smooth' });
   };
   if (galeriTimer) clearInterval(galeriTimer);
-  if (items.length > 1) galeriTimer = setInterval(() => { if (!jeda) tampilSlide(idx + 1); }, 5500);
+  if (items.length > 1) galeriTimer = setInterval(() => { if (!jeda && !document.hidden) tampilSlide(idx + 1); }, 10000);
 }
 
 renderBannerShowcase(KOLEKSI_BAWAAN.banner);
@@ -498,7 +498,7 @@ renderGaleriKoleksi(KOLEKSI_BAWAAN.galeri);
     if (Math.abs(dx) > 40) tampil(dx < 0 ? idx + 1 : idx - 1);
     jeda = false;
   }, { passive: true });
-  setInterval(() => { if (!jeda) tampil(idx + 1); }, 7000);
+  setInterval(() => { if (!jeda && !document.hidden) tampil(idx + 1); }, 11000);
 })();
 
 (() => {

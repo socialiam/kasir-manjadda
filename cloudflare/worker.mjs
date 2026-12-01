@@ -214,7 +214,7 @@ async function publicCatalog(env) {
     diperbaruiPada: data.diperbaruiPada || null
   }), { status: 200, headers: {
     'Content-Type': 'application/json; charset=utf-8',
-    'Cache-Control': 'public, max-age=60, stale-while-revalidate=300',
+    'Cache-Control': 'public, max-age=180, stale-while-revalidate=600',
     'Access-Control-Allow-Origin': '*',
     'X-Content-Type-Options': 'nosniff'
   }});

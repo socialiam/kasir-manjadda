@@ -507,7 +507,7 @@
     const wrap = document.querySelector('.portal-carousel');
     wrap?.addEventListener('mouseenter', () => { jeda = true; });
     wrap?.addEventListener('mouseleave', () => { jeda = false; });
-    setInterval(() => { if (!jeda) tampil(idx + 1); }, 7000);
+    setInterval(() => { if (!jeda && !document.hidden) tampil(idx + 1); }, 11000);
   }
 
   function pasangBottomNavInternal() {

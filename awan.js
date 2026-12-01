@@ -24,8 +24,8 @@
    URL ini tidak terlihat dalam navigasi pengguna. Jangan jatuh otomatis ke
    backend lama saat gagal, karena dua pusat tulis akan membuat data bercabang. */
 const AWAN_PINTU = 'https://kasir-manjadda-api-staging.kasir-manjadda.workers.dev';
-const AWAN_JEDA_DORONG = 1500;      // menunggu sejenak, supaya ketikan beruntun jadi satu kiriman
-const AWAN_JEDA_TARIK = 12000;      // seberapa sering mengintip perubahan dari perangkat lain
+const AWAN_JEDA_DORONG = 2000;      // menunggu sejenak, supaya ketikan beruntun jadi satu kiriman
+const AWAN_JEDA_TARIK = 45000;      // hemat kuota gratis: intip perubahan tiap 45 detik saat tab aktif
 const AWAN_KUNCI_TOKEN = 'kasirToko.giliran';
 
 /* ---------- menahan panduan awal ----------
