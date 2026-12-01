@@ -117,6 +117,8 @@
   }
 
   let tabSaranKulakan = 'semua';
+  let halamanSaran = 1;
+  let perHalamanSaran = 25; // 25, 50, 100, atau 0 (Semua)
 
   function gambarSaranKulakan() {
     const K = api();
@@ -142,20 +144,49 @@
         K.namaLengkap(b).toLowerCase().includes(q)
         || (b.kode || '').toLowerCase().includes(q)
       );
-    } else if (tabSaranKulakan === 'semua') {
+    } else if (tabSaranKulakan !== 'laris') {
       sumber = sumber.slice().sort((a, b) => K.namaLengkap(a).localeCompare(K.namaLengkap(b), 'id', { numeric: true }));
     }
 
     const total = sumber.length;
-    const tampil = sumber.slice(0, 20);
-    if (!tampil.length) {
+    if (!total) {
       wadah.innerHTML = `<div class="lemah kecil">${tabSaranKulakan === 'laris'
         ? 'Belum ada data barang laris dalam 30 hari terakhir.'
         : 'Tidak ada barang yang cocok dengan pencarian.'}</div>`;
       return;
     }
 
-    wadah.innerHTML = `<div class="lemah kecil">Menampilkan ${tampil.length} dari ${K.angka(total)} barang (ketik nama di atas untuk mencari lebih cepat):</div>` +
+    const ukuran = perHalamanSaran > 0 ? perHalamanSaran : total;
+    const totalHal = Math.max(1, Math.ceil(total / ukuran));
+    if (halamanSaran > totalHal) halamanSaran = totalHal;
+    if (halamanSaran < 1) halamanSaran = 1;
+    const mulaiIdx = (halamanSaran - 1) * ukuran;
+    const tampil = perHalamanSaran > 0 ? sumber.slice(mulaiIdx, mulaiIdx + ukuran) : sumber;
+
+    const kontrolAtas = `<div class="paginasi-kasir">
+      <span class="lemah kecil">Menampilkan <b>${K.angka(mulaiIdx + 1)}–${K.angka(mulaiIdx + tampil.length)}</b> dari <b>${K.angka(total)}</b> barang</span>
+      <div class="paginasi-aksi">
+        <select id="kulakan-per-hal" class="input kecil" aria-label="Jumlah barang per halaman">
+          <option value="25" ${perHalamanSaran === 25 ? 'selected' : ''}>25 / hal</option>
+          <option value="50" ${perHalamanSaran === 50 ? 'selected' : ''}>50 / hal</option>
+          <option value="100" ${perHalamanSaran === 100 ? 'selected' : ''}>100 / hal</option>
+          <option value="0" ${perHalamanSaran === 0 ? 'selected' : ''}>Semua (${K.angka(total)})</option>
+        </select>
+        ${totalHal > 1 ? `
+          <button type="button" class="tombol tombol-netral kecil" data-khal="${halamanSaran - 1}" ${halamanSaran <= 1 ? 'disabled' : ''}>&lsaquo;</button>
+          <span class="kecil">Hal ${halamanSaran}/${totalHal}</span>
+          <button type="button" class="tombol tombol-netral kecil" data-khal="${halamanSaran + 1}" ${halamanSaran >= totalHal ? 'disabled' : ''}>&rsaquo;</button>
+        ` : ''}
+      </div>
+    </div>`;
+
+    const kontrolBawah = totalHal > 1 ? `<div class="paginasi-bawah">
+      <button type="button" class="tombol tombol-netral kecil" data-khal="${halamanSaran - 1}" ${halamanSaran <= 1 ? 'disabled' : ''}>&larr; Sebelumnya</button>
+      <span class="kecil lemah">Halaman ${halamanSaran} dari ${totalHal}</span>
+      <button type="button" class="tombol tombol-netral kecil" data-khal="${halamanSaran + 1}" ${halamanSaran >= totalHal ? 'disabled' : ''}>Berikutnya &rarr;</button>
+    </div>` : '';
+
+    wadah.innerHTML = kontrolAtas +
       tampil.map((b) => {
         const ada = sudahDiDaftar.has(b.id);
         const laris = larisMap.get(b.id) || 0;
@@ -169,7 +200,7 @@
             ${ada ? '&#10003; Di daftar' : '+ Masuk Daftar'}
           </button>
         </div>`;
-      }).join('');
+      }).join('') + kontrolBawah;
   }
 
   function gambarKulakan() {
@@ -297,19 +328,37 @@
       }
     });
 
-    document.getElementById('kulakan-cari')?.addEventListener('input', gambarSaranKulakan);
+    document.getElementById('kulakan-cari')?.addEventListener('input', () => {
+      halamanSaran = 1;
+      gambarSaranKulakan();
+    });
 
     document.getElementById('kulakan-tab-saran')?.addEventListener('click', (e) => {
       const btn = e.target.closest('[data-ktab]');
       if (!btn) return;
       tabSaranKulakan = btn.dataset.ktab;
+      halamanSaran = 1;
       document.querySelectorAll('#kulakan-tab-saran [data-ktab]').forEach((c) => {
         c.classList.toggle('aktif', c.dataset.ktab === tabSaranKulakan);
       });
       gambarSaranKulakan();
     });
 
+    document.getElementById('kulakan-hasil-cari')?.addEventListener('change', (e) => {
+      if (e.target.id === 'kulakan-per-hal') {
+        perHalamanSaran = Number(e.target.value);
+        halamanSaran = 1;
+        gambarSaranKulakan();
+      }
+    });
+
     document.getElementById('kulakan-hasil-cari')?.addEventListener('click', (e) => {
+      const hal = e.target.closest('[data-khal]');
+      if (hal && !hal.disabled) {
+        halamanSaran = Number(hal.dataset.khal || 1);
+        gambarSaranKulakan();
+        return;
+      }
       const btn = e.target.closest('[data-ktambah]');
       if (!btn || btn.disabled) return;
       const id = btn.dataset.ktambah;
