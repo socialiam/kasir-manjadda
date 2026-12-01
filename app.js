@@ -3771,59 +3771,52 @@ function pasangPendengar() {
     $('#kotak-verifikasi')?.classList.add('tersembunyi');
     $('#gerbang-masuk')?.classList.remove('tersembunyi');
   });
-  const FNV_SAUDARA = ['8d9e011', '8072fed9', '30040822', '7d979974', 'fc975f06', '666897dc'];
-  const fnvSaudara = s => {
-    let h = 2166136261;
-    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
-    return (h >>> 0).toString(16);
-  };
-  let salahSaudara = 0;
-  let jedaSaudaraSampai = 0;
-  let terakhirCobaSaudara = 0;
   let timerJedaSaudara = null;
-  $('#form-pelapis-nama')?.addEventListener('submit', e => {
+  let jedaSaudaraSampai = 0;
+  $('#form-pelapis-nama')?.addEventListener('submit', async e => {
     e.preventDefault();
-    const sekarang = Date.now();
-    if (sekarang < jedaSaudaraSampai) {
-      const sisa = Math.ceil((jedaSaudaraSampai - sekarang) / 1000);
-      if ($('#pelapis-pesan')) $('#pelapis-pesan').textContent = `Terlalu banyak percobaan keliru. Tunggu ${sisa} detik lagi.`;
-      return;
-    }
-    if (sekarang - terakhirCobaSaudara < 400) return; // tahan klik beruntun bot
-    terakhirCobaSaudara = sekarang;
-
+    if (Date.now() < jedaSaudaraSampai) return;
     const nilai = ($('#input-pelapis-nama')?.value || '').trim().toLowerCase().replace(/\s+/g, '');
     if (!nilai) return;
-    const cocok = FNV_SAUDARA.includes(fnvSaudara(nilai));
-    if (!cocok) {
-      salahSaudara += 1;
-      if (salahSaudara >= 5) {
-        salahSaudara = 0;
-        jedaSaudaraSampai = Date.now() + 30000;
+    const btn = $('#btn-cek-saudara');
+    if (btn) btn.disabled = true;
+    const hasil = typeof awanCekSaudara === 'function' ? await awanCekSaudara(nilai) : { offline: true };
+    if (hasil.offline) {
+      if (btn) btn.disabled = false;
+      if ($('#pelapis-pesan')) $('#pelapis-pesan').textContent = 'Tidak dapat terhubung ke server. Periksa koneksi internet Anda.';
+      return;
+    }
+    if (!hasil.cocok) {
+      if (hasil.tungguDetik > 0) {
+        jedaSaudaraSampai = Date.now() + hasil.tungguDetik * 1000;
         clearInterval(timerJedaSaudara);
         const perbaruiJeda = () => {
           const sisa = Math.ceil((jedaSaudaraSampai - Date.now()) / 1000);
           if (sisa <= 0) {
             clearInterval(timerJedaSaudara);
             if ($('#pelapis-pesan')) $('#pelapis-pesan').textContent = 'Silakan coba ketik kembali dengan tenang.';
-            if ($('#btn-cek-saudara')) $('#btn-cek-saudara').disabled = false;
+            if (btn) btn.disabled = false;
             return;
           }
           if ($('#pelapis-pesan')) $('#pelapis-pesan').textContent = `Terlalu banyak percobaan keliru. Tunggu ${sisa} detik lalu coba lagi.`;
-          if ($('#btn-cek-saudara')) $('#btn-cek-saudara').disabled = true;
+          if (btn) btn.disabled = true;
         };
         perbaruiJeda();
         timerJedaSaudara = setInterval(perbaruiJeda, 1000);
-      } else if ($('#pelapis-pesan')) {
-        $('#pelapis-pesan').textContent = `Nama belum sesuai (${5 - salahSaudara} kesempatan sebelum jeda singkat).`;
+      } else {
+        if (btn) btn.disabled = false;
+        if ($('#pelapis-pesan')) {
+          $('#pelapis-pesan').textContent = hasil.sisaPercobaan !== undefined
+            ? `Nama belum sesuai (${hasil.sisaPercobaan} kesempatan sebelum jeda singkat).`
+            : 'Nama belum sesuai. Silakan coba lagi.';
+        }
       }
       $('#input-pelapis-nama')?.select();
       return;
     }
-    salahSaudara = 0;
     jedaSaudaraSampai = 0;
     clearInterval(timerJedaSaudara);
-    if ($('#btn-cek-saudara')) $('#btn-cek-saudara').disabled = false;
+    if (btn) btn.disabled = false;
     if ($('#pelapis-pesan')) $('#pelapis-pesan').textContent = '';
     if ($('#input-pelapis-nama')) $('#input-pelapis-nama').value = '';
     $('#area-pelapis-nama')?.classList.add('tersembunyi');

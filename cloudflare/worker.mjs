@@ -184,6 +184,74 @@ async function publicCatalog(env) {
   }});
 }
 
+const SAUDARA_SALT = 'mjw-kubu-2026-saudara:';
+const HASH_SAUDARA_SERVER = [
+  '4954649526e062755292d91b66c48f0b2f3e4d7e45893ae5afb43add95583b83',
+  '1d5f99c179b88f1308a30ec639501fc7c549cd541405b8881c5045483897b608',
+  '819e16a5791f59342d31afe2ec9cabf94d8597d43f19da21329992faa10374b5',
+  '9b41c6337a3e096262df47a21e14f1e92aa7f4c61d0e7de7b5f64ddbb1933a49',
+  '5a8ea4329e3e434c93839f697e718d4557924df88da141ccfe31a5b25b731fe7',
+  '048407137fb3a4246eba616e50e03cf72f91d95ab3cf4ba62c667246b7d68d84'
+];
+const saudaraBatas = { salah: 0, kunciSampai: 0, terakhir: 0 };
+
+async function sha256Hex(teks) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(teks));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function tandaSaudara(exp, env) {
+  const kunci = env.SAUDARA_SECRET || 'mjw-kubu-hmac-key-2026';
+  return sha256Hex(`${kunci}:${exp}`);
+}
+
+async function tanganiCekSaudara(payload, env, cors) {
+  const sekarang = Date.now();
+  if (sekarang < saudaraBatas.kunciSampai) {
+    const tungguDetik = Math.max(1, Math.ceil((saudaraBatas.kunciSampai - sekarang) / 1000));
+    return new Response(JSON.stringify({ cocok: false, tungguDetik, galat: `Terlalu banyak percobaan keliru. Tunggu ${tungguDetik} detik.` }), {
+      status: 429, headers: { ...JSON_HEADERS, ...cors }
+    });
+  }
+  if (sekarang - saudaraBatas.terakhir < 350) {
+    return new Response(JSON.stringify({ cocok: false, tungguDetik: 1, galat: 'Terlalu cepat. Coba sebentar lagi.' }), {
+      status: 429, headers: { ...JSON_HEADERS, ...cors }
+    });
+  }
+  saudaraBatas.terakhir = sekarang;
+
+  const nama = String(payload?.nama || '').trim().toLowerCase().replace(/\s+/g, '');
+  const hash = nama ? await sha256Hex(SAUDARA_SALT + nama) : '';
+  if (!HASH_SAUDARA_SERVER.includes(hash)) {
+    saudaraBatas.salah += 1;
+    if (saudaraBatas.salah >= 5) {
+      saudaraBatas.salah = 0;
+      saudaraBatas.kunciSampai = sekarang + 30000;
+      return new Response(JSON.stringify({ cocok: false, tungguDetik: 30, sisaPercobaan: 0, galat: 'Terlalu banyak percobaan keliru. Tunggu 30 detik.' }), {
+        status: 429, headers: { ...JSON_HEADERS, ...cors }
+      });
+    }
+    return new Response(JSON.stringify({ cocok: false, sisaPercobaan: 5 - saudaraBatas.salah, galat: 'Nama belum sesuai.' }), {
+      status: 401, headers: { ...JSON_HEADERS, ...cors }
+    });
+  }
+
+  saudaraBatas.salah = 0;
+  saudaraBatas.kunciSampai = 0;
+  const exp = sekarang + 15 * 60 * 1000;
+  const sig = await tandaSaudara(exp, env);
+  return new Response(JSON.stringify({ cocok: true, saudaraToken: `${exp}.${sig}` }), {
+    status: 200, headers: { ...JSON_HEADERS, ...cors }
+  });
+}
+
+async function verifikasiSaudaraToken(token, env) {
+  const [expStr, sig] = String(token || '').split('.');
+  const exp = Number(expStr);
+  if (!exp || !sig || Date.now() > exp) return false;
+  return sig === await tandaSaudara(exp, env);
+}
+
 async function routeRequest(request, env) {
     const url = new URL(request.url);
     const cors = corsHeaders(request, env);
@@ -209,6 +277,17 @@ async function routeRequest(request, env) {
       return new Response(JSON.stringify({ galat: 'Permintaan tidak terbaca' }), {
         status: 400, headers: { ...JSON_HEADERS, ...cors }
       });
+    }
+    if (payload?.aksi === 'cekSaudara') {
+      return tanganiCekSaudara(payload, env, cors);
+    }
+    if (payload?.aksi === 'masuk' && env.REQUIRE_SAUDARA_TOKEN === 'true') {
+      const sah = await verifikasiSaudaraToken(payload.saudaraToken, env);
+      if (!sah) {
+        return new Response(JSON.stringify({ galat: 'Verifikasi nama saudara diperlukan terlebih dahulu.' }), {
+          status: 403, headers: { ...JSON_HEADERS, ...cors }
+        });
+      }
     }
     const store = d1Store(env.DB);
     const migration = await migrasikanSidikLama(payload, env, store);

@@ -283,3 +283,31 @@ test('cadangan harian dibuat satu kali dan dapat didaftarkan', async () => {
   assert.equal(body(hasil).daftar.length, 1);
   assert.equal(body(hasil).daftar[0].jumlahBarang, 1);
 });
+
+test('verifikasi nama saudara di server menghasilkan token dan menolak PIN tanpa token', async () => {
+  const envKetat = { ...env, DB: new FakeD1(), REQUIRE_SAUDARA_TOKEN: 'true' };
+  const tanpaToken = await worker.fetch(new Request('https://api.test/kasir', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Origin: 'https://manjadda.pages.dev' },
+    body: JSON.stringify({ aksi: 'masuk', petugasId: 'p1', pin: '' })
+  }), envKetat);
+  assert.equal(tanpaToken.status, 403);
+
+  const salah = await worker.fetch(new Request('https://api.test/kasir', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Origin: 'https://manjadda.pages.dev' },
+    body: JSON.stringify({ aksi: 'cekSaudara', nama: 'bukan-saudara' })
+  }), envKetat);
+  assert.equal(salah.status, 401);
+
+  await new Promise(r => setTimeout(r, 380));
+  const benar = await worker.fetch(new Request('https://api.test/kasir', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Origin: 'https://manjadda.pages.dev' },
+    body: JSON.stringify({ aksi: 'cekSaudara', nama: 'Ali Munar' })
+  }), envKetat);
+  assert.equal(benar.status, 200);
+  const isi = await benar.json();
+  assert.equal(isi.cocok, true);
+  assert.ok(isi.saudaraToken);
+});

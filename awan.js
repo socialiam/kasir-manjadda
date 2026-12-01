@@ -513,9 +513,24 @@ let awanSimpanLokalSaja = () => {};
      true   PIN benar menurut server
      false  PIN salah menurut server
      null   server tidak terjangkau; silakan periksa di perangkat sendiri */
+let awanSaudaraToken = '';
+
+async function awanCekSaudara(nama) {
+  const r = await awanPanggil({ aksi: 'cekSaudara', nama });
+  if (r.kode === 0) return { offline: true };
+  if (r.kode === 200 && r.isi?.cocok) {
+    awanSaudaraToken = r.isi.saudaraToken || '';
+    return { cocok: true };
+  }
+  if (r.kode === 429) {
+    return { cocok: false, tungguDetik: r.isi?.tungguDetik || 30 };
+  }
+  return { cocok: false, sisaPercobaan: r.isi?.sisaPercobaan };
+}
+
 async function awanMasuk(petugas, pin) {
   if (!awan.tersedia) return null;
-  const r = await awanPanggil({ aksi: 'masuk', petugasId: petugas.id, pin });
+  const r = await awanPanggil({ aksi: 'masuk', petugasId: petugas.id, pin, saudaraToken: awanSaudaraToken });
   if (r.kode === 0) return null;                       // tidak ada sinyal
   if (r.kode === 200) {
     awan.token = r.isi.token;
