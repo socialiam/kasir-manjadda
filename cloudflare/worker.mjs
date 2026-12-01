@@ -196,7 +196,13 @@ const HASH_SAUDARA_SERVER = [
 const KAMPUNG_SALT = 'mjw-kubu-2026-kampung:';
 const HASH_KAMPUNG_SERVER = [
   '30ada0d91f59c1cc8131de2101fbc56824ad6096136647fd1906b78362a96301',
-  '21021c178e035ad97112ae5d8b1abce2d8261dde5ee74ba2ee879ebf44711b65'
+  '07a068f062fb0ba506b761f6a5b2c8927e3cdc33f206f0c76ebbbeebb9f26200',
+  'f22e5bb2db572a9062fdfcb5c1ef839a6df4d16a6e914c6530748a15b71c2bed',
+  'b422a5cd731a298013c57793f25e893e858ee8a5731b19123b28ff98f5da21ad',
+  'ef95beb58de414859db468993f64770275602d88ab80f3ab309f0d5e3bb46de2',
+  '260eafa68d98a1310b3162382d57e3977c39d0ad231153cdc0a2d0ec112a3208',
+  '21021c178e035ad97112ae5d8b1abce2d8261dde5ee74ba2ee879ebf44711b65',
+  'eaffe8db17f3d3581690541984f23b70669f2cea89950a4b21daa9fcc6dd0df6'
 ];
 const saudaraBatas = { salah: 0, kunciSampai: 0, terakhir: 0 };
 const kampungBatas = { salah: 0, kunciSampai: 0, terakhir: 0 };
