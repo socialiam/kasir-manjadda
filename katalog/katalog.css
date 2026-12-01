@@ -26,29 +26,30 @@
 .tanya-atas.tersembunyi{display:none}
 .kontak-atas{color:var(--hijau);font-weight:750;font-size:13px;text-decoration:none;padding:7px 12px;border-radius:999px;border:1px solid var(--garis);background:#fff;white-space:nowrap}
 .kontak-atas:hover{border-color:var(--hijau);background:#f3faf7}
-.hero-carousel{margin:18px 0 18px;border-radius:22px;background:linear-gradient(135deg,#112624 0%,#1a3c37 52%,#224a44 100%);color:#fff;box-shadow:0 18px 46px rgba(13,34,31,.16);overflow:hidden;position:relative;border:1px solid rgba(255,255,255,.08)}
+.hero-carousel{margin:14px 0 16px;border-radius:18px;background:linear-gradient(135deg,#112624 0%,#1a3c37 52%,#224a44 100%);color:#fff;box-shadow:0 14px 36px rgba(13,34,31,.14);overflow:hidden;position:relative;border:1px solid rgba(255,255,255,.08)}
 .hero-slides{position:relative}
-.hero-slide{display:none;grid-template-columns:1.45fr 1fr;gap:28px;padding:30px 32px 24px;align-items:center}
+.hero-slide{display:none;grid-template-columns:1.5fr 1fr;gap:24px;padding:22px 28px 14px;align-items:center}
 .hero-slide.aktif{display:grid}
-.hero-slide h2{font-size:clamp(26px,4.2vw,44px);line-height:1.08;margin:12px 0;font-weight:850;letter-spacing:-.01em}
+.hero-slide h2{font-size:clamp(22px,3.4vw,36px);line-height:1.12;margin:8px 0 6px;font-weight:850;letter-spacing:-.01em}
 .hero-slide h2 em{font-style:normal;color:#f4cb66}
-.hero-kiri p{max-width:620px;color:#d6ebe6;margin:0;font-size:14.5px;line-height:1.55}
-.hero-cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
-.tombol-hero{background:linear-gradient(135deg,#f4cb66,#e5b342);color:#261b00;font-weight:850;text-decoration:none;padding:11px 18px;border-radius:12px;font-size:13.5px;box-shadow:0 6px 18px rgba(244,203,102,.25)}
-.hero-nav{display:flex;align-items:center;justify-content:space-between;padding:0 28px 18px;gap:12px}
-.hero-nav button{width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#fff;font-size:19px;line-height:1;cursor:pointer}
+.hero-kiri p{max-width:600px;color:#d6ebe6;margin:0;font-size:13.5px;line-height:1.45}
+.tombol-hero{display:inline-flex;align-items:center;background:linear-gradient(135deg,#f4cb66,#e5b342);color:#261b00;font-weight:850;text-decoration:none;padding:9px 15px;border-radius:10px;font-size:13px;box-shadow:0 4px 14px rgba(244,203,102,.25)}
+.hero-nav{display:flex;align-items:center;justify-content:space-between;padding:4px 28px 14px;gap:12px}
+.hero-nav-kanan{display:flex;align-items:center;gap:8px}
+.hero-nav button{width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#fff;font-size:17px;line-height:1;cursor:pointer}
 .hero-nav button:hover{background:rgba(255,255,255,.2)}
-.hero-dots{display:flex;gap:6px;align-items:center}
-.hero-dots button{width:8px;height:8px;padding:0;border:0;border-radius:999px;background:rgba(255,255,255,.32);cursor:pointer}
-.hero-dots button.aktif{width:24px;background:#f4cb66}
+.hero-dots{display:flex;gap:5px;align-items:center}
+.hero-dots button{width:7px;height:7px;padding:0;border:0;border-radius:999px;background:rgba(255,255,255,.32);cursor:pointer}
+.hero-dots button.aktif{width:20px;background:#f4cb66}
+.galeri-sub{margin:4px 0 0;font-size:12px;color:var(--lemah);line-height:1.4}
 
 .layanan-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:6px 0 18px}
 .layanan-item{background:#fff;border:1px solid var(--garis);border-radius:12px;padding:11px 13px;display:flex;flex-direction:column;gap:2px}
 .layanan-item b{font-size:13px;color:var(--hijau)}
 .layanan-item span{font-size:11.5px;color:var(--lemah)}
 .footer-dua-kolom{grid-template-columns:1.2fr 1fr}
-@media(max-width:900px){.hero-slide{grid-template-columns:1fr;padding:22px 20px 14px}.hero-nav{padding:0 20px 14px}}
-@media(max-width:650px){.layanan-strip{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.layanan-item{padding:10px 11px}.hero-slide h2{font-size:25px}}
+@media(max-width:900px){.hero-slide{grid-template-columns:1fr;padding:16px 16px 10px}.hero-nav{padding:4px 16px 12px}}
+@media(max-width:650px){.layanan-strip{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.layanan-item{padding:10px 11px}.hero-carousel{margin:10px 0 12px;border-radius:15px}.hero-slide{padding:14px 14px 8px}.hero-slide h2{font-size:19px;margin:6px 0 4px}.hero-kiri p{font-size:12px;line-height:1.35}.hero-nav{padding:2px 14px 12px}.tombol-hero{padding:7px 12px;font-size:12px}}
 
 .titip-pesan{margin:12px 0 24px;padding:22px;border-radius:18px;background:linear-gradient(135deg,#fff,#f2faf6);border:1px solid #cce3da;box-shadow:0 8px 24px rgba(15,55,45,.05)}
 .titip-kepala h3{margin:4px 0 6px;font-size:20px;color:var(--tinta)}
