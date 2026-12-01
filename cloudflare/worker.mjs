@@ -170,8 +170,8 @@ async function publicCatalog(env) {
       nama: String(data.toko?.nama || 'Toko Man Jadda Wajada Kubu'),
       alamat: String(data.toko?.alamat || ''),
       whatsapp: String(data.toko?.whatsapp || data.toko?.telepon || ''),
-      facebook: String(data.toko?.facebook || ''),
-      jamBuka: String(data.toko?.jamBuka || ''),
+      facebook: String(data.toko?.facebook || 'https://facebook.com/tokopecahbelahkubu/'),
+      jamBuka: String(data.toko?.jamBuka || 'Setiap hari, 08.00–21.00'),
       peta: String(data.toko?.peta || '')
     },
     barang,

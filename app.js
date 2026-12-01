@@ -116,7 +116,7 @@ const KUNCI_SIMPAN = 'kasirToko.v1';
    benar-benar yang terbaru: angkanya terlihat di layar Pengaturan paling bawah.
    Kalau angka di layar tidak sama dengan yang disebutkan, berarti browser masih
    memakai simpanan lama dan perlu dimuat ulang dengan Ctrl+Shift+R. */
-const VERSI_APLIKASI = '30 November 2026 - pembaruan 48 (pengelolaan katalog publik)';
+const VERSI_APLIKASI = '1 Desember 2026 - pembaruan 49 (profil katalog tersinkron)';
 
 /** Isi awal saat aplikasi pertama kali dibuka. Semua bisa diubah dari dalam aplikasi. */
 function dataAwal() {
@@ -138,7 +138,8 @@ function dataAwal() {
       nama: 'Toko Man Jadda Wajada Kubu', jenis: 'Toko Pecah Belah',
       alamat: 'Jln. Jend Sudirman, Pasar Pelita Kubu', telepon: '0813-7189-7171',
       whatsapp: '0813-7189-7171',
-      facebook: 'https://facebook.com/tokopecahbelahkubu/', jamBuka: '', peta: '',
+      facebook: 'https://facebook.com/tokopecahbelahkubu/',
+      jamBuka: 'Setiap hari, 08.00–21.00', peta: '',
       catatanStruk: 'Terima kasih sudah berbelanja', tema: 'terang',
       urutBarang: 'nama-az'
     },
@@ -219,8 +220,14 @@ function lengkapi(data) {
      dan hitungan penyimpanan tidak memuat sampah yang tidak dipakai. */
   ['katalogOtomatis', 'katalogTerbitPada', 'katalogJumlah', 'katalogSidik',
     'katalogLewatBerkas', 'kodeTerbit', 'wilayahAntar', 'catatanAntar',
-    'slogan', 'bukaJam', 'tutupJam', 'hariLibur', 'jamBuka', 'promo',
+    'slogan', 'bukaJam', 'tutupJam', 'hariLibur', 'promo',
     'petaTautan', 'sejakTahun'].forEach(mati => { delete hasil.toko[mati]; });
+  if (!String(hasil.toko.facebook || '').trim()) {
+    hasil.toko.facebook = 'https://facebook.com/tokopecahbelahkubu/';
+  }
+  if (!String(hasil.toko.jamBuka || '').trim()) {
+    hasil.toko.jamBuka = 'Setiap hari, 08.00–21.00';
+  }
   delete hasil.pelanggan;
   hasil.petugas.forEach(p => {
     p.id ??= idBaru();

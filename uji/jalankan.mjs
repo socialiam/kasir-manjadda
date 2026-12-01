@@ -7,7 +7,7 @@ import worker, { KasirCoordinator } from '../cloudflare/worker.mjs';
 const env = {
   KASIR_RAHASIA: 'rahasia-pengujian-minimal-24-karakter',
   KASIR_KUNCI_PASANG: 'kunci-pasang-uji',
-  ALLOWED_ORIGINS: 'https://kasir-manjadda.netlify.app',
+  ALLOWED_ORIGINS: 'https://kasir-manjadda.netlify.app,https://manjadda.pages.dev',
   MIGRATION_ENABLED: 'true',
   MIGRATION_SECRET: 'rahasia-migrasi-uji',
   PIN_CHANGE_ENABLED: 'false'
@@ -102,6 +102,12 @@ test('Worker menolak origin asing dan impor tidak menimpa data', async () => {
   assert.equal(response.status, 200);
   assert.equal(response.headers.get('Access-Control-Allow-Origin'), 'https://kasir-manjadda.netlify.app');
 
+  response = await worker.fetch(new Request('https://uji.workers.dev/', {
+    method: 'OPTIONS', headers: { Origin: 'https://manjadda.pages.dev' }
+  }), cf);
+  assert.equal(response.status, 204);
+  assert.equal(response.headers.get('Access-Control-Allow-Origin'), 'https://manjadda.pages.dev');
+
   response = await worker.fetch(request('https://jahat.example', { data }), cf);
   assert.equal(response.status, 409);
   assert.equal(response.headers.get('Access-Control-Allow-Origin'), null);
@@ -130,6 +136,8 @@ test('katalog publik hanya mengirim bidang aman dan barang yang dipilih', async 
   assert.equal(katalog.barang.length, 1);
   assert.equal(katalog.barang[0].nama, 'Baskom');
   assert.equal(katalog.barang[0].tersedia, true);
+  assert.equal(katalog.toko.facebook, 'https://facebook.com/tokopecahbelahkubu/');
+  assert.equal(katalog.toko.jamBuka, 'Setiap hari, 08.00–21.00');
   const teks = JSON.stringify(katalog);
   assert.doesNotMatch(teks, /hargaBeli|supplier|petugas|transaksi|rahasia-pin|Barang Internal/);
 });
