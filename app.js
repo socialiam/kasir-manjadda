@@ -1466,6 +1466,7 @@ function gambarPilihanBarang() {
       <span class="lemah kecil">Menampilkan <b>${angka(mulaiIdx + 1)}–${angka(mulaiIdx + tampil.length)}</b> dari <b>${angka(totalItem)}</b> barang</span>
       <div class="paginasi-aksi">
         <select id="pilih-per-hal-jual" class="input kecil" aria-label="Jumlah barang per halaman">
+          <option value="10" ${perHalamanJual === 10 ? 'selected' : ''}>10 / hal</option>
           <option value="25" ${perHalamanJual === 25 ? 'selected' : ''}>25 / hal</option>
           <option value="50" ${perHalamanJual === 50 ? 'selected' : ''}>50 / hal</option>
           <option value="100" ${perHalamanJual === 100 ? 'selected' : ''}>100 / hal</option>
@@ -3208,14 +3209,50 @@ function ringkasanKatalog() {
   return { aktif, tayang, teks };
 }
 
+let halamanKatalogAdmin = 1;
+let perHalamanKatalogAdmin = 25;
+
 function gambarAturKatalog() {
   const { aktif, tayang, teks } = ringkasanKatalog();
   const hasil = barangKatalogTersaring();
+  const total = hasil.length;
+  const ukuran = perHalamanKatalogAdmin > 0 ? perHalamanKatalogAdmin : Math.max(1, total);
+  const totalHal = Math.max(1, Math.ceil(total / ukuran));
+  if (halamanKatalogAdmin > totalHal) halamanKatalogAdmin = totalHal;
+  if (halamanKatalogAdmin < 1) halamanKatalogAdmin = 1;
+  const mulaiIdx = (halamanKatalogAdmin - 1) * ukuran;
+  const tampil = perHalamanKatalogAdmin > 0 ? hasil.slice(mulaiIdx, mulaiIdx + ukuran) : hasil;
+
   $('#ringkas-katalog-admin').innerHTML = `${teks}<br><span class="lemah">${angka(aktif.length - tayang.length)} belum dipajang.</span>`;
-  $('#daftar-katalog-admin').innerHTML = hasil.slice(0, 200).map(b => {
+
+  const kontrolAtas = total ? `<div class="paginasi-kasir" style="margin-bottom:10px">
+    <span class="lemah kecil">Menampilkan <b>${angka(mulaiIdx + 1)}–${angka(mulaiIdx + tampil.length)}</b> dari <b>${angka(total)}</b> barang</span>
+    <div class="paginasi-aksi">
+      <select id="katalog-admin-per-hal" class="input kecil" aria-label="Jumlah barang per halaman">
+        <option value="10" ${perHalamanKatalogAdmin === 10 ? 'selected' : ''}>10 / hal</option>
+        <option value="25" ${perHalamanKatalogAdmin === 25 ? 'selected' : ''}>25 / hal</option>
+        <option value="50" ${perHalamanKatalogAdmin === 50 ? 'selected' : ''}>50 / hal</option>
+        <option value="100" ${perHalamanKatalogAdmin === 100 ? 'selected' : ''}>100 / hal</option>
+        <option value="0" ${perHalamanKatalogAdmin === 0 ? 'selected' : ''}>Semua (${angka(total)})</option>
+      </select>
+      ${totalHal > 1 ? `
+        <button type="button" class="tombol tombol-netral kecil" data-kadmin-hal="${halamanKatalogAdmin - 1}" ${halamanKatalogAdmin <= 1 ? 'disabled' : ''}>&lsaquo;</button>
+        <span class="kecil">Hal ${halamanKatalogAdmin}/${totalHal}</span>
+        <button type="button" class="tombol tombol-netral kecil" data-kadmin-hal="${halamanKatalogAdmin + 1}" ${halamanKatalogAdmin >= totalHal ? 'disabled' : ''}>&rsaquo;</button>
+      ` : ''}
+    </div>
+  </div>` : '';
+
+  const kontrolBawah = totalHal > 1 ? `<div class="paginasi-bawah">
+    <button type="button" class="tombol tombol-netral kecil" data-kadmin-hal="${halamanKatalogAdmin - 1}" ${halamanKatalogAdmin <= 1 ? 'disabled' : ''}>&larr; Sebelumnya</button>
+    <span class="kecil lemah">Halaman ${halamanKatalogAdmin} dari ${totalHal}</span>
+    <button type="button" class="tombol tombol-netral kecil" data-kadmin-hal="${halamanKatalogAdmin + 1}" ${halamanKatalogAdmin >= totalHal ? 'disabled' : ''}>Berikutnya &rarr;</button>
+  </div>` : '';
+
+  $('#daftar-katalog-admin').innerHTML = kontrolAtas + tampil.map(b => {
     const tidakDijual = b.statusBarang === 'tidak-dijual';
     const tersedia = b.stokDiperiksa && b.stok > 0;
-    const mode = b.hargaPublikMode === 'tanya' ? 'Tanyakan harga'
+    const mode = (!b.hargaPublikMode || b.hargaPublikMode === 'tanya') ? 'Tanyakan harga'
       : `${b.hargaPublikMode === 'mulai' ? 'Mulai ' : ''}${rupiah(b.hargaPublik || b.hargaJual || 0)}`;
     const fotoHtml = b.gambar && (/^data:image\//i.test(b.gambar) || /^https?:\/\//i.test(b.gambar))
       ? `<img src="${aman(b.gambar)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:8px">`
@@ -3232,13 +3269,9 @@ function gambarAturKatalog() {
       </label>
       <button class="tombol tombol-netral kecil" data-edit-katalog="${b.id}">Atur tampilan</button>
     </article>`;
-  }).join('');
-  $('#katalog-admin-kosong').classList.toggle('tersembunyi', hasil.length > 0);
-  $('#katalog-admin-kosong').textContent = hasil.length ? '' : 'Tidak ada barang yang cocok.';
-  if (hasil.length > 200) {
-    $('#katalog-admin-kosong').classList.remove('tersembunyi');
-    $('#katalog-admin-kosong').textContent = `Menampilkan 200 dari ${angka(hasil.length)} barang. Ketik nama barang agar hasil lebih khusus.`;
-  }
+  }).join('') + kontrolBawah;
+  $('#katalog-admin-kosong').classList.toggle('tersembunyi', total > 0);
+  $('#katalog-admin-kosong').textContent = total ? '' : 'Tidak ada barang yang cocok.';
 }
 
 function ubahTayangKatalog(id, tayang) {
@@ -3825,15 +3858,27 @@ function pasangPendengar() {
   });
 
   /* --- katalog publik: area pengelolaan khusus, terpisah dari stok --- */
-  $('#cari-katalog-admin').addEventListener('input', gambarAturKatalog);
-  $('#saring-katalog-admin').addEventListener('change', gambarAturKatalog);
+  $('#cari-katalog-admin').addEventListener('input', () => { halamanKatalogAdmin = 1; gambarAturKatalog(); });
+  $('#saring-katalog-admin').addEventListener('change', () => { halamanKatalogAdmin = 1; gambarAturKatalog(); });
   $('#btn-tampilkan-hasil-katalog').onclick = () => ubahHasilKatalog(true);
   $('#btn-sembunyikan-hasil-katalog').onclick = () => ubahHasilKatalog(false);
   $('#daftar-katalog-admin').addEventListener('change', e => {
+    if (e.target.id === 'katalog-admin-per-hal') {
+      perHalamanKatalogAdmin = Number(e.target.value);
+      halamanKatalogAdmin = 1;
+      gambarAturKatalog();
+      return;
+    }
     const saklar = e.target.closest('[data-tayang-katalog]');
     if (saklar) ubahTayangKatalog(saklar.dataset.tayangKatalog, saklar.checked);
   });
   $('#daftar-katalog-admin').addEventListener('click', e => {
+    const hal = e.target.closest('[data-kadmin-hal]');
+    if (hal && !hal.disabled) {
+      halamanKatalogAdmin = Number(hal.dataset.kadminHal || 1);
+      gambarAturKatalog();
+      return;
+    }
     const edit = e.target.closest('[data-edit-katalog]');
     if (edit) formTampilanKatalog(edit.dataset.editKatalog);
   });

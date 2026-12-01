@@ -167,6 +167,7 @@
       <span class="lemah kecil">Menampilkan <b>${K.angka(mulaiIdx + 1)}–${K.angka(mulaiIdx + tampil.length)}</b> dari <b>${K.angka(total)}</b> barang</span>
       <div class="paginasi-aksi">
         <select id="kulakan-per-hal" class="input kecil" aria-label="Jumlah barang per halaman">
+          <option value="10" ${perHalamanSaran === 10 ? 'selected' : ''}>10 / hal</option>
           <option value="25" ${perHalamanSaran === 25 ? 'selected' : ''}>25 / hal</option>
           <option value="50" ${perHalamanSaran === 50 ? 'selected' : ''}>50 / hal</option>
           <option value="100" ${perHalamanSaran === 100 ? 'selected' : ''}>100 / hal</option>
