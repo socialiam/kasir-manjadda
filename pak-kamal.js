@@ -60,6 +60,18 @@
   }
 
   /* --- 2. DAFTAR BELANJA KULAKAN (KHUSUS PERJALANAN KE DURI) --- */
+  function petaTerjual30Hari(db) {
+    const batas = Date.now() - 30 * 86400000;
+    const peta = new Map();
+    for (const t of (db.transaksi || [])) {
+      if (t.batal || new Date(t.waktu).getTime() < batas) continue;
+      for (const i of (t.item || [])) {
+        peta.set(i.idBarang, (peta.get(i.idBarang) || 0) + (i.jumlah || 0));
+      }
+    }
+    return peta;
+  }
+
   function daftarItemKulakan() {
     const K = api();
     if (!K) return [];
@@ -67,6 +79,7 @@
     const state = bacaKulakan();
     const manualIds = Array.isArray(state.manualIds) ? state.manualIds : [];
     const entries = state.entries || {};
+    const larisMap = petaTerjual30Hari(db);
     const hasil = [];
     const sudah = new Set();
 
@@ -78,6 +91,7 @@
       if (sudah.has(b.id)) continue;
       sudah.add(b.id);
       const saved = entries[b.id] || {};
+      const terjual30 = larisMap.get(b.id) || 0;
       hasil.push({
         id: b.id,
         nama: K.namaLengkap(b),
@@ -85,6 +99,7 @@
         satuan: b.satuan || 'pcs',
         supplier: b.supplier || '',
         hargaBeli: b.hargaBeli || 0,
+        terjual30,
         menipis,
         manual: dipilih,
         dicentang: Boolean(saved.dicentang),
@@ -93,7 +108,12 @@
         totalBayar: Number(saved.totalBayar || 0)
       });
     }
-    return hasil.sort((a, b) => a.stok - b.stok || a.nama.localeCompare(b.nama, 'id'));
+    return hasil.sort((a, b) =>
+      (a.stok <= 0 ? 0 : 1) - (b.stok <= 0 ? 0 : 1)
+      || (b.terjual30 - a.terjual30)
+      || (a.stok - b.stok)
+      || a.nama.localeCompare(b.nama, 'id')
+    );
   }
 
   function isiDropdownKulakan() {
@@ -143,7 +163,7 @@
         <input type="checkbox" class="kulakan-cek" data-kcek="${it.id}" ${it.dicentang ? 'checked' : ''} aria-label="Sudah dibeli">
         <div>
           <div class="kulakan-judul">
-            <b>${K.aman(it.nama)}</b>
+            <b>${K.aman(it.nama)} ${it.stok <= 0 ? '<span class="lencana lencana-bahaya">HABIS</span>' : ''} ${it.terjual30 > 0 ? `<span class="lencana lencana-baik">Laris ${K.angka(it.terjual30)}/bln</span>` : ''}</b>
             <small class="lemah">Sisa: <b>${K.angka(it.stok)}</b> ${K.aman(it.satuan)} ${it.supplier ? '· ' + K.aman(it.supplier) : ''}</small>
           </div>
           <div class="kulakan-kontrol">

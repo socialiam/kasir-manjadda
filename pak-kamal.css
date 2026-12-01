@@ -71,3 +71,32 @@
 }
 .pemberitahuan-domain b { display: block; font-size: 14px; }
 .pemberitahuan-domain small { display: block; opacity: .82; }
+
+.asisten-beranda {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  border-left: 4px solid #0284c7;
+}
+.daftar-kasir-cepat {
+  display: flex; flex-direction: column; gap: 6px; grid-column: 1 / -1;
+}
+.baris-kasir-cepat {
+  display: grid; grid-template-columns: 1fr auto auto; gap: 10px; align-items: center;
+  padding: 10px 12px; border-radius: 10px; border: 1px solid var(--garis, #e2e8f0);
+  background: var(--kartu, #fff);
+}
+.baris-kasir-cepat.belum-siap { opacity: .82; background: var(--permukaan-lembut, rgba(0, 0, 0, .02)); }
+.kasir-info b { display: block; font-size: 14px; line-height: 1.3; }
+.kasir-info small { display: block; font-size: 12px; opacity: .68; }
+.kasir-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; text-align: right; }
+.stok-pil {
+  font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px;
+}
+.stok-pil.aman { background: #dcfce7; color: #15803d; }
+.stok-pil.menipis { background: #fef3c7; color: #b45309; }
+.stok-pil.habis { background: #fee2e2; color: #b91c1c; }
+.harga-pil { font-size: 13px; font-weight: 700; }
+@media (max-width: 560px) {
+  .baris-kasir-cepat { grid-template-columns: 1fr auto; }
+  .kasir-meta { grid-column: 1 / 2; flex-direction: row; align-items: center; gap: 8px; }
+  .kasir-aksi { grid-row: 1 / 3; grid-column: 2; }
+}

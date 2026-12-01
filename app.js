@@ -1269,33 +1269,57 @@ function gambarBeranda() {
   const menipis = barangMenipis();
   const belumDihitung = barangBelumDihitung();
   const aktif = barangAktif();
+  const stokAman = aktif.filter(b => b.stokDiperiksa && b.stok > (b.stokMinimum ?? 5));
+  const siapJual = aktif.filter(b => b.stok > 0 && b.hargaJual > 0);
   gambarSapaan(pemilik, trxHariIni, omzet, menipis);
 
+  // Hitung barang laris 30 hari terakhir untuk asisten belanja Pak Kamal
+  const batas30 = Date.now() - 30 * 86400000;
+  const terjual30 = new Map();
+  db.transaksi.forEach(t => {
+    if (t.batal || new Date(t.waktu).getTime() < batas30) return;
+    (t.item || []).forEach(i => {
+      terjual30.set(i.idBarang, (terjual30.get(i.idBarang) || 0) + (i.jumlah || 0));
+    });
+  });
+  const topLaris = [...terjual30.entries()]
+    .map(([id, qty]) => ({ b: cariBarang(id), qty }))
+    .filter(x => x.b && x.b.statusBarang !== 'tidak-dijual')
+    .sort((a, b) => b.qty - a.qty)
+    .slice(0, 5);
+
+  const semuaBelumDihitung = aktif.length > 0 && belumDihitung.length === aktif.length;
   $('#ringkas-beranda').innerHTML = `
-    <div class="ringkas"><div class="label">Barang Aktif</div><div class="nilai">${angka(aktif.length)}</div></div>
-    <div class="ringkas klik" data-buka="layar-stok-opname"><div class="label">Belum Dihitung</div>
-      <div class="nilai ${belumDihitung.length ? 'jingga' : ''}">${angka(belumDihitung.length)} barang</div></div>
-    <div class="ringkas"><div class="label">Penjualan Hari Ini</div>
-      <div class="nilai hijau">${rupiah(omzet)}</div></div>
-    <div class="ringkas klik" data-buka-menipis><div class="label">Stok Menipis</div>
-      <div class="nilai ${menipis.length ? 'jingga' : ''}">${angka(menipis.length)} barang</div></div>`;
+    <div class="ringkas klik" data-buka="layar-barang"><div class="label">Total Barang</div>
+      <div class="nilai">${angka(aktif.length)}</div>
+      <div class="kecil lemah">${angka(siapJual.length)} siap dijual</div></div>
+    <div class="ringkas klik" data-buka="layar-kulakan"><div class="label">Perlu Beli (Duri)</div>
+      <div class="nilai ${menipis.length ? 'jingga' : ''}">${semuaBelumDihitung ? 'Belum terdata' : angka(menipis.length) + ' barang'}</div></div>
+    <div class="ringkas klik" data-buka="layar-laporan"><div class="label">Penjualan Hari Ini</div>
+      <div class="nilai hijau">${rupiah(omzet)}</div>
+      ${pemilik ? `<div class="kecil lemah">Untung: ${rupiah(laba)}</div>` : ''}</div>
+    <div class="ringkas klik" data-buka="layar-stok-opname"><div class="label">Stok Aman / Belum Hitung</div>
+      <div class="nilai">${angka(stokAman.length)} aman</div>
+      <div class="kecil ${belumDihitung.length ? 'jingga' : 'lemah'}">${angka(belumDihitung.length)} belum dihitung</div></div>`;
 
   const catatan = [];
   if (menipis.length) {
-    catatan.push(`<div class="kartu"><b>Perlu belanja:</b> ${
-      menipis.slice(0, 6).map(b => `${aman(b.nama)} <span class="lencana lencana-peringatan">sisa ${b.stok}</span>`).join(', ')
-    }${menipis.length > 6 ? ', dan lainnya' : ''}.</div>`);
+    const habis = menipis.filter(b => b.stok <= 0).length;
+    catatan.push(`<div class="kartu asisten-beranda">
+      <div><b>Asisten Kulakan ke Duri:</b> ${angka(menipis.length)} barang perlu dibeli${habis ? ` (${angka(habis)} sudah habis)` : ''}:
+        ${menipis.slice(0, 5).map(b => `${aman(namaLengkap(b))} <span class="lencana lencana-peringatan">sisa ${b.stok}</span>`).join(', ')}${menipis.length > 5 ? ', dan lainnya' : ''}.</div>
+      <button class="tombol tombol-utama kecil" data-buka="layar-kulakan">Buka Daftar Belanja &rarr;</button>
+    </div>`);
+  }
+  if (topLaris.length) {
+    catatan.push(`<div class="kartu"><b>Barang Paling Laris (30 hari):</b> ${
+      topLaris.map(x => `${aman(namaLengkap(x.b))} <span class="lencana lencana-baik">terjual ${angka(x.qty)}</span>`).join(', ')
+    }.</div>`);
   }
   if (belumDihitung.length) {
-    catatan.push(`<div class="kartu pemberitahuan-opname"><b>${angka(belumDihitung.length)} barang belum pernah dihitung.</b>
-      <span>Periksa bertahap lewat <button class="tautan-tombol" data-buka="layar-stok-opname">Hitung Stok</button>;
-      barang ini tidak dimasukkan ke daftar belanja sebelum diperiksa.</span></div>`);
-  }
-  const perluCadangan = pemilik && db.transaksi.length > 0 && (!db.terakhirCadangan ||
-    (Date.now() - new Date(db.terakhirCadangan).getTime()) > 7 * 86400000);
-  if (perluCadangan) {
-    catatan.push(`<div class="kartu"><b>Ingat:</b> data hanya tersimpan di browser laptop ini.
-      Buka <b>Pengaturan &rarr; Unduh Cadangan</b> supaya catatan toko aman.</div>`);
+    catatan.push(`<div class="kartu pemberitahuan-opname"><b>${angka(belumDihitung.length)} barang belum diisi stok &amp; harganya.</b>
+      <span>Pak Kamal bisa mengisi bertahap lewat <button class="tautan-tombol" data-buka="layar-barang">Stok &amp; Harga Barang</button>,
+      <button class="tautan-tombol" data-buka="layar-stok-opname">Hitung Stok</button>, atau langsung dari layar <b>Kasir</b> saat barang ditanyakan pembeli.</span></div>`);
   }
   $('#catatan-beranda').innerHTML = catatan.join('');
   ringkasanKatalog();
@@ -1369,14 +1393,48 @@ function kartuKelompok(label, isi, tingkat) {
   </button>`;
 }
 
+function aturCepatBarang(idBarang) {
+  const b = cariBarang(idBarang);
+  if (!b) return;
+  bukaModal({
+    judul: 'Atur Cepat — ' + namaLengkap(b),
+    isi: `<p class="lemah">Isi stok &amp; harga langsung di sini agar barang siap dijual di kasir.</p>
+      <div class="form-grid" style="margin-top:8px">
+        <label>Stok sekarang (${aman(b.satuan || 'pcs')})
+          <input id="cepat-stok" class="input" type="number" min="0" step="1" value="${b.stok || 0}">
+        </label>
+        <label>Harga modal (Rp)
+          <input id="cepat-beli" class="input uang" type="text" inputmode="numeric" value="${b.hargaBeli > 0 ? angka(b.hargaBeli) : ''}" placeholder="Opsional">
+        </label>
+        <label>Harga jual (Rp)
+          <input id="cepat-jual" class="input uang" type="text" inputmode="numeric" value="${b.hargaJual > 0 ? angka(b.hargaJual) : ''}" placeholder="Wajib diisi">
+        </label>
+      </div>`,
+    aksi: [
+      { label: 'Batal', kelas: 'tombol-netral', saatKlik: tutupModal },
+      { label: 'Simpan', kelas: 'tombol-utama', saatKlik: () => {
+        const stok = Math.max(0, parseInt($('#cepat-stok').value, 10) || 0);
+        const beli = nilaiAngka($('#cepat-beli'));
+        const jual = nilaiAngka($('#cepat-jual'));
+        b.stok = stok;
+        b.stokDiperiksa = true;
+        if (beli > 0) b.hargaBeli = beli;
+        if (jual > 0) b.hargaJual = jual;
+        tandaiUbah(b, 'stok', 'stokDiperiksa', 'hargaBeli', 'hargaJual');
+        simpanData();
+        tutupModal();
+        gambarPilihanBarang();
+        gambarBeranda();
+        pesan(`${namaLengkap(b)} diperbarui (stok ${stok}, jual ${rupiah(b.hargaJual)}).`, 'sukses');
+      }}
+    ]
+  });
+}
+
 function gambarPilihanBarang() {
   const cari = $('#cari-barang-jual').value.trim().toLowerCase();
   const kotak = $('#grid-barang-jual');
   const jejak = $('#jejak-barang');
-
-  /* Mencari selalu melompati penelusuran. Kasir yang sudah hafal barangnya
-     tidak boleh dipaksa menekan tiga kali untuk sampai ke sana. */
-  if (cari) lupakanPenelusuran();
 
   const cocok = b => !cari
     || namaLengkap(b).toLowerCase().includes(cari)
@@ -1384,68 +1442,44 @@ function gambarPilihanBarang() {
   const sekategori = b => kategoriJual === 'Semua' || kategoriBarang(b) === kategoriJual;
   const semua = db.barang.filter(b => b.statusBarang !== 'tidak-dijual' && sekategori(b) && cocok(b));
 
-  // Angka diurutkan sebagai angka, supaya 9 CM tidak mendahului 20 CM.
-  const urut = (a, b) => String(a).localeCompare(String(b), 'id', { numeric: true });
-  const kelompokkan = (daftar, ambil) => {
-    const peta = new Map();
-    daftar.forEach(b => {
-      const kunci = ambil(b);
-      if (!peta.has(kunci)) peta.set(kunci, []);
-      peta.get(kunci).push(b);
-    });
-    return peta;
-  };
+  const urutNama = (a, b) => namaLengkap(a).localeCompare(namaLengkap(b), 'id', { numeric: true });
+  const siap = b => stokTersedia(b) > 0 && b.hargaJual > 0 ? 0 : 1;
+  const terurut = semua.slice().sort((a, b) => siap(a) - siap(b) || urutNama(a, b));
+  const batas = 60;
+  const tampil = terurut.slice(0, batas);
 
-  let kartu, jalur = '';
-
-  if (cari) {
-    kartu = semua.sort((a, b) => urut(namaLengkap(a), namaLengkap(b)))
-      .map(b => kartuBarang(b, namaLengkap(b)));
-
-  } else if (pilihNama === null) {
-    const peta = kelompokkan(semua, b => b.nama);
-    kartu = [...peta.keys()].sort(urut).map(nama => {
-      const isi = peta.get(nama);
-      // Satu isi berarti tidak ada yang perlu dipilih: langsung barangnya.
-      return isi.length === 1 ? kartuBarang(isi[0], namaLengkap(isi[0]))
-        : kartuKelompok(nama, isi, 'nama');
-    });
-
-  } else {
-    const seNama = semua.filter(b => b.nama === pilihNama);
-    const merekAda = [...new Set(seNama.map(b => b.merek || TANPA_MEREK))];
-
-    if (pilihMerek === null && merekAda.length > 1) {
-      jalur = pilihNama;
-      const peta = kelompokkan(seNama, b => b.merek || TANPA_MEREK);
-      kartu = [...peta.keys()].sort(urut).map(merek => {
-        const isi = peta.get(merek);
-        return isi.length === 1 ? kartuBarang(isi[0], namaPembeda(isi[0]))
-          : kartuKelompok(merek, isi, 'merek');
-      });
-    } else {
-      // Satu merek saja: tingkat merek dilewati, langsung ke ukurannya.
-      const isi = pilihMerek === null ? seNama
-        : seNama.filter(b => (b.merek || TANPA_MEREK) === pilihMerek);
-      jalur = [pilihNama, pilihMerek].filter(Boolean).join(' &rsaquo; ');
-      kartu = isi.sort((a, b) => urut(namaPembeda(a), namaPembeda(b)))
-        .map(b => kartuBarang(b, namaPembeda(b)));
-    }
-  }
-
-  jejak.innerHTML = jalur
-    ? `<button class="tombol tombol-netral kecil" id="btn-jejak-kembali">&larr; Kembali</button>
-       <span class="jalur">${jalur}</span>`
+  jejak.innerHTML = terurut.length
+    ? `<span class="lemah kecil">Menampilkan ${angka(tampil.length)} dari ${angka(terurut.length)} barang${terurut.length > batas ? ' (ketik nama di atas untuk menyaring lebih cepat)' : ''}</span>`
     : '';
-  jejak.classList.toggle('tersembunyi', !jalur);
+  jejak.classList.toggle('tersembunyi', !terurut.length);
 
-  kotak.innerHTML = kartu.length ? kartu.join('')
-    /* Dua keadaan yang sangat berbeda dan dulu memakai kalimat yang sama:
-       mencari lalu tidak ketemu, dan toko yang memang belum punya barang.
-       Yang kedua butuh jalan ke sana, bukan sekadar disebutkan namanya. */
-    : (db.barang.length
-      ? '<div class="kosong">Barang tidak ditemukan.<br>Coba kata lain, atau daftarkan lewat <b>Daftar Barang</b>.</div>'
-      : '');
+  if (!tampil.length) {
+    kotak.innerHTML = db.barang.length
+      ? '<div class="kosong">Barang tidak ditemukan.<br>Coba kata lain, atau daftarkan lewat <b>Stok &amp; Harga Barang</b>.</div>'
+      : '';
+  } else {
+    kotak.innerHTML = `<div class="daftar-kasir-cepat">${tampil.map(b => {
+      const sisa = stokTersedia(b);
+      const bisaJual = sisa > 0 && b.hargaJual > 0;
+      const kelasStok = sisa <= 0 ? 'habis' : (sisa <= (b.stokMinimum ?? 5) ? 'menipis' : 'aman');
+      const teksStok = sisa <= 0 ? 'Stok 0' : `Sisa ${angka(sisa)} ${aman(b.satuan || 'pcs')}`;
+      return `<div class="baris-kasir-cepat ${bisaJual ? '' : 'belum-siap'}">
+        <div class="kasir-info">
+          <b>${aman(namaLengkap(b))}</b>
+          <small>${aman(kategoriBarang(b))}${b.kode ? ' · ' + aman(b.kode) : ''}</small>
+        </div>
+        <div class="kasir-meta">
+          <span class="stok-pil ${kelasStok}">${teksStok}</span>
+          <span class="harga-pil">${b.hargaJual > 0 ? rupiah(b.hargaJual) : '<span class="belum-harga">Belum ada harga</span>'}</span>
+        </div>
+        <div class="kasir-aksi">
+          ${bisaJual
+            ? `<button type="button" class="tombol tombol-sukses kecil" data-tambah="${b.id}">+ Jual</button>`
+            : `<button type="button" class="tombol tombol-netral kecil" data-atur-cepat="${b.id}">Atur</button>`}
+        </div>
+      </div>`;
+    }).join('')}</div>`;
+  }
 
   const kosongSekali = !db.barang.length;
   const ajakan = $('#ajakan-isi-barang');
@@ -3497,14 +3531,16 @@ function pasangPendengar() {
   $('#cari-barang-jual').addEventListener('input', gambarPilihanBarang);
   $('#cari-barang-jual').addEventListener('keydown', e => {
     if (e.key !== 'Enter') return;
-    const pertama = $('#grid-barang-jual .kartu-barang:not([disabled])');
+    const pertama = $('#grid-barang-jual [data-tambah]');
     if (pertama) { tambahKeKeranjang(pertama.dataset.tambah); e.target.select(); }
-    else pesan('Tidak ada barang yang cocok.', 'peringatan');
+    else pesan('Tidak ada barang siap jual yang cocok.', 'peringatan');
   });
 
   $('#grid-barang-jual').addEventListener('click', e => {
     const tombol = e.target.closest('[data-tambah]');
     if (tombol) { tambahKeKeranjang(tombol.dataset.tambah); return; }
+    const atur = e.target.closest('[data-atur-cepat]');
+    if (atur) { aturCepatBarang(atur.dataset.aturCepat); return; }
     const bukaNama = e.target.closest('[data-buka-nama]');
     if (bukaNama) { pilihNama = bukaNama.dataset.bukaNama; pilihMerek = null; gambarPilihanBarang(); return; }
     const bukaMerek = e.target.closest('[data-buka-merek]');
