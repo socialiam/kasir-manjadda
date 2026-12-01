@@ -274,6 +274,40 @@ mulai();
   setInterval(() => { if (!jeda) tampil(idx + 1); }, 7000);
 })();
 
+(() => {
+  const pasangSelengkapnya = (wadahPemilih, teksPemilih, judulPemilih) => {
+    document.querySelectorAll(wadahPemilih).forEach(slide => {
+      const p = slide.querySelector(teksPemilih);
+      if (!p || slide.querySelector('.tombol-selengkapnya')) return;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'tombol-selengkapnya';
+      btn.textContent = 'Selengkapnya';
+      btn.addEventListener('click', () => {
+        const judul = slide.querySelector(judulPemilih)?.textContent || 'Informasi Toko';
+        $('#detail-isi').innerHTML = `<span class="eyebrow">INFORMASI TOKO</span><h2>${aman(judul)}</h2><p style="margin-top:10px">${aman(p.textContent)}</p>`;
+        $('#detail-dialog').showModal();
+      });
+      p.insertAdjacentElement('afterend', btn);
+    });
+  };
+  const segarkanTombol = () => {
+    document.querySelectorAll('.hero-slide, .galeri-slide').forEach(slide => {
+      const p = slide.querySelector('p');
+      const btn = slide.querySelector('.tombol-selengkapnya');
+      if (!p || !btn) return;
+      const terpotong = p.scrollHeight > p.clientHeight + 2;
+      btn.hidden = !terpotong;
+    });
+  };
+  pasangSelengkapnya('.hero-slide', '.hero-kiri p', 'h2');
+  pasangSelengkapnya('.galeri-slide', '.galeri-info p', 'h4');
+  const obs = new MutationObserver(segarkanTombol);
+  ['.hero-slides', '#galeri-track'].forEach(s => { const el = $(s); if (el) obs.observe(el, { attributes: true, attributeFilter: ['class'], subtree: true }); });
+  setTimeout(segarkanTombol, 80);
+  window.addEventListener('resize', segarkanTombol);
+})();
+
 $('#form-titip')?.addEventListener('submit', e => {
   e.preventDefault();
   const nama = ($('#titip-nama')?.value || '').trim();
