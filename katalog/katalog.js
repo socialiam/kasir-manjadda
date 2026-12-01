@@ -306,6 +306,18 @@ $('#detail-tutup').onclick = () => $('#detail-dialog').close();
 $('#pembayaran-tutup')?.addEventListener('click', () => $('#pembayaran-dialog')?.close());
 $('#qris-tutup')?.addEventListener('click', () => $('#qris-dialog')?.close());
 $('#btn-bayar-footer')?.addEventListener('click', () => $('#pembayaran-dialog')?.showModal());
+$('#btn-qr-wa-atas')?.addEventListener('click', () => {
+  const num = nomorWa(data?.toko?.whatsapp) || '6281371897171';
+  if ($('#qris-zoom-label')) $('#qris-zoom-label').textContent = `Scan QR WhatsApp Bpk Kamal (${num})`;
+  if ($('#qris-zoom-img')) $('#qris-zoom-img').src = 'wa-manjadda.svg';
+  if ($('#qris-unduh')) {
+    $('#qris-unduh').href = `https://wa.me/${num}`;
+    $('#qris-unduh').removeAttribute('download');
+    $('#qris-unduh').target = '_blank';
+    $('#qris-unduh').textContent = 'Buka Chat WhatsApp Langsung';
+  }
+  $('#qris-dialog')?.showModal();
+});
 document.addEventListener('click', async e => {
   const salin = e.target.closest('[data-salin-rek]');
   if (salin) {
@@ -322,7 +334,12 @@ document.addEventListener('click', async e => {
     if (!qris || !qris.gambar) return;
     if ($('#qris-zoom-label')) $('#qris-zoom-label').textContent = qris.label || 'QRIS Toko';
     if ($('#qris-zoom-img')) $('#qris-zoom-img').src = qris.gambar;
-    if ($('#qris-unduh')) $('#qris-unduh').href = qris.gambar;
+    if ($('#qris-unduh')) {
+      $('#qris-unduh').href = qris.gambar;
+      $('#qris-unduh').setAttribute('download', 'qris-toko-manjadda.jpg');
+      $('#qris-unduh').removeAttribute('target');
+      $('#qris-unduh').textContent = 'Unduh Gambar QRIS';
+    }
     $('#qris-dialog')?.showModal();
   }
 });

@@ -7,7 +7,7 @@
   <meta name="description" content="Katalog barang Toko Man Jadda Wajada Kubu. Tanyakan ketersediaan dan harga terbaik melalui WhatsApp.">
   <title>Katalog Man Jadda Wajada</title>
   <link rel="icon" href="../logo-manjadda-192.png">
-  <link rel="stylesheet" href="katalog.css?v=81">
+  <link rel="stylesheet" href="katalog.css?v=82">
 </head>
 <body>
   <header class="kepala">
@@ -29,13 +29,32 @@
         <button id="header-tanya" type="button" class="tanya-atas tersembunyi" aria-label="Lihat daftar pertanyaan">
           Daftar Tanya <b id="header-jml-tanya">0</b>
         </button>
+        <button id="btn-qr-wa-atas" type="button" class="qr-wa-atas" aria-label="Scan QR WhatsApp Bpk Kamal">
+          <img src="wa-manjadda.svg" alt="QR WA" width="22" height="22">
+          <span>Scan WA</span>
+        </button>
       </div>
     </div>
   </header>
 
   <main>
     <section id="banner-showcase" class="banner-showcase" aria-label="Spanduk Resmi Toko">
-      <div id="banner-track" class="banner-track"></div>
+      <div class="banner-showcase-grid">
+        <div class="banner-side-kiri">
+          <img src="../logo-manjadda-192.png" alt="Logo Man Jadda Wajada" width="52" height="52">
+          <span class="banner-side-pill">Grosir &amp; Eceran</span>
+          <b>Man Jadda Wajada</b>
+          <small>Lengkap, Terpercaya &amp; Bersahabat · Ps. Pelita Kubu</small>
+        </div>
+        <div id="banner-track" class="banner-track"></div>
+        <a id="banner-wa-link" class="banner-side-kanan" href="https://wa.me/6281371897171" target="_blank" rel="noopener" aria-label="Scan atau klik untuk WhatsApp Bpk Kamal">
+          <div class="banner-qr-box">
+            <img id="banner-qr-img" src="wa-manjadda.svg" alt="QR WhatsApp Bpk Kamal" width="112" height="112">
+          </div>
+          <b>Scan WA di sini</b>
+          <small>0813-7189-7171 · Bpk Kamal</small>
+        </a>
+      </div>
       <div class="banner-nav">
         <span id="banner-caption" class="banner-caption">Spanduk Resmi Toko Man Jadda Wajada</span>
         <div class="banner-nav-kanan">
@@ -296,7 +315,7 @@
     </button>
   </nav>
 
-  <script src="../ikon-barang.js?v=81"></script>
-  <script src="katalog.js?v=81"></script>
+  <script src="../ikon-barang.js?v=82"></script>
+  <script src="katalog.js?v=82"></script>
 </body>
 </html>
