@@ -313,15 +313,97 @@ $('#detail-isi')?.addEventListener('click', async e => {
   if (!b) return;
   try { await navigator.clipboard.writeText(`${b.dataset.salinDetail} - ${location.href}`); b.textContent = '✓ Tersalin'; } catch {}
 });
-$('#grid').addEventListener('click', e => { const b = e.target.closest('[data-pilih]'); if (!b) return; const barang = data.barang.find(x => x.id === b.dataset.pilih); if (!barang) return; dipilih.has(barang.id) ? dipilih.delete(barang.id) : dipilih.set(barang.id, { barang, jumlah: 1 }); gambarPilihan(); gambarBarang(); });
+let toastTimer = null;
+function tampilToast(pesan) {
+  const el = $('#katalog-toast');
+  if (!el) return;
+  el.textContent = pesan;
+  el.hidden = false;
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.hidden = true; }, 2100);
+}
+function autoGrowField(el) {
+  if (!el) return;
+  el.style.height = 'auto';
+  const maxH = 200;
+  el.style.height = `${Math.min(el.scrollHeight, maxH)}px`;
+  el.style.overflowY = el.scrollHeight > maxH ? 'auto' : 'hidden';
+}
+function aturNavBawahAktif(idAktif) {
+  document.querySelectorAll('#katalog-bottom-nav .bnav-item').forEach(el => {
+    const target = el.dataset.bnavTarget || el.dataset.bnav || '';
+    el.classList.toggle('aktif', el.id === idAktif || (idAktif && target === idAktif));
+  });
+}
+function bukaTitip(teksAwal = '', dorongHash = true) {
+  const utama = $('#katalog-utama');
+  const layar = $('#layar-titip');
+  if (!layar) return;
+  sinkronFormPelanggan();
+  if (utama) utama.hidden = true;
+  layar.hidden = false;
+  if (teksAwal && $('#titip-nama')) {
+    $('#titip-nama').value = teksAwal;
+    autoGrowField($('#titip-nama'));
+  }
+  document.querySelectorAll('.input-auto-grow').forEach(autoGrowField);
+  aturNavBawahAktif('bnav-titip');
+  if (dorongHash && location.hash !== '#titip') history.pushState({ layar: 'titip' }, '', '#titip');
+  window.scrollTo({ top: 0, behavior: 'instant' });
+  setTimeout(() => $('#titip-nama')?.focus(), 40);
+}
+function tutupTitip(dariPopstate = false) {
+  const utama = $('#katalog-utama');
+  const layar = $('#layar-titip');
+  if (!layar || layar.hidden) return;
+  layar.hidden = true;
+  if (utama) utama.hidden = false;
+  aturNavBawahAktif('etalase');
+  if (!dariPopstate && location.hash === '#titip') {
+    if (history.state?.layar === 'titip') history.back();
+    else history.replaceState(null, '', '#etalase');
+  }
+}
+
+$('#grid').addEventListener('click', e => {
+  const b = e.target.closest('[data-pilih]');
+  if (!b) return;
+  const barang = data.barang.find(x => x.id === b.dataset.pilih);
+  if (!barang) return;
+  const baruDitambah = !dipilih.has(barang.id);
+  baruDitambah ? dipilih.set(barang.id, { barang, jumlah: 1 }) : dipilih.delete(barang.id);
+  gambarPilihan();
+  gambarBarang();
+  if (baruDitambah) tampilToast(`✓ "${barang.nama}" masuk Daftar Tanya`);
+});
 $('#grid').addEventListener('click', e => { const b = e.target.closest('[data-detail]'); if (b && !e.target.closest('[data-pilih]')) bukaDetail(b.dataset.detail); });
 $('#grid').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-detail]')) { e.preventDefault(); bukaDetail(e.target.dataset.detail); } });
 $('#buka-daftar').onclick = () => { gambarPilihan(); $('#dialog').showModal(); };
 $('#bnav-daftar')?.addEventListener('click', () => { gambarPilihan(); $('#dialog').showModal(); });
-$('#bnav-cs')?.addEventListener('click', () => { const p = $('#cs-popup'); if (p) p.hidden = !p.hidden; });
+$('#bnav-titip')?.addEventListener('click', () => bukaTitip());
+$('#btn-buka-titip')?.addEventListener('click', () => bukaTitip());
+$('#btn-kembali-titip')?.addEventListener('click', () => tutupTitip(false));
+document.querySelectorAll('a[href="#titip-pesan"]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); bukaTitip(); }));
+document.querySelectorAll('#katalog-bottom-nav a.bnav-item').forEach(a => a.addEventListener('click', () => {
+  tutupTitip(false);
+  aturNavBawahAktif(a.dataset.bnavTarget || a.dataset.bnav || '');
+}));
+document.addEventListener('input', e => {
+  if (e.target.classList?.contains('input-auto-grow')) autoGrowField(e.target);
+});
+document.addEventListener('click', e => {
+  const chip = e.target.closest('[data-contoh-titip]');
+  if (!chip || !$('#titip-nama')) return;
+  $('#titip-nama').value = chip.dataset.contohTitip || '';
+  autoGrowField($('#titip-nama'));
+  $('#titip-nama').focus();
+});
+window.addEventListener('popstate', () => {
+  if (location.hash === '#titip') bukaTitip('', false);
+  else tutupTitip(true);
+});
+if (location.hash === '#titip') bukaTitip('', false);
 $('#detail-tutup').onclick = () => $('#detail-dialog').close();
-$('#titip-tutup')?.addEventListener('click', () => $('#titip-dialog')?.close());
-$('#btn-buka-titip')?.addEventListener('click', () => { sinkronFormPelanggan(); $('#titip-dialog')?.showModal(); });
 $('#pembayaran-tutup')?.addEventListener('click', () => $('#pembayaran-dialog')?.close());
 $('#qris-tutup')?.addEventListener('click', () => $('#qris-dialog')?.close());
 $('#btn-bayar-footer')?.addEventListener('click', () => $('#pembayaran-dialog')?.showModal());
@@ -445,14 +527,19 @@ function renderGaleriKoleksi(list) {
   const slides = [...track.querySelectorAll('.galeri-slide')];
   const perbaruiCounter = () => { if (counter) counter.textContent = `${idx + 1} / ${slides.length}`; };
   perbaruiCounter();
-  const tampilSlide = n => {
-    slides[idx]?.classList.remove('aktif');
+  const geserKe = n => {
     idx = (n + slides.length) % slides.length;
-    slides[idx]?.classList.add('aktif');
+    const target = slides[idx];
+    if (target) track.scrollTo({ left: target.offsetLeft - track.offsetLeft, behavior: 'smooth' });
     perbaruiCounter();
   };
-  $('#galeri-prev').onclick = () => tampilSlide(idx - 1);
-  $('#galeri-next').onclick = () => tampilSlide(idx + 1);
+  $('#galeri-prev').onclick = () => geserKe(idx - 1);
+  $('#galeri-next').onclick = () => geserKe(idx + 1);
+  track.onscroll = () => {
+    const lebar = slides[0]?.offsetWidth || 260;
+    const baru = Math.max(0, Math.min(slides.length - 1, Math.round(track.scrollLeft / (lebar + 12))));
+    if (baru !== idx) { idx = baru; perbaruiCounter(); }
+  };
   sec.onmouseenter = () => { jeda = true; };
   sec.onmouseleave = () => { jeda = false; };
   sec.onclick = e => {

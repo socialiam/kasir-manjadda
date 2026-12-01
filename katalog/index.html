@@ -7,7 +7,7 @@
   <meta name="description" content="Katalog barang Toko Man Jadda Wajada Kubu. Tanyakan ketersediaan dan harga terbaik melalui WhatsApp.">
   <title>Katalog Man Jadda Wajada</title>
   <link rel="icon" href="../logo-manjadda-192.png">
-  <link rel="stylesheet" href="katalog.css?v=96">
+  <link rel="stylesheet" href="katalog.css?v=97">
 </head>
 <body>
   <header class="kepala">
@@ -43,7 +43,7 @@
     </div>
   </header>
 
-  <main>
+  <main id="katalog-utama">
     <section id="banner-showcase" class="banner-showcase" aria-label="Spanduk Resmi Toko">
       <div class="banner-showcase-grid">
         <div class="banner-side-kiri">
@@ -187,37 +187,48 @@
     </div>
   </dialog>
 
-  <dialog id="titip-dialog">
-    <div class="detail-dalam">
-      <button id="titip-tutup" class="tutup" type="button" aria-label="Tutup">&times;</button>
-      <span class="eyebrow">TITIP PESAN / INDENT KULAKAN</span>
-      <h2 style="margin:4px 0 6px">Carikan Barang di Toko</h2>
-      <p style="margin:0 0 12px;font-size:13px">Tuliskan barang yang Anda cari, lalu kirim langsung ke WhatsApp Bpk Kamal.</p>
-      <form id="form-titip" class="titip-form titip-form-modal">
-        <label>Nama barang yang dicari
-          <input id="titip-nama" type="text" required placeholder="Contoh: Dandang kukus 40cm / Mixer Miyako">
-        </label>
-        <label>Jenis pesanan
-          <select id="titip-jenis">
-            <option value="Eceran / Rumah Tangga">Eceran / Rumah Tangga</option>
-            <option value="Grosir / Warung">Grosir / Warung</option>
-            <option value="Partai Besar / Hajatan">Partai Besar / Hajatan</option>
-          </select>
-        </label>
-        <label>Jumlah &amp; catatan (merek/ukuran/warna)
-          <input id="titip-catatan" type="text" placeholder="Contoh: 2 pcs atau 1 lusin, merek bebas">
-        </label>
-        <label>Nama Anda <span class="lemah kecil">(diingat otomatis)</span>
-          <input id="titip-pelanggan-nama" type="text" placeholder="Contoh: Ibu Ani / Pak Budi">
-        </label>
-        <label>No. WhatsApp Anda <span class="lemah kecil">(0812... / +62812... / 812...)</span>
-          <input id="titip-pelanggan-wa" type="tel" required placeholder="0812 3456 7890">
-        </label>
-        <button type="submit" class="tombol-wa besar" style="border:0;cursor:pointer">Kirim Titipan ke WhatsApp Bpk Kamal &rarr;</button>
-      </form>
-      <p id="sapaan-member-titip" class="sapaan-member" hidden></p>
+  <section id="layar-titip" class="layar-titip" hidden aria-label="Formulir Titip Pesan">
+    <div class="titip-layar-dalam">
+      <div class="titip-topbar">
+        <button id="btn-kembali-titip" type="button" class="btn-kembali-titip">&larr; Kembali ke Etalase</button>
+        <span class="eyebrow">TITIP PESAN / INDENT</span>
+      </div>
+      <div class="titip-card-penuh">
+        <h2>Titip Carikan Barang di Toko</h2>
+        <p class="titip-sub-penuh">Belum menemukan barang yang dicari? Tulis selengkap mungkin (bisa beberapa barang sekaligus), kolom akan meluas otomatis seperti chat WhatsApp.</p>
+        <div class="titip-chip-contoh" aria-label="Contoh cepat">
+          <button type="button" data-contoh-titip="Dandang kukus 40cm &amp; saringan minyak">Alat Dapur</button>
+          <button type="button" data-contoh-titip="Lemari plastik 4 susun warna bebas">Lemari Plastik</button>
+          <button type="button" data-contoh-titip="Gelas plastik, sendok, &amp; baskom untuk hajatan">Grosir / Hajatan</button>
+        </div>
+        <form id="form-titip" class="titip-form titip-form-modal">
+          <label>Barang yang dicari * <span class="lemah kecil">(bisa tulis banyak baris)</span>
+            <textarea id="titip-nama" class="input-auto-grow" rows="1" required placeholder="Contoh: Dandang kukus 40cm, wajan anti lengket 32cm, dan mixer Miyako"></textarea>
+          </label>
+          <label>Jenis pesanan
+            <select id="titip-jenis">
+              <option value="Eceran / Rumah Tangga">Eceran / Rumah Tangga</option>
+              <option value="Grosir / Warung">Grosir / Warung</option>
+              <option value="Partai Besar / Hajatan">Partai Besar / Hajatan</option>
+            </select>
+          </label>
+          <label>Jumlah &amp; catatan tambahan <span class="lemah kecil">(merek / ukuran / warna)</span>
+            <textarea id="titip-catatan" class="input-auto-grow" rows="1" placeholder="Contoh: 2 pcs dandang, 1 lusin piring makan, warna bebas"></textarea>
+          </label>
+          <div class="grid-member-tanya">
+            <label>Nama Anda <span class="lemah kecil">(diingat otomatis)</span>
+              <input id="titip-pelanggan-nama" type="text" placeholder="Contoh: Ibu Ani / Pak Budi">
+            </label>
+            <label>No. WhatsApp Anda <span class="lemah kecil">(0812... / +62812...)</span>
+              <input id="titip-pelanggan-wa" type="tel" required placeholder="0812 3456 7890">
+            </label>
+          </div>
+          <button type="submit" class="tombol-wa besar" style="border:0;cursor:pointer">Kirim Titipan ke WhatsApp Bpk Kamal &rarr;</button>
+        </form>
+        <p id="sapaan-member-titip" class="sapaan-member" hidden></p>
+      </div>
     </div>
-  </dialog>
+  </section>
 
   <footer id="lokasi-toko" class="footer-modern">
     <div class="footer-dalam footer-satu-kolom">
@@ -273,26 +284,32 @@
     </button>
   </div>
 
+  <div id="katalog-toast" class="katalog-toast" role="status" aria-live="polite" hidden></div>
+
   <nav id="katalog-bottom-nav" class="katalog-bottom-nav" aria-label="Menu cepat mobile">
-    <a href="#etalase" class="bnav-item aktif">
+    <a href="#etalase" class="bnav-item aktif" data-bnav-target="etalase">
       <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
       <span>Etalase</span>
     </a>
-    <a href="#titip-pesan" class="bnav-item">
-      <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+    <a href="#inspirasi" class="bnav-item" data-bnav-target="inspirasi">
+      <svg viewBox="0 0 24 24"><path d="M12 3l2.4 4.8 5.3.8-3.8 3.7.9 5.3L12 15.1 7.2 17.6l.9-5.3-3.8-3.7 5.3-.8z"/></svg>
+      <span>Koleksi</span>
+    </a>
+    <button id="bnav-titip" type="button" class="bnav-item bnav-center" aria-label="Buka formulir Titip Pesan">
+      <span class="bnav-center-bulat"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span>
       <span>Titip Pesan</span>
+    </button>
+    <a href="#lokasi-toko" class="bnav-item" data-bnav-target="lokasi">
+      <svg viewBox="0 0 24 24"><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>
+      <span>Lokasi</span>
     </a>
     <button id="bnav-daftar" type="button" class="bnav-item">
       <svg viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
       <span>Daftar <b id="bnav-jml" class="bnav-badge" hidden>0</b></span>
     </button>
-    <button id="bnav-cs" type="button" class="bnav-item">
-      <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-      <span>Tanya Toko</span>
-    </button>
   </nav>
 
-  <script src="../ikon-barang.js?v=96"></script>
-  <script src="katalog.js?v=96"></script>
+  <script src="../ikon-barang.js?v=97"></script>
+  <script src="katalog.js?v=97"></script>
 </body>
 </html>

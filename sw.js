@@ -12,7 +12,7 @@
    ============================================================ */
 'use strict';
 
-const VERSI = 'kasir-manjadda-v72';
+const VERSI = 'kasir-manjadda-v73';
 const INTI = [
   './',
   'index.html',
