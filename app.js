@@ -892,10 +892,14 @@ function gambarLayarKunci() {
   $('#kunci-jenis').textContent = p ? `${labelPeran(p)} · ${db.toko.nama || ''}` : '';
   $('#kunci-catatan').textContent = '';
   if ($('#gerbang-sapa')) {
-    $('#gerbang-sapa').textContent = `${salamWaktu()}, ${p?.nama || 'Bpk Kamal'}`;
+    $('#gerbang-sapa').textContent = `${salamWaktu()} — Selamat datang di ${db.toko.nama || 'Toko Man Jadda Wajada'}`;
   }
   $('#gerbang-masuk')?.classList.remove('tersembunyi');
+  $('#kotak-verifikasi')?.classList.add('tersembunyi');
+  $('#area-pelapis-nama')?.classList.remove('tersembunyi');
   $('#area-pin-masuk')?.classList.add('tersembunyi');
+  if ($('#input-pelapis-nama')) $('#input-pelapis-nama').value = '';
+  if ($('#pelapis-pesan')) $('#pelapis-pesan').textContent = '';
 
   $('#papan-angka').innerHTML =
     [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button data-angka="${n}">${n}</button>`).join('') +
@@ -3741,25 +3745,58 @@ function pasangPendengar() {
   });
   document.addEventListener('keydown', e => {
     if (!$('#layar-kunci').classList.contains('aktif')) return;
-    if (/^[0-9]$/.test(e.key)) {
-      if ($('#area-pin-masuk')?.classList.contains('tersembunyi')) {
-        $('#gerbang-masuk')?.classList.add('tersembunyi');
-        $('#area-pin-masuk')?.classList.remove('tersembunyi');
-      }
-      ketikPin(e.key); e.preventDefault();
-    }
+    if ($('#area-pin-masuk')?.classList.contains('tersembunyi')) return;
+    if (/^[0-9]$/.test(e.key)) { ketikPin(e.key); e.preventDefault(); }
     else if (e.key === 'Backspace') { ketikanPin = ketikanPin.slice(0, -1); gambarTitikPin(); e.preventDefault(); }
     else if (e.key === 'Enter') { cobaBukaKunci(); e.preventDefault(); }
   });
-  $('#btn-buka-pin')?.addEventListener('click', () => {
+  const bukaPelapisMasuk = () => {
     $('#gerbang-masuk')?.classList.add('tersembunyi');
-    $('#area-pin-masuk')?.classList.remove('tersembunyi');
+    $('#kotak-verifikasi')?.classList.remove('tersembunyi');
+    $('#area-pelapis-nama')?.classList.remove('tersembunyi');
+    $('#area-pin-masuk')?.classList.add('tersembunyi');
+    if ($('#pelapis-pesan')) $('#pelapis-pesan').textContent = '';
+    setTimeout(() => $('#input-pelapis-nama')?.focus(), 60);
+  };
+  $('#btn-buka-pin')?.addEventListener('click', bukaPelapisMasuk);
+  $('#btn-buka-pin-kartu')?.addEventListener('click', bukaPelapisMasuk);
+  $('#btn-kembali-portal')?.addEventListener('click', () => {
+    $('#kotak-verifikasi')?.classList.add('tersembunyi');
+    $('#gerbang-masuk')?.classList.remove('tersembunyi');
   });
   $('#btn-kembali-gerbang')?.addEventListener('click', () => {
     ketikanPin = '';
     gambarTitikPin();
     $('#area-pin-masuk')?.classList.add('tersembunyi');
+    $('#kotak-verifikasi')?.classList.add('tersembunyi');
     $('#gerbang-masuk')?.classList.remove('tersembunyi');
+  });
+  const HASH_SAUDARA = [
+    '9f133ace3f03ea3284823063f7842e19cac4321312053e795df9bb4065a2b33d',
+    'ac02f4c58cd2becca034e3bfbe6c602bc3c50320016b2abc703248b5ba897ea4',
+    '5e66cc54b8272de984d66d0e35438693168000d44f408058a70995cae8e010e01'
+  ];
+  $('#form-pelapis-nama')?.addEventListener('submit', async e => {
+    e.preventDefault();
+    const nilai = ($('#input-pelapis-nama')?.value || '').trim().toLowerCase();
+    if (!nilai) return;
+    let cocok = false;
+    try {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(nilai));
+      const hex = [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+      cocok = HASH_SAUDARA.includes(hex);
+    } catch {
+      cocok = false;
+    }
+    if (!cocok) {
+      if ($('#pelapis-pesan')) $('#pelapis-pesan').textContent = 'Nama belum sesuai. Silakan coba lagi.';
+      $('#input-pelapis-nama')?.select();
+      return;
+    }
+    if ($('#pelapis-pesan')) $('#pelapis-pesan').textContent = '';
+    if ($('#input-pelapis-nama')) $('#input-pelapis-nama').value = '';
+    $('#area-pelapis-nama')?.classList.add('tersembunyi');
+    $('#area-pin-masuk')?.classList.remove('tersembunyi');
   });
 
   /* --- kotak isian uang: titik ribuan otomatis --- */

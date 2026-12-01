@@ -483,9 +483,37 @@
     beranda.prepend(box);
   }
 
+  function pasangPortalCarousel() {
+    const slides = [...document.querySelectorAll('.portal-slide')];
+    const dotsBox = document.getElementById('portal-dots');
+    if (!slides.length || !dotsBox) return;
+    let idx = 0;
+    let jeda = false;
+    dotsBox.innerHTML = slides.map((_, i) => `<button type="button" class="${i === 0 ? 'aktif' : ''}" data-pdot="${i}" aria-label="Slide ${i + 1}"></button>`).join('');
+    const dots = [...dotsBox.querySelectorAll('button')];
+    const tampil = (n) => {
+      slides[idx].classList.remove('aktif');
+      dots[idx]?.classList.remove('aktif');
+      idx = (n + slides.length) % slides.length;
+      slides[idx].classList.add('aktif');
+      dots[idx]?.classList.add('aktif');
+    };
+    document.getElementById('portal-prev')?.addEventListener('click', () => tampil(idx - 1));
+    document.getElementById('portal-next')?.addEventListener('click', () => tampil(idx + 1));
+    dotsBox.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-pdot]');
+      if (b) tampil(Number(b.dataset.pdot));
+    });
+    const wrap = document.querySelector('.portal-carousel');
+    wrap?.addEventListener('mouseenter', () => { jeda = true; });
+    wrap?.addEventListener('mouseleave', () => { jeda = false; });
+    setInterval(() => { if (!jeda) tampil(idx + 1); }, 7000);
+  }
+
   window.addEventListener('DOMContentLoaded', () => {
     pasangKalkulatorKemasan();
     pasangEventKulakan();
     pasangPengingatDomainBaru();
+    pasangPortalCarousel();
   });
 })();

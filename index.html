@@ -8,8 +8,8 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="logo-manjadda-192.png">
 <link rel="apple-touch-icon" href="logo-manjadda-192.png">
-<link rel="stylesheet" href="style.css?v=65">
-<link rel="stylesheet" href="pak-kamal.css?v=65">
+<link rel="stylesheet" href="style.css?v=66">
+<link rel="stylesheet" href="pak-kamal.css?v=66">
 </head>
 <body>
 
@@ -53,20 +53,80 @@
 
   <main class="isi">
 
-    <!-- ====== LAYAR KUNCI (GERBANG TOKO -> PIN) ====== -->
+    <!-- ====== LAYAR KUNCI (PORTAL TOKO + PELAPIS KEAMANAN -> PIN) ====== -->
     <section id="layar-kunci" class="layar">
-      <div class="kunci-kotak">
+      <div id="gerbang-masuk" class="portal-toko">
+        <div class="portal-kepala">
+          <div class="portal-merek">
+            <img src="logo-manjadda-192.png" alt="Logo Manjadda Wajada" width="48" height="48">
+            <div>
+              <b>Toko Man Jadda Wajada Kubu</b>
+              <small>Pasar Pelita Kubu, Rokan Hilir</small>
+            </div>
+          </div>
+          <div class="portal-aksi-atas">
+            <a class="tombol tombol-netral kecil" href="katalog/" rel="noopener">Etalase Pembeli</a>
+            <button id="btn-buka-pin" type="button" class="tombol tombol-utama kecil">&#128274; Masuk Ruang Kerja</button>
+          </div>
+        </div>
+
+        <div class="portal-carousel" aria-label="Sorotan Toko">
+          <div class="portal-slides">
+            <article class="portal-slide aktif">
+              <div>
+                <span class="lencana lencana-baik">Toko Pecah Belah &amp; Kebutuhan Rumah</span>
+                <h2 id="gerbang-sapa">Selamat datang di Toko Man Jadda Wajada</h2>
+                <p class="lemah">Melayani eceran, grosir, partai kecil-besar, dan titip pesan barang kebutuhan rumah tangga di Pasar Pelita Kubu.</p>
+              </div>
+              <div class="portal-foto"><img src="katalog/galeri/galeri-3.jpg" alt="Peralatan dapur dan rumah tangga"></div>
+            </article>
+            <article class="portal-slide">
+              <div>
+                <span class="lencana lencana-info">Portal Resmi Toko</span>
+                <h2>Pilih tujuan Anda dengan mudah</h2>
+                <p class="lemah">Pembeli dapat melihat ragam barang lewat <b>Etalase Pembeli</b>, sedangkan pemilik dapat masuk ke <b>Ruang Kerja Internal</b>.</p>
+              </div>
+              <div class="portal-foto"><img src="katalog/galeri/galeri-1.jpg" alt="Perabot rumah tangga"></div>
+            </article>
+          </div>
+          <div class="portal-nav">
+            <button id="portal-prev" type="button" aria-label="Slide sebelumnya">&lsaquo;</button>
+            <div id="portal-dots" class="portal-dots"></div>
+            <button id="portal-next" type="button" aria-label="Slide berikutnya">&rsaquo;</button>
+          </div>
+        </div>
+
+        <div class="portal-pilihan">
+          <a class="portal-kartu" href="katalog/" rel="noopener">
+            <span class="lencana lencana-baik">Untuk Pembeli &amp; Umum</span>
+            <b>Lihat Etalase Pembeli &rarr;</b>
+            <small>Lihat contoh &amp; pilihan barang toko, titip pesan, atau hubungi via WhatsApp.</small>
+          </a>
+          <button id="btn-buka-pin-kartu" type="button" class="portal-kartu portal-kartu-utama">
+            <span class="lencana lencana-info">Khusus Pemilik (Terlindungi)</span>
+            <b>&#128274; Masuk Ruang Kerja Toko &rarr;</b>
+            <small>Kelola stok barang, belanja kulakan ke Duri, kasir harian &amp; laporan.</small>
+          </button>
+        </div>
+      </div>
+
+      <div id="kotak-verifikasi" class="kunci-kotak tersembunyi">
         <div class="logo" id="kunci-logo"><img src="logo-manjadda.png" alt="Logo Manjadda Wajada"></div>
         <h1 id="kunci-nama">Toko Man Jadda Wajada Kubu</h1>
         <p class="lemah" id="kunci-jenis"></p>
-        <div id="gerbang-masuk" class="gerbang-masuk">
-          <p id="gerbang-sapa" class="gerbang-sapa"></p>
-          <p class="lemah kecil" style="margin:6px 0 18px">Asisten stok, belanja kulakan Duri, kasir harian &amp; laporan toko.</p>
-          <button id="btn-buka-pin" type="button" class="tombol tombol-utama lebar besar-sekali">&#128274; Masuk ke Ruang Kerja Toko</button>
-          <a class="tautan-etalase-gerbang" href="katalog/" rel="noopener">Lihat Etalase Pembeli &rarr;</a>
+
+        <div id="area-pelapis-nama">
+          <p class="lemah kecil" style="margin:14px 0 8px"><b>Langkah 1 dari 2 &mdash; Verifikasi Pemilik</b><br>Ketik salah satu nama panggilan saudara laki-laki Bpk Kamal:</p>
+          <form id="form-pelapis-nama" style="display:grid;gap:10px;margin-top:10px">
+            <input id="input-pelapis-nama" class="input" type="text" autocomplete="off" placeholder="Ketik nama panggilan..." required>
+            <p id="pelapis-pesan" class="kecil pesan-kunci" style="margin:0"></p>
+            <button type="submit" class="tombol tombol-utama lebar">Lanjut ke PIN &rarr;</button>
+          </form>
+          <button id="btn-kembali-portal" type="button" class="tombol-teks" style="margin-top:12px">&larr; Kembali ke Halaman Depan</button>
         </div>
+
         <div id="area-pin-masuk" class="tersembunyi">
-          <p class="lemah kecil" style="margin-top:14px">Masukkan PIN Anda</p>
+          <p class="lemah kecil" style="margin-top:14px"><b>Langkah 2 dari 2</b> &mdash; Masukkan PIN Anda</p>
           <div class="titik-pin" id="titik-pin"></div>
           <p id="kunci-pesan" class="kecil pesan-kunci"></p>
           <div class="papan-angka" id="papan-angka"></div>
@@ -830,13 +890,13 @@
 
 <div id="area-cetak"></div>
 
-<script src="ikon-barang.js?v=65"></script>
-<script src="app.js?v=65"></script>
-<script src="pak-kamal.js?v=65"></script>
+<script src="ikon-barang.js?v=66"></script>
+<script src="app.js?v=66"></script>
+<script src="pak-kamal.js?v=66"></script>
 <!-- Data bersama antar perangkat. Sengaja dimuat PALING AKHIR dan
      terpisah: kalau berkas ini gagal, kasir tetap bekerja seperti biasa
      dengan simpanan di perangkat sendiri. -->
-<script src="awan.js?v=65"></script>
+<script src="awan.js?v=66"></script>
 <script>
 /* Penyimpan luring: kasir tetap bisa dibuka walau internet mati. */
 if ('serviceWorker' in navigator) {
