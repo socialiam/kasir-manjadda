@@ -261,11 +261,11 @@ body.ada-panel .cs-widget{bottom:84px}
 .banner-showcase{margin:10px 0 10px;border-radius:16px;overflow:hidden;background:#fff;border:1px solid var(--garis);box-shadow:var(--bayang)}
 .banner-showcase-grid{display:grid;grid-template-columns:220px minmax(0,1fr) 210px;align-items:stretch}
 .banner-side-kiri{
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
-  padding:12px 12px;text-align:center;color:var(--tinta);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  padding:10px 12px;text-align:center;color:var(--tinta);
   background:linear-gradient(180deg,#f4f8ff 0%,#e9f1ff 100%);border-right:1px solid var(--garis)
 }
-.banner-side-kiri img{width:46px;height:46px;border-radius:50%;background:#fff;padding:2px;border:2px solid var(--biru);box-shadow:0 3px 10px rgba(24,119,242,.12)}
+.banner-side-kiri img{width:108px;height:108px;border-radius:16px;background:#fff;padding:4px;border:2px solid var(--biru);box-shadow:0 4px 12px rgba(24,119,242,.12);object-fit:contain}
 .banner-side-pill{display:inline-block;padding:2px 9px;border-radius:999px;background:var(--shopee);color:#fff;font-size:10px;font-weight:850;letter-spacing:.03em}
 .banner-side-kiri b{font-size:14px;line-height:1.2;letter-spacing:-.01em;color:var(--biru-gelap);font-weight:900}
 .banner-alamat{font-size:11px;line-height:1.35;color:var(--tinta);font-weight:650}
