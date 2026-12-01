@@ -95,6 +95,13 @@
 .stok-pil.menipis { background: #fef3c7; color: #b45309; }
 .stok-pil.habis { background: #fee2e2; color: #b91c1c; }
 .harga-pil { font-size: 13px; font-weight: 700; }
+.paginasi-kasir, .paginasi-bawah {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 8px; width: 100%;
+}
+.paginasi-bawah { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--garis, #e2e8f0); }
+.paginasi-aksi { display: flex; align-items: center; gap: 6px; }
+.paginasi-aksi select.input { width: auto; padding: 4px 8px; font-size: 12px; }
 @media (max-width: 560px) {
   .baris-kasir-cepat { grid-template-columns: 1fr auto; }
   .kasir-meta { grid-column: 1 / 2; flex-direction: row; align-items: center; gap: 8px; }

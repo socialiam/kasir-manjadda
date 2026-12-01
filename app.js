@@ -1431,6 +1431,9 @@ function aturCepatBarang(idBarang) {
   });
 }
 
+let halamanJual = 1;
+let perHalamanJual = 50; // 25, 50, 100, atau 0 (Semua)
+
 function gambarPilihanBarang() {
   const cari = $('#cari-barang-jual').value.trim().toLowerCase();
   const kotak = $('#grid-barang-jual');
@@ -1445,13 +1448,35 @@ function gambarPilihanBarang() {
   const urutNama = (a, b) => namaLengkap(a).localeCompare(namaLengkap(b), 'id', { numeric: true });
   const siap = b => stokTersedia(b) > 0 && b.hargaJual > 0 ? 0 : 1;
   const terurut = semua.slice().sort((a, b) => siap(a) - siap(b) || urutNama(a, b));
-  const batas = 60;
-  const tampil = terurut.slice(0, batas);
 
-  jejak.innerHTML = terurut.length
-    ? `<span class="lemah kecil">Menampilkan ${angka(tampil.length)} dari ${angka(terurut.length)} barang${terurut.length > batas ? ' (ketik nama di atas untuk menyaring lebih cepat)' : ''}</span>`
-    : '';
-  jejak.classList.toggle('tersembunyi', !terurut.length);
+  const totalItem = terurut.length;
+  const ukuran = perHalamanJual > 0 ? perHalamanJual : Math.max(1, totalItem);
+  const totalHal = Math.max(1, Math.ceil(totalItem / ukuran));
+  if (halamanJual > totalHal) halamanJual = totalHal;
+  if (halamanJual < 1) halamanJual = 1;
+  const mulaiIdx = (halamanJual - 1) * ukuran;
+  const tampil = perHalamanJual > 0 ? terurut.slice(mulaiIdx, mulaiIdx + ukuran) : terurut;
+
+  const htmlKontrol = totalItem ? `
+    <div class="paginasi-kasir">
+      <span class="lemah kecil">Menampilkan <b>${angka(mulaiIdx + 1)}–${angka(mulaiIdx + tampil.length)}</b> dari <b>${angka(totalItem)}</b> barang</span>
+      <div class="paginasi-aksi">
+        <select id="pilih-per-hal-jual" class="input kecil" aria-label="Jumlah barang per halaman">
+          <option value="25" ${perHalamanJual === 25 ? 'selected' : ''}>25 / hal</option>
+          <option value="50" ${perHalamanJual === 50 ? 'selected' : ''}>50 / hal</option>
+          <option value="100" ${perHalamanJual === 100 ? 'selected' : ''}>100 / hal</option>
+          <option value="0" ${perHalamanJual === 0 ? 'selected' : ''}>Semua (${angka(totalItem)})</option>
+        </select>
+        ${totalHal > 1 ? `
+          <button type="button" class="tombol tombol-netral kecil" data-hal-jual="${halamanJual - 1}" ${halamanJual <= 1 ? 'disabled' : ''}>&lsaquo;</button>
+          <span class="kecil">Hal ${halamanJual}/${totalHal}</span>
+          <button type="button" class="tombol tombol-netral kecil" data-hal-jual="${halamanJual + 1}" ${halamanJual >= totalHal ? 'disabled' : ''}>&rsaquo;</button>
+        ` : ''}
+      </div>
+    </div>` : '';
+
+  jejak.innerHTML = htmlKontrol;
+  jejak.classList.toggle('tersembunyi', !totalItem);
 
   if (!tampil.length) {
     kotak.innerHTML = db.barang.length
@@ -1478,7 +1503,11 @@ function gambarPilihanBarang() {
             : `<button type="button" class="tombol tombol-netral kecil" data-atur-cepat="${b.id}">Atur</button>`}
         </div>
       </div>`;
-    }).join('')}</div>`;
+    }).join('')}</div>${totalHal > 1 ? `<div class="paginasi-bawah">
+      <button type="button" class="tombol tombol-netral kecil" data-hal-jual="${halamanJual - 1}" ${halamanJual <= 1 ? 'disabled' : ''}>&larr; Sebelumnya</button>
+      <span class="kecil lemah">Halaman ${halamanJual} dari ${totalHal}</span>
+      <button type="button" class="tombol tombol-netral kecil" data-hal-jual="${halamanJual + 1}" ${halamanJual >= totalHal ? 'disabled' : ''}>Berikutnya &rarr;</button>
+    </div>` : ''}`;
   }
 
   const kosongSekali = !db.barang.length;
@@ -3528,7 +3557,7 @@ function pasangPendengar() {
   });
 
   /* --- layar jual --- */
-  $('#cari-barang-jual').addEventListener('input', gambarPilihanBarang);
+  $('#cari-barang-jual').addEventListener('input', () => { halamanJual = 1; gambarPilihanBarang(); });
   $('#cari-barang-jual').addEventListener('keydown', e => {
     if (e.key !== 'Enter') return;
     const pertama = $('#grid-barang-jual [data-tambah]');
@@ -3541,22 +3570,30 @@ function pasangPendengar() {
     if (tombol) { tambahKeKeranjang(tombol.dataset.tambah); return; }
     const atur = e.target.closest('[data-atur-cepat]');
     if (atur) { aturCepatBarang(atur.dataset.aturCepat); return; }
+    const hal = e.target.closest('[data-hal-jual]');
+    if (hal) { halamanJual = Number(hal.dataset.halJual || 1); gambarPilihanBarang(); $('#grid-barang-jual').scrollTop = 0; return; }
     const bukaNama = e.target.closest('[data-buka-nama]');
     if (bukaNama) { pilihNama = bukaNama.dataset.bukaNama; pilihMerek = null; gambarPilihanBarang(); return; }
     const bukaMerek = e.target.closest('[data-buka-merek]');
     if (bukaMerek) { pilihMerek = bukaMerek.dataset.bukaMerek; gambarPilihanBarang(); }
   });
+  $('#jejak-barang').addEventListener('click', e => {
+    if (e.target.closest('#btn-jejak-kembali')) { kembaliSatuTingkat(); return; }
+    const hal = e.target.closest('[data-hal-jual]');
+    if (hal) { halamanJual = Number(hal.dataset.halJual || 1); gambarPilihanBarang(); }
+  });
+  $('#jejak-barang').addEventListener('change', e => {
+    if (e.target.id === 'pilih-per-hal-jual') {
+      perHalamanJual = Number(e.target.value);
+      halamanJual = 1;
+      gambarPilihanBarang();
+    }
+  });
   $('#btn-lupa-pin-kunci').onclick = petunjukLupaPin;
-  /* Penanda keadaan data punya keterangan di balik kursor, dan keterangan
-     di balik kursor tidak pernah muncul di layar sentuh. Jadi ia harus bisa
-     diketuk juga. */
   $('#penanda-awan').onclick = jelaskanKeadaanData;
   $('#daftar-cadangan-awan').addEventListener('click', e => {
     const t = e.target.closest('[data-pulih-awan]');
     if (t) pulihkanCadanganAwan(t.dataset.pulihAwan);
-  });
-  $('#jejak-barang').addEventListener('click', e => {
-    if (e.target.closest('#btn-jejak-kembali')) kembaliSatuTingkat();
   });
 
   $('#daftar-keranjang').addEventListener('click', e => {
