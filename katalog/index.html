@@ -7,28 +7,34 @@
   <meta name="description" content="Katalog barang Toko Man Jadda Wajada Kubu. Tanyakan ketersediaan dan harga terbaik melalui WhatsApp.">
   <title>Katalog Man Jadda Wajada</title>
   <link rel="icon" href="../logo-manjadda-192.png">
-  <link rel="stylesheet" href="katalog.css?v=83">
+  <link rel="stylesheet" href="katalog.css?v=84">
 </head>
 <body>
   <header class="kepala">
     <div class="kepala-dalam">
-      <img src="../logo-manjadda-192.png" alt="Logo Man Jadda Wajada" width="48" height="48">
-      <div class="kepala-judul">
-        <span class="eyebrow">KATALOG TOKO</span>
-        <h1 id="nama-toko">Man Jadda Wajada</h1>
-        <p id="alamat-toko">Kubu, Rokan Hilir</p>
-        <p id="jam-toko" class="jam-toko"></p>
-      </div>
+      <a href="#banner-showcase" class="kepala-merek">
+        <img src="../logo-manjadda-192.png" alt="Logo Man Jadda Wajada" width="44" height="44">
+        <div class="kepala-judul">
+          <h1 id="nama-toko">Man Jadda Wajada</h1>
+          <p class="kepala-meta"><span id="alamat-toko">Ps. Pelita Kubu</span> · <span id="jam-toko" class="jam-toko">Setiap hari 08.00–21.00</span></p>
+        </div>
+      </a>
       <nav class="nav-atas" aria-label="Navigasi katalog">
-        <a href="#etalase">Etalase</a>
-        <a href="#layanan">Layanan</a>
-        <a href="#titip-pesan">Titip Pesan</a>
-        <a href="#lokasi-toko">Lokasi</a>
+        <a href="#etalase"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Etalase</span></a>
+        <a href="#layanan"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 3l2.2 4.5L19 9.7l-3.5 3.4.8 4.9L12 15.7 7.7 18l.8-4.9L5 9.7l4.8-2.2z"/></svg><span>Layanan</span></a>
+        <a href="#titip-pesan"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span>Titip Pesan</span></a>
+        <a href="#lokasi-toko"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg><span>Lokasi</span></a>
       </nav>
       <div class="kepala-kanan">
-        <button id="header-tanya" type="button" class="tanya-atas tersembunyi" aria-label="Lihat daftar pertanyaan">
-          Daftar Tanya <b id="header-jml-tanya">0</b>
+        <button id="header-tanya" type="button" class="tanya-atas" aria-label="Lihat daftar pertanyaan">
+          <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+          <span>Daftar Tanya</span>
+          <b id="header-jml-tanya">0</b>
         </button>
+        <a id="wa-atas" class="wa-atas-btn" href="https://wa.me/6281371897171" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm5.77 14.12c-.24.68-1.42 1.3-1.97 1.38-.51.08-1.15.11-1.85-.11-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.91-4.27-5.06-4.47-.15-.2-1.21-1.61-1.21-3.07s.77-2.18 1.04-2.48c.27-.3.59-.38.79-.38h.57c.18 0 .43-.07.67.51.24.59.84 2.04.91 2.19.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.17-.31.39-.45.52-.15.15-.3.31-.13.61.17.3.77 1.27 1.66 2.06 1.14 1.02 2.1 1.33 2.4 1.48.3.15.47.12.64-.07.17-.2.74-.86.94-1.16.2-.3.4-.25.67-.15.27.1 1.73.82 2.03.96.3.15.5.22.57.34.08.13.08.73-.16 1.41z"/></svg>
+          <span>Chat WA</span>
+        </a>
         <button id="btn-qr-wa-atas" type="button" class="qr-wa-atas" aria-label="Scan QR WhatsApp Bpk Kamal">
           <img src="wa-manjadda.svg" alt="QR WA" width="22" height="22">
           <span>Scan WA</span>
@@ -312,7 +318,7 @@
     </button>
   </nav>
 
-  <script src="../ikon-barang.js?v=83"></script>
-  <script src="katalog.js?v=83"></script>
+  <script src="../ikon-barang.js?v=84"></script>
+  <script src="katalog.js?v=84"></script>
 </body>
 </html>
