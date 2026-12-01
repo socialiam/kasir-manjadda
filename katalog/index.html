@@ -7,7 +7,7 @@
   <meta name="description" content="Katalog barang Toko Man Jadda Wajada Kubu. Tanyakan ketersediaan dan harga terbaik melalui WhatsApp.">
   <title>Katalog Man Jadda Wajada</title>
   <link rel="icon" href="../logo-manjadda-192.png">
-  <link rel="stylesheet" href="katalog.css?v=56">
+  <link rel="stylesheet" href="katalog.css?v=57">
 </head>
 <body>
   <header class="kepala">
@@ -28,7 +28,6 @@
         <button id="header-tanya" type="button" class="tanya-atas tersembunyi" aria-label="Lihat daftar pertanyaan">
           Daftar Tanya <b id="header-jml-tanya">0</b>
         </button>
-        <a href="#lokasi-toko" class="kontak-atas">Hubungi Toko</a>
       </div>
     </div>
   </header>
@@ -204,7 +203,39 @@
       <span>Etalase publik ini terpisah aman dari sistem kasir internal toko.</span>
     </div>
   </footer>
-  <script src="../ikon-barang.js?v=56"></script>
-  <script src="katalog.js?v=56"></script>
+  <!-- Widget CS Interaktif Pojok Kanan Bawah -->
+  <div id="cs-widget" class="cs-widget">
+    <div id="cs-popup" class="cs-popup" hidden role="dialog" aria-label="Chat Toko Man Jadda Wajada">
+      <div class="cs-head">
+        <img src="../logo-manjadda-192.png" alt="" width="36" height="36">
+        <div>
+          <b>Toko Man Jadda Wajada</b>
+          <small><i class="cs-dot"></i> Terhubung ke Bpk Kamal</small>
+        </div>
+        <button id="cs-tutup" type="button" aria-label="Tutup chat">&times;</button>
+      </div>
+      <div class="cs-body">
+        <div class="cs-bubble">
+          Assalamu'alaikum! Ada yang bisa dibantu? Pilih topik di bawah atau tulis langsung untuk terhubung ke WhatsApp Bpk Kamal.
+        </div>
+        <div class="cs-quick">
+          <button type="button" data-cs-teks="Assalamu'alaikum Pak Kamal, saya mau tanya ketersediaan dan harga barang di toko.">Tanya stok &amp; harga barang</button>
+          <button type="button" data-cs-teks="Assalamu'alaikum Pak Kamal, saya mau tanya harga grosir / beli banyak.">Tanya harga grosir</button>
+          <button type="button" data-cs-teks="Assalamu'alaikum Pak Kamal, toko buka sampai jam berapa dan lokasinya di sebelah mana Pasar Pelita Kubu?">Tanya lokasi &amp; jam buka</button>
+        </div>
+      </div>
+      <form id="cs-form" class="cs-foot">
+        <input id="cs-input" type="text" placeholder="Tulis pertanyaan Anda..." autocomplete="off">
+        <button type="submit" aria-label="Kirim ke WhatsApp">Kirim &rarr;</button>
+      </form>
+    </div>
+    <button id="cs-fab" type="button" class="cs-fab" aria-label="Tanya Toko via WhatsApp">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm5.77 14.12c-.24.68-1.42 1.3-1.97 1.38-.51.08-1.15.11-1.85-.11-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.91-4.27-5.06-4.47-.15-.2-1.21-1.61-1.21-3.07s.77-2.18 1.04-2.48c.27-.3.59-.38.79-.38h.57c.18 0 .43-.07.67.51.24.59.84 2.04.91 2.19.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.17-.31.39-.45.52-.15.15-.3.31-.13.61.17.3.77 1.27 1.66 2.06 1.14 1.02 2.1 1.33 2.4 1.48.3.15.47.12.64-.07.17-.2.74-.86.94-1.16.2-.3.4-.25.67-.15.27.1 1.73.82 2.03.96.3.15.5.22.57.34.08.13.08.73-.16 1.41z"/></svg>
+      <span>Tanya Toko</span>
+    </button>
+  </div>
+
+  <script src="../ikon-barang.js?v=57"></script>
+  <script src="katalog.js?v=57"></script>
 </body>
 </html>

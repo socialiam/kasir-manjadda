@@ -98,6 +98,7 @@ function gambarBarang() {
 function gambarPilihan() {
   $('#jumlah').textContent = dipilih.size;
   $('#panel').classList.toggle('muncul', dipilih.size > 0);
+  document.body.classList.toggle('ada-panel', dipilih.size > 0);
   const badgeAtas = $('#header-tanya');
   if (badgeAtas) {
     badgeAtas.classList.toggle('tersembunyi', dipilih.size === 0);
@@ -206,4 +207,35 @@ mulai();
     $('#etalase')?.scrollIntoView({ behavior: 'smooth' });
   });
   setInterval(() => { if (!jeda) tampilSlide(idx + 1); }, 5500);
+})();
+
+(() => {
+  const fab = $('#cs-fab');
+  const popup = $('#cs-popup');
+  const tutup = $('#cs-tutup');
+  const form = $('#cs-form');
+  const input = $('#cs-input');
+  if (!fab || !popup) return;
+  const toggle = (buka) => {
+    popup.hidden = !buka;
+    if (buka) setTimeout(() => input?.focus(), 60);
+  };
+  fab.addEventListener('click', () => toggle(popup.hidden));
+  tutup?.addEventListener('click', () => toggle(false));
+  popup.addEventListener('click', e => {
+    const q = e.target.closest('[data-cs-teks]');
+    if (!q) return;
+    window.open(tautanWa(q.dataset.csTeks), '_blank', 'noopener');
+    toggle(false);
+  });
+  form?.addEventListener('submit', e => {
+    e.preventDefault();
+    const isi = (input?.value || '').trim();
+    const teks = isi
+      ? `Assalamu'alaikum Pak Kamal. ${isi}`
+      : pesanUmum();
+    window.open(tautanWa(teks), '_blank', 'noopener');
+    if (input) input.value = '';
+    toggle(false);
+  });
 })();
