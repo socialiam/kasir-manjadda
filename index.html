@@ -8,8 +8,8 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="logo-manjadda-192.png">
 <link rel="apple-touch-icon" href="logo-manjadda-192.png">
-<link rel="stylesheet" href="style.css?v=51">
-<link rel="stylesheet" href="pak-kamal.css?v=51">
+<link rel="stylesheet" href="style.css?v=52">
+<link rel="stylesheet" href="pak-kamal.css?v=52">
 </head>
 <body>
 
@@ -411,24 +411,38 @@
     <section id="layar-kulakan" class="layar">
       <div class="judul-layar">
         <button class="tombol tombol-netral kecil" data-beranda>&larr; Beranda</button>
-        <h2>&#128221; Belanja Kulakan</h2>
+        <h2>&#128221; Belanja Kulakan (Ke Duri)</h2>
       </div>
       <div class="kartu">
-        <p class="lemah">Daftar otomatis barang yang stoknya menipis atau habis untuk dibawa belanja ke Duri. Centang yang sudah terbeli, lalu masukkan ke stok sekaligus.</p>
+        <p class="lemah">Asisten daftar belanja ke Duri: otomatis mengumpulkan barang menipis/habis &amp; barang laris. Centang yang sudah terbeli di grosir, isi total bayar &amp; ongkos jalan, lalu masukkan ke stok sekaligus.</p>
         <div class="kulakan-ringkas">
           <div id="info-kulakan" class="kecil"></div>
           <div class="kulakan-aksi">
+            <button id="btn-kulakan-centang-semua" type="button" class="tombol tombol-netral kecil">&#9745; Centang Semua</button>
             <button id="btn-kulakan-salin" type="button" class="tombol tombol-netral kecil">&#128203; Salin Teks</button>
             <button id="btn-kulakan-wa" type="button" class="tombol tombol-netral kecil">&#128242; Kirim ke WhatsApp</button>
             <button id="btn-kulakan-masuk" type="button" class="tombol tombol-sukses kecil">&#128229; Masukkan yang Dicentang ke Stok</button>
           </div>
         </div>
-        <div class="kulakan-tambah">
-          <select id="kulakan-pilih-barang" class="input"></select>
-          <button id="btn-kulakan-tambah" type="button" class="tombol tombol-utama">+ Tambah</button>
+        <div class="kulakan-ongkos-baris">
+          <label for="kulakan-ongkos" class="kecil">Ongkos / biaya jalan ke Duri (Rp, opsional):</label>
+          <input id="kulakan-ongkos" class="input uang" type="text" inputmode="numeric" placeholder="Contoh: 150.000">
         </div>
         <div id="daftar-kulakan" class="kulakan-daftar"></div>
-        <div id="kulakan-kosong" class="kosong tersembunyi">Semua stok masih aman. Bapak bisa menambahkan barang secara manual dari pilihan di atas.</div>
+        <div id="kulakan-kosong" class="kosong tersembunyi"></div>
+      </div>
+      <div class="kartu">
+        <h3>Tambah Barang ke Daftar Belanja</h3>
+        <p class="lemah kecil">Ketik nama barang (tidak perlu gulir daftar panjang) atau pilih dari tab di bawah.</p>
+        <div class="kulakan-cari-kotak">
+          <input id="kulakan-cari" class="input" type="search" placeholder="Ketik nama barang (contoh: piring, baskom, kompor)...">
+          <div id="kulakan-tab-saran" class="chips">
+            <button type="button" class="chip aktif" data-ktab="semua">Cari Semua</button>
+            <button type="button" class="chip" data-ktab="belum">Belum Terdata (Stok 0)</button>
+            <button type="button" class="chip" data-ktab="laris">Paling Laris</button>
+          </div>
+        </div>
+        <div id="kulakan-hasil-cari" class="kulakan-hasil-cari"></div>
       </div>
     </section>
 
@@ -747,9 +761,9 @@
 
 <div id="area-cetak"></div>
 
-<script src="ikon-barang.js?v=51"></script>
-<script src="app.js?v=51"></script>
-<script src="pak-kamal.js?v=51"></script>
+<script src="ikon-barang.js?v=52"></script>
+<script src="app.js?v=52"></script>
+<script src="pak-kamal.js?v=52"></script>
 <!-- Data bersama antar perangkat. Sengaja dimuat PALING AKHIR dan
      terpisah: kalau berkas ini gagal, kasir tetap bekerja seperti biasa
      dengan simpanan di perangkat sendiri. -->

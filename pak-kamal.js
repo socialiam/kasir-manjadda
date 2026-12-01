@@ -116,16 +116,60 @@
     );
   }
 
-  function isiDropdownKulakan() {
+  let tabSaranKulakan = 'semua';
+
+  function gambarSaranKulakan() {
     const K = api();
-    const sel = document.getElementById('kulakan-pilih-barang');
-    if (!K || !sel) return;
+    const wadah = document.getElementById('kulakan-hasil-cari');
+    const inputCari = document.getElementById('kulakan-cari');
+    if (!K || !wadah) return;
+
     const db = K.getDb();
-    const sorted = [...(db.barang || [])]
-      .filter((b) => b.statusBarang !== 'tidak-dijual')
-      .sort((a, b) => K.namaLengkap(a).localeCompare(K.namaLengkap(b), 'id'));
-    sel.innerHTML = '<option value="">+ Tambah barang lain ke daftar belanja…</option>' +
-      sorted.map((b) => `<option value="${b.id}">${K.aman(K.namaLengkap(b))} (stok ${K.angka(b.stok)} ${K.aman(b.satuan || 'pcs')})</option>`).join('');
+    const q = (inputCari?.value || '').trim().toLowerCase();
+    const sudahDiDaftar = new Set(daftarItemKulakan().map((i) => i.id));
+    const larisMap = petaTerjual30Hari(db);
+
+    let sumber = (db.barang || []).filter((b) => b.statusBarang !== 'tidak-dijual');
+    if (tabSaranKulakan === 'belum') {
+      sumber = sumber.filter((b) => !b.stokDiperiksa || b.stok <= 0);
+    } else if (tabSaranKulakan === 'laris') {
+      sumber = sumber.filter((b) => (larisMap.get(b.id) || 0) > 0)
+        .sort((a, b) => (larisMap.get(b.id) || 0) - (larisMap.get(a.id) || 0));
+    }
+
+    if (q) {
+      sumber = sumber.filter((b) =>
+        K.namaLengkap(b).toLowerCase().includes(q)
+        || (b.kode || '').toLowerCase().includes(q)
+      );
+    } else if (tabSaranKulakan === 'semua') {
+      sumber = sumber.slice().sort((a, b) => K.namaLengkap(a).localeCompare(K.namaLengkap(b), 'id', { numeric: true }));
+    }
+
+    const total = sumber.length;
+    const tampil = sumber.slice(0, 20);
+    if (!tampil.length) {
+      wadah.innerHTML = `<div class="lemah kecil">${tabSaranKulakan === 'laris'
+        ? 'Belum ada data barang laris dalam 30 hari terakhir.'
+        : 'Tidak ada barang yang cocok dengan pencarian.'}</div>`;
+      return;
+    }
+
+    wadah.innerHTML = `<div class="lemah kecil">Menampilkan ${tampil.length} dari ${K.angka(total)} barang (ketik nama di atas untuk mencari lebih cepat):</div>` +
+      tampil.map((b) => {
+        const ada = sudahDiDaftar.has(b.id);
+        const laris = larisMap.get(b.id) || 0;
+        const statusStok = !b.stokDiperiksa ? 'Belum terdata (Stok 0)' : `Sisa ${K.angka(b.stok)} ${K.aman(b.satuan || 'pcs')}`;
+        return `<div class="kulakan-saran-baris">
+          <div>
+            <b>${K.aman(K.namaLengkap(b))}</b>
+            <small>${statusStok}${laris > 0 ? ` · Laris ${K.angka(laris)}/bln` : ''}</small>
+          </div>
+          <button type="button" class="tombol ${ada ? 'tombol-netral' : 'tombol-utama'} kecil" data-ktambah="${b.id}" ${ada ? 'disabled' : ''}>
+            ${ada ? '&#10003; Di daftar' : '+ Masuk Daftar'}
+          </button>
+        </div>`;
+      }).join('');
   }
 
   function gambarKulakan() {
@@ -133,16 +177,24 @@
     const wadah = document.getElementById('daftar-kulakan');
     const info = document.getElementById('info-kulakan');
     const kosong = document.getElementById('kulakan-kosong');
+    const inputOngkos = document.getElementById('kulakan-ongkos');
     if (!K || !wadah) return;
 
-    isiDropdownKulakan();
+    const state = bacaKulakan();
+    if (inputOngkos && document.activeElement !== inputOngkos) {
+      inputOngkos.value = state.ongkos > 0 ? K.angka(state.ongkos) : '';
+    }
+
+    gambarSaranKulakan();
     const items = daftarItemKulakan();
     const tercentang = items.filter((i) => i.dicentang);
-    const estimasiTotal = items.reduce((sum, it) => {
+    const estimasiBarang = items.reduce((sum, it) => {
       const totalPcs = Math.max(1, it.kemasan) * Math.max(1, it.isi);
       const nilai = it.totalBayar > 0 ? it.totalBayar : (it.hargaBeli > 0 ? totalPcs * it.hargaBeli : 0);
       return sum + nilai;
     }, 0);
+    const ongkos = Number(state.ongkos || 0);
+    const estimasiTotal = estimasiBarang + ongkos;
     const totalTercentang = tercentang.reduce((sum, it) => {
       const totalPcs = Math.max(1, it.kemasan) * Math.max(1, it.isi);
       const nilai = it.totalBayar > 0 ? it.totalBayar : (it.hargaBeli > 0 ? totalPcs * it.hargaBeli : 0);
@@ -150,11 +202,20 @@
     }, 0);
     if (info) {
       let teks = `${items.length} barang di daftar · ${tercentang.length} dicentang`;
-      if (estimasiTotal > 0) teks += ` · Estimasi modal: Rp ${K.angka(estimasiTotal)}`;
+      if (estimasiTotal > 0) teks += ` · Estimasi modal${ongkos > 0 ? ' + ongkos' : ''}: Rp ${K.angka(estimasiTotal)}`;
       if (tercentang.length > 0 && totalTercentang > 0) teks += ` (terbeli: Rp ${K.angka(totalTercentang)})`;
       info.textContent = teks;
     }
-    if (kosong) kosong.classList.toggle('tersembunyi', items.length > 0);
+    if (kosong) {
+      kosong.classList.toggle('tersembunyi', items.length > 0);
+      if (!items.length) {
+        const db = K.getDb();
+        const belum = (db.barang || []).filter((b) => b.statusBarang !== 'tidak-dijual' && !b.stokDiperiksa).length;
+        kosong.innerHTML = belum > 0
+          ? `Belum ada barang menipis yang terdata otomatis, karena <b>${K.angka(belum)} barang</b> masih berstatus belum dihitung. Ketik nama barang di bawah (atau buka tab <b>Belum Terdata</b>) untuk langsung memasukkannya ke daftar belanja Duri.`
+          : 'Semua stok masih aman. Gunakan kotak pencarian di bawah bila ingin menambah barang tertentu.';
+      }
+    }
 
     wadah.innerHTML = items.map((it) => {
       const totalPcs = Math.max(1, it.kemasan) * Math.max(1, it.isi);
@@ -236,15 +297,46 @@
       }
     });
 
-    document.getElementById('btn-kulakan-tambah')?.addEventListener('click', () => {
-      const sel = document.getElementById('kulakan-pilih-barang');
-      const id = sel?.value;
-      if (!id) return;
+    document.getElementById('kulakan-cari')?.addEventListener('input', gambarSaranKulakan);
+
+    document.getElementById('kulakan-tab-saran')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-ktab]');
+      if (!btn) return;
+      tabSaranKulakan = btn.dataset.ktab;
+      document.querySelectorAll('#kulakan-tab-saran [data-ktab]').forEach((c) => {
+        c.classList.toggle('aktif', c.dataset.ktab === tabSaranKulakan);
+      });
+      gambarSaranKulakan();
+    });
+
+    document.getElementById('kulakan-hasil-cari')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-ktambah]');
+      if (!btn || btn.disabled) return;
+      const id = btn.dataset.ktambah;
       const state = bacaKulakan();
       state.manualIds = Array.isArray(state.manualIds) ? state.manualIds : [];
       if (!state.manualIds.includes(id)) state.manualIds.push(id);
       simpanKulakan(state);
-      sel.value = '';
+      gambarKulakan();
+    });
+
+    document.getElementById('kulakan-ongkos')?.addEventListener('change', (e) => {
+      const state = bacaKulakan();
+      state.ongkos = parseInt(String(e.target.value || '').replace(/\D/g, ''), 10) || 0;
+      simpanKulakan(state);
+      gambarKulakan();
+    });
+
+    document.getElementById('btn-kulakan-centang-semua')?.addEventListener('click', () => {
+      const items = daftarItemKulakan();
+      if (!items.length) return;
+      const semuaSudah = items.every((i) => i.dicentang);
+      const state = bacaKulakan();
+      state.entries = state.entries || {};
+      for (const it of items) {
+        state.entries[it.id] = { ...(state.entries[it.id] || { kemasan: 1, isi: 12, totalBayar: 0 }), dicentang: !semuaSudah };
+      }
+      simpanKulakan(state);
       gambarKulakan();
     });
 
@@ -306,6 +398,11 @@
           state.manualIds = (state.manualIds || []).filter((x) => x !== it.id);
           if (state.entries) delete state.entries[it.id];
         }
+      }
+      const ongkos = Number(state.ongkos || 0);
+      if (jumlahSukses > 0 && ongkos > 0 && K.catat) {
+        K.catat('stok', `Ongkos / biaya jalan kulakan Duri: Rp ${K.angka(ongkos)}`);
+        state.ongkos = 0;
       }
       if (jumlahSukses > 0 && K.selesaiBatchMasuk) K.selesaiBatchMasuk();
       simpanKulakan(state);

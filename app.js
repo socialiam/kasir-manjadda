@@ -1112,6 +1112,10 @@ function ingatkanCadangan() {
 function terapkanHakAkses() {
   const pemilik = bolehPemilik();
   $$('[data-peran="pemilik"]').forEach(el => el.classList.toggle('tersembunyi', !pemilik));
+  const multiPetugas = (db.petugas || []).length > 1;
+  $$('[data-buka="layar-tutup-kasir"], [data-buka="layar-catatan"]').forEach(el => {
+    el.classList.toggle('tersembunyi', !multiPetugas);
+  });
 }
 
 /* ----- sapaan di beranda -----
@@ -3884,6 +3888,7 @@ window.KASIR_KAMAL = {
   angka,
   aman,
   namaLengkap,
+  catat: (jenis, teks) => catat(jenis, teks),
   tambahStokItem({ idBarang, jumlah, hargaBaru = 0, supplier = '', catatan = '', tundaSimpan = false }) {
     const barang = cariBarang(idBarang);
     const jml = parseInt(jumlah, 10) || 0;
