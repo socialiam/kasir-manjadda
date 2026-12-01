@@ -116,7 +116,7 @@ const KUNCI_SIMPAN = 'kasirToko.v1';
    benar-benar yang terbaru: angkanya terlihat di layar Pengaturan paling bawah.
    Kalau angka di layar tidak sama dengan yang disebutkan, berarti browser masih
    memakai simpanan lama dan perlu dimuat ulang dengan Ctrl+Shift+R. */
-const VERSI_APLIKASI = '1 Desember 2026 - pembaruan 49 (profil katalog tersinkron)';
+const VERSI_APLIKASI = '1 Desember 2026 - pembaruan 50 (daftar barang bertahap)';
 
 /** Isi awal saat aplikasi pertama kali dibuka. Semua bisa diubah dari dalam aplikasi. */
 function dataAwal() {
@@ -1794,6 +1794,9 @@ function tampilkanStruk(trx) {
 /* ========== 6. LAYAR DAFTAR BARANG ========== */
 
 let saringBarang = 'semua';
+let halamanBarang = 1;
+let jumlahPerHalamanBarang = 25;
+let tundaCariBarang = 0;
 
 /** Pembanding untuk mengurutkan daftar barang.
     `posisi` menyimpan urutan asli pemasukan barang, dipakai untuk
@@ -1824,29 +1827,29 @@ function pembandingBarang(cara, posisi) {
    sehingga kolom lain melebar mengisi tempatnya -- bukan menyisakan ruang
    kosong. */
 const KOLOM_BARANG = [
-  { judul: 'Kode', kelas: 'lemah',
+  { kunci: 'kode', judul: 'Kode', kelas: 'lemah',
     dipakai: d => d.some(b => b.kode),
     isi: b => aman(b.kode || '-') },
 
-  { judul: 'Nama Barang',
-    isi: b => `<span class="sel-nama">${ikonBarang(b, 'ikon-mini')}<b>${aman(b.nama)}</b></span>` },
+  { kunci: 'nama', judul: 'Nama Barang',
+    isi: b => `<span class="sel-nama">${ikonBarang(b, 'ikon-mini')}<span><b>${aman(b.nama)}</b><small class="meta-mobile">${aman([b.kode, b.merek, b.tipe].filter(Boolean).join(' · ') || 'Tanpa kode')}</small><small class="harga-mobile">${b.hargaJual > 0 ? `Harga jual ${angka(b.hargaJual)}` : 'Harga jual belum diisi'}</small></span></span>` },
 
-  { judul: 'Merek', kelas: 'lemah',
+  { kunci: 'merek', judul: 'Merek', kelas: 'lemah',
     dipakai: d => d.some(b => b.merek),
     isi: b => aman(b.merek || '-') },
 
-  { judul: 'Tipe/Ukuran', kelas: 'lemah',
+  { kunci: 'tipe', judul: 'Tipe/Ukuran', kelas: 'lemah',
     dipakai: d => d.some(b => b.tipe),
     isi: b => aman(b.tipe || '-') },
 
-  { judul: 'Harga Modal', kelas: 'kanan', isi: b => angka(b.hargaBeli) },
+  { kunci: 'modal', judul: 'Harga Modal', kelas: 'kanan', isi: b => angka(b.hargaBeli) },
 
-  { judul: 'Harga Jual', kelas: 'kanan',
+  { kunci: 'jual', judul: 'Harga Jual', kelas: 'kanan',
     isi: b => (b.hargaJual > 0
       ? `<b>${angka(b.hargaJual)}</b>`
       : '<span class="lencana lencana-peringatan">belum ada harga</span>') },
 
-  { judul: 'Untung', kelas: 'kanan',
+  { kunci: 'untung', judul: 'Untung', kelas: 'kanan',
     isi: b => {
       const untung = b.hargaJual - b.hargaBeli;
       return b.hargaJual > 0
@@ -1854,7 +1857,7 @@ const KOLOM_BARANG = [
         : '&mdash;';
     } },
 
-  { judul: 'Stok', kelas: 'tengah',
+  { kunci: 'stok', judul: 'Stok', kelas: 'tengah',
     isi: b => {
       const lencana = !b.stokDiperiksa
         ? '<span class="lencana">belum dihitung</span>'
@@ -1864,7 +1867,7 @@ const KOLOM_BARANG = [
       return `${angka(b.stok)} ${aman(b.satuan)} ${lencana}`;
     } },
 
-  { judul: 'Supplier', kelas: 'lemah',
+  { kunci: 'supplier', judul: 'Supplier', kelas: 'lemah',
     /* Muncul juga kalau ada riwayat harga, sebab di situlah tanda "ada yang
        lebih murah" ditampilkan -- dan tanda itu tidak berguna kalau
        kolomnya tidak ada. */
@@ -1878,12 +1881,13 @@ const KOLOM_BARANG = [
         : '');
     } },
 
-  { judul: 'Aksi', kelas: 'tengah', gaya: 'white-space:nowrap',
+  { kunci: 'aksi', judul: 'Aksi', kelas: 'tengah', gaya: 'white-space:nowrap',
     isi: b => (bolehPemilik() ? `
+      <span class="aksi-sel-barang">
       <button class="tombol-ikon" data-detail-barang="${b.id}" title="Lihat detail barang">&#128065;</button>
       <button class="tombol-ikon" data-riwayat-harga="${b.id}" title="Riwayat harga dan pemasok">&#128202;</button>
       <button class="tombol-ikon" data-ubah-barang="${b.id}" title="Ubah">&#9998;</button>
-      <button class="tombol-ikon" data-hapus-barang="${b.id}" title="Hapus">&#128465;</button>`
+      <button class="tombol-ikon" data-hapus-barang="${b.id}" title="Hapus">&#128465;</button></span>`
       : '<span class="lemah kecil">&mdash;</span>') }
 ];
 
@@ -1921,26 +1925,39 @@ function gambarTabelBarang() {
   daftar.sort(pembandingBarang(db.toko.urutBarang || 'nama-az', posisi));
 
   const jumlahStok = daftar.reduce((j, b) => j + b.stok, 0);
+  const semuaPerHalaman = jumlahPerHalamanBarang === Infinity;
+  const jumlahHalaman = semuaPerHalaman ? 1 : Math.max(1, Math.ceil(daftar.length / jumlahPerHalamanBarang));
+  halamanBarang = Math.min(Math.max(1, halamanBarang), jumlahHalaman);
+  const indeksAwal = semuaPerHalaman ? 0 : (halamanBarang - 1) * jumlahPerHalamanBarang;
+  const daftarTerlihat = semuaPerHalaman ? daftar : daftar.slice(indeksAwal, indeksAwal + jumlahPerHalamanBarang);
+  const indeksAkhir = indeksAwal + daftarTerlihat.length;
   // Barang boleh didaftarkan tanpa harga, jadi harus ada yang mengingatkan
   // berapa yang masih menunggu diberi harga -- kalau tidak, ia tercecer.
   const belumBerharga = db.barang.filter(b => !(b.hargaJual > 0)).length;
   $('#info-barang').innerHTML = daftar.length
-    ? `Menampilkan <b>${angka(daftar.length)}</b> dari ${angka(db.barang.length)} barang,
-       jumlah stok <b>${angka(jumlahStok)}</b>.` +
+    ? `Menampilkan <b>${angka(indeksAwal + 1)}–${angka(indeksAkhir)}</b> dari <b>${angka(daftar.length)}</b> hasil
+       <span class="info-stok-ringkas">· total stok ${angka(jumlahStok)}</span>` +
       (belumBerharga ? ` <span class="lencana lencana-peringatan">${angka(belumBerharga)} belum ada harga</span>` : '')
     : '';
 
   const kolom = kolomTerpakai();
   $('#kepala-barang').innerHTML = kolom
-    .map(k => `<th${k.kelas ? ` class="${k.kelas}"` : ''}>${k.judul}</th>`).join('');
+    .map(k => `<th class="kolom-${k.kunci}${k.kelas ? ` ${k.kelas}` : ''}">${k.judul}</th>`).join('');
 
-  $('#tabel-barang tbody').innerHTML = daftar.map(b => '<tr>' + kolom
-    .map(k => `<td${k.kelas ? ` class="${k.kelas}"` : ''}` +
+  $('#tabel-barang tbody').innerHTML = daftarTerlihat.map(b => '<tr>' + kolom
+    .map(k => `<td class="kolom-${k.kunci}${k.kelas ? ` ${k.kelas}` : ''}"` +
       `${k.gaya ? ` style="${k.gaya}"` : ''}>${k.isi(b)}</td>`).join('') + '</tr>').join('');
 
   $('#barang-kosong').textContent = daftar.length ? '' :
     (db.barang.length ? 'Tidak ada barang yang cocok dengan pencarian.' : 'Belum ada barang. Klik "Tambah Barang".');
   $('#tabel-barang').classList.toggle('tersembunyi', daftar.length === 0);
+  const navigasi = $('#navigasi-barang');
+  navigasi.classList.toggle('tersembunyi', daftar.length === 0 || semuaPerHalaman || jumlahHalaman <= 1);
+  $('#info-halaman-barang').textContent = `Halaman ${angka(halamanBarang)} dari ${angka(jumlahHalaman)}`;
+  $$('[data-halaman]', navigasi).forEach(tombol => {
+    const keBelakang = tombol.dataset.halaman === 'awal' || tombol.dataset.halaman === 'sebelumnya';
+    tombol.disabled = keBelakang ? halamanBarang <= 1 : halamanBarang >= jumlahHalaman;
+  });
 }
 
 /* ----- riwayat harga modal -----
@@ -3596,16 +3613,46 @@ function pasangPendengar() {
   $('#btn-tambah-barang').onclick = () => formBarang();
   $('#btn-impor-barang').onclick = formImporBarang;
   $('#btn-ekspor-barang').onclick = unduhDaftarBarang;
-  $('#cari-barang').addEventListener('input', gambarTabelBarang);
+  $('#cari-barang').addEventListener('input', () => {
+    halamanBarang = 1;
+    clearTimeout(tundaCariBarang);
+    tundaCariBarang = setTimeout(gambarTabelBarang, 120);
+  });
   $('#urut-barang').addEventListener('change', e => {
     db.toko.urutBarang = e.target.value;   // pilihan urutan diingat, tanpa masuk buku catatan
+    halamanBarang = 1;
     simpanData();
     gambarTabelBarang();
   });
   $$('#layar-barang .chip').forEach(c => c.onclick = () => {
     saringBarang = c.dataset.saring;
+    halamanBarang = 1;
     $$('#layar-barang .chip').forEach(x => x.classList.toggle('aktif', x === c));
     gambarTabelBarang();
+  });
+  $('#jumlah-per-halaman').addEventListener('change', e => {
+    jumlahPerHalamanBarang = e.target.value === 'semua' ? Infinity : Number(e.target.value);
+    halamanBarang = 1;
+    gambarTabelBarang();
+  });
+  $('#navigasi-barang').addEventListener('click', e => {
+    const tombol = e.target.closest('[data-halaman]');
+    if (!tombol || tombol.disabled) return;
+    const jumlahHasil = (() => {
+      const cari = $('#cari-barang').value.trim();
+      let hasil = cari ? db.barang.filter(b => cocokCariBarang(b, cari)) : db.barang.slice();
+      if (saringBarang === 'menipis') hasil = hasil.filter(b => b.statusBarang !== 'tidak-dijual' && b.stokDiperiksa && b.stok <= (b.stokMinimum ?? 5) && b.stok > 0);
+      if (saringBarang === 'habis') hasil = hasil.filter(b => b.statusBarang !== 'tidak-dijual' && b.stokDiperiksa && b.stok <= 0);
+      if (saringBarang === 'belum-harga') hasil = hasil.filter(b => !(b.hargaJual > 0));
+      return hasil.length;
+    })();
+    const halamanAkhir = Math.max(1, Math.ceil(jumlahHasil / jumlahPerHalamanBarang));
+    if (tombol.dataset.halaman === 'awal') halamanBarang = 1;
+    if (tombol.dataset.halaman === 'sebelumnya') halamanBarang--;
+    if (tombol.dataset.halaman === 'berikutnya') halamanBarang++;
+    if (tombol.dataset.halaman === 'akhir') halamanBarang = halamanAkhir;
+    gambarTabelBarang();
+    $('#info-barang').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   });
   $('#tabel-barang').addEventListener('click', e => {
     const detail = e.target.closest('[data-detail-barang]');

@@ -269,12 +269,20 @@
 
     <!-- ====== DAFTAR BARANG ====== -->
     <section id="layar-barang" class="layar">
-      <div class="judul-layar">
-        <button class="tombol tombol-netral kecil" data-beranda>&larr; Beranda</button>
-        <h2>&#128203; Daftar Barang</h2>
-        <button id="btn-impor-barang" class="tombol tombol-netral kecil" data-peran="pemilik">&#128203; Isi Cepat Banyak Barang</button>
-        <button id="btn-ekspor-barang" class="tombol tombol-netral kecil" data-peran="pemilik">&#11015; Unduh Daftar</button>
-        <button id="btn-tambah-barang" class="tombol tombol-utama" data-peran="pemilik">&#65291; Tambah Barang</button>
+      <div class="kepala-daftar-barang">
+        <div class="judul-daftar-barang">
+          <div>
+            <span class="eyebrow">PERSEDIAAN TOKO</span>
+            <h2>Daftar Barang</h2>
+            <p class="lemah kecil">Cari, periksa, dan perbarui data barang.</p>
+          </div>
+          <button class="tombol tombol-netral kecil" data-beranda>&larr; Beranda</button>
+        </div>
+        <div class="aksi-daftar-barang">
+          <button id="btn-tambah-barang" class="tombol tombol-utama" data-peran="pemilik">&#65291; Tambah Barang</button>
+          <button id="btn-impor-barang" class="tombol tombol-netral kecil" data-peran="pemilik">&#128203; Isi Banyak Barang</button>
+          <button id="btn-ekspor-barang" class="tombol tombol-netral kecil" data-peran="pemilik">&#11015; Unduh Daftar</button>
+        </div>
       </div>
       <div class="baris-alat">
         <input id="cari-barang" class="input" type="search" placeholder="Cari nama atau kode barang..." autocomplete="off">
@@ -298,8 +306,19 @@
           <button class="chip" data-saring="belum-harga">Belum ada harga</button>
         </div>
       </div>
-      <div class="kartu">
-        <div id="info-barang" class="lemah kecil" style="margin-bottom:10px"></div>
+      <div class="kartu kartu-daftar-barang">
+        <div class="kontrol-halaman-barang">
+          <div id="info-barang" class="lemah kecil" aria-live="polite"></div>
+          <label class="ukuran-halaman">Tampilkan
+            <select id="jumlah-per-halaman" class="input" aria-label="Jumlah barang per halaman">
+              <option value="10">10</option>
+              <option value="25" selected>25</option>
+              <option value="50">50</option>
+              <option value="100">100</option>
+              <option value="semua">Semua</option>
+            </select>
+          </label>
+        </div>
         <div class="tabel-bungkus">
           <table class="tabel" id="tabel-barang">
             <!-- Kepala tabel sengaja kosong: ia dan isinya lahir dari satu
@@ -309,6 +328,13 @@
           </table>
         </div>
         <div id="barang-kosong" class="kosong"></div>
+        <nav id="navigasi-barang" class="navigasi-halaman" aria-label="Navigasi halaman daftar barang">
+          <button type="button" class="tombol tombol-netral kecil" data-halaman="awal" aria-label="Halaman pertama">&#171;</button>
+          <button type="button" class="tombol tombol-netral kecil" data-halaman="sebelumnya" aria-label="Halaman sebelumnya">&#8249;</button>
+          <span id="info-halaman-barang">Halaman 1 dari 1</span>
+          <button type="button" class="tombol tombol-netral kecil" data-halaman="berikutnya" aria-label="Halaman berikutnya">&#8250;</button>
+          <button type="button" class="tombol tombol-netral kecil" data-halaman="akhir" aria-label="Halaman terakhir">&#187;</button>
+        </nav>
       </div>
     </section>
 

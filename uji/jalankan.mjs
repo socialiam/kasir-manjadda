@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { tangani } from '../netlify/functions/kasir.mjs';
 import worker, { KasirCoordinator } from '../cloudflare/worker.mjs';
@@ -34,6 +35,17 @@ function hashPin(pin) {
   const hash = crypto.pbkdf2Sync(String(pin), Buffer.from(salt, 'hex'), rounds, 32, 'sha256').toString('hex');
   return `v2$${salt}$${rounds}$${hash}`;
 }
+
+test('daftar barang memakai render bertahap dan kontrol halaman lengkap', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const js = readFileSync(new URL('../app.js', import.meta.url), 'utf8');
+  for (const ukuran of ['10', '25', '50', '100', 'semua']) {
+    assert.match(html, new RegExp(`<option value="${ukuran}"`));
+  }
+  assert.match(html, /id="navigasi-barang"/);
+  assert.match(js, /daftar\.slice\(indeksAwal, indeksAwal \+ jumlahPerHalamanBarang\)/);
+  assert.match(js, /halamanBarang = 1/);
+});
 
 test('alur inti tetap sama: pasang, masuk, ambil, dan simpan', async () => {
   const toko = memoryStore();
