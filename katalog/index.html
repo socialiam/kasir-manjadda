@@ -7,7 +7,7 @@
   <meta name="description" content="Katalog barang Toko Man Jadda Wajada Kubu. Tanyakan ketersediaan dan harga terbaik melalui WhatsApp.">
   <title>Katalog Man Jadda Wajada</title>
   <link rel="icon" href="../logo-manjadda-192.png">
-  <link rel="stylesheet" href="katalog.css?v=92">
+  <link rel="stylesheet" href="katalog.css?v=93">
 </head>
 <body>
   <header class="kepala">
@@ -79,22 +79,21 @@
       <label class="cari"><span aria-hidden="true">&#8981;</span><input id="cari" type="search" placeholder="Cari baskom, piring, blender, lemari, ukuran, atau merek…" autocomplete="off"></label>
       <div class="alat-baris-filter">
         <div id="kategori" class="kategori" aria-label="Kategori barang"></div>
+      </div>
+    </section>
+
+    <div class="etalase-judul">
+      <div class="etalase-judul-kiri">
+        <h2>Etalase Toko</h2>
+        <span id="status" class="etalase-badge-jml">Memuat…</span>
+      </div>
+      <div class="etalase-kontrol">
+        <span id="jumlah-terlihat" class="jumlah-terlihat"></span>
         <select id="filter-status" class="pilih-halaman" aria-label="Filter ketersediaan">
           <option value="semua" selected>Semua status</option>
           <option value="tersedia">Tersedia</option>
           <option value="terbatas">Stok terbatas</option>
         </select>
-      </div>
-    </section>
-
-    <div class="etalase-judul">
-      <div>
-        <span class="eyebrow">ETALASE TOKO</span>
-        <h2>Pilihan barang untuk rumah</h2>
-        <p id="status" class="status">Memuat katalog…</p>
-      </div>
-      <div class="etalase-kontrol">
-        <span id="jumlah-terlihat" class="jumlah-terlihat"></span>
         <div class="pilih-grid-wrap" role="group" aria-label="Ukuran tampilan kartu">
           <button type="button" class="btn-grid-mode aktif" data-grid-mode="sedang" title="Tampilan sedang (2 per baris di HP)">2 Kolom</button>
           <button type="button" class="btn-grid-mode" data-grid-mode="kecil" title="Tampilan kecil (4 per baris di HP)">4 Kolom</button>
@@ -346,7 +345,7 @@
     </button>
   </nav>
 
-  <script src="../ikon-barang.js?v=92"></script>
-  <script src="katalog.js?v=92"></script>
+  <script src="../ikon-barang.js?v=93"></script>
+  <script src="katalog.js?v=93"></script>
 </body>
 </html>
