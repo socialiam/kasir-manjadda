@@ -231,10 +231,14 @@ async function mulai() {
     document.title = `Katalog ${data.toko.nama || 'Man Jadda Wajada'}`;
     $('#nama-toko').textContent = data.toko.nama || 'Man Jadda Wajada';
     $('#nama-footer').textContent = data.toko.nama || 'Toko Man Jadda Wajada Kubu';
-    $('#alamat-toko').textContent = data.toko.alamat || 'Kubu, Rokan Hilir';
+    const alamatToko = data.toko.alamat || 'Jln. Jend. Sudirman, Pasar Pelita Kubu';
+    const jamToko = data.toko.jamBuka || 'Setiap hari, 08.00–21.00';
+    $('#alamat-toko').textContent = alamatToko;
+    if ($('#alamat-mobile')) $('#alamat-mobile').textContent = alamatToko;
     if ($('#alamat-footer')) $('#alamat-footer').textContent = data.toko.alamat || 'Jln. Jend Sudirman, Pasar Pelita Kubu, Rokan Hilir';
-    $('#jam-toko').textContent = data.toko.jamBuka ? `Jam buka: ${data.toko.jamBuka}` : '';
-    if ($('#jam-footer')) $('#jam-footer').textContent = data.toko.jamBuka ? `Jam buka: ${data.toko.jamBuka}` : '';
+    $('#jam-toko').textContent = jamToko;
+    if ($('#jam-mobile')) $('#jam-mobile').textContent = jamToko;
+    if ($('#jam-footer')) $('#jam-footer').textContent = `Jam buka: ${jamToko}`;
     const banner = $('#banner-pengumuman');
     if (banner) {
       const teks = (data.toko.pengumuman || '').trim();
@@ -289,6 +293,19 @@ $('#cari').addEventListener('input', () => { halamanKatalog = 1; gambarBarang();
 $('#kategori').addEventListener('click', e => { const b = e.target.closest('[data-kategori]'); if (!b) return; kategoriAktif = b.dataset.kategori; halamanKatalog = 1; gambarKategori(); gambarBarang(); });
 $('#filter-status')?.addEventListener('change', e => { statusFilter = e.target.value; halamanKatalog = 1; gambarBarang(); });
 $('#per-halaman-katalog')?.addEventListener('change', e => { perHalamanKatalog = Number(e.target.value); halamanKatalog = 1; gambarBarang(); });
+(() => {
+  const terapkanModeGrid = mode => {
+    const kecil = mode === 'kecil';
+    $('#grid')?.classList.toggle('grid-kecil', kecil);
+    document.querySelectorAll('[data-grid-mode]').forEach(b => b.classList.toggle('aktif', b.dataset.gridMode === (kecil ? 'kecil' : 'sedang')));
+    try { localStorage.setItem('mjw_grid_mode', kecil ? 'kecil' : 'sedang'); } catch {}
+  };
+  try { terapkanModeGrid(localStorage.getItem('mjw_grid_mode') || 'sedang'); } catch {}
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-grid-mode]');
+    if (b) terapkanModeGrid(b.dataset.gridMode);
+  });
+})();
 $('#paginasi-katalog')?.addEventListener('click', e => { const b = e.target.closest('[data-khal]'); if (!b || b.disabled) return; halamanKatalog = Number(b.dataset.khal || 1); gambarBarang(); $('#etalase')?.scrollIntoView({ behavior: 'smooth' }); });
 $('#header-tanya')?.addEventListener('click', () => { gambarPilihan(); $('#dialog').showModal(); });
 $('#detail-isi')?.addEventListener('click', async e => {

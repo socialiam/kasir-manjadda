@@ -7,7 +7,7 @@
   <meta name="description" content="Katalog barang Toko Man Jadda Wajada Kubu. Tanyakan ketersediaan dan harga terbaik melalui WhatsApp.">
   <title>Katalog Man Jadda Wajada</title>
   <link rel="icon" href="../logo-manjadda-192.png">
-  <link rel="stylesheet" href="katalog.css?v=85">
+  <link rel="stylesheet" href="katalog.css?v=86">
 </head>
 <body>
   <header class="kepala">
@@ -16,7 +16,7 @@
         <img src="../logo-manjadda-192.png" alt="Logo Man Jadda Wajada" width="44" height="44">
         <div class="kepala-judul">
           <h1 id="nama-toko">Man Jadda Wajada</h1>
-          <p class="kepala-meta"><span id="alamat-toko">Ps. Pelita Kubu</span> · <span id="jam-toko" class="jam-toko">Setiap hari 08.00–21.00</span></p>
+          <p class="kepala-meta">Katalog Resmi · Grosir &amp; Eceran</p>
         </div>
       </a>
       <nav class="nav-atas" aria-label="Navigasi katalog">
@@ -47,10 +47,10 @@
     <section id="banner-showcase" class="banner-showcase" aria-label="Spanduk Resmi Toko">
       <div class="banner-showcase-grid">
         <div class="banner-side-kiri">
-          <img src="../logo-manjadda-192.png" alt="Logo Man Jadda Wajada" width="52" height="52">
+          <img src="../logo-manjadda-192.png" alt="Logo Man Jadda Wajada" width="48" height="48">
           <span class="banner-side-pill">Grosir &amp; Eceran</span>
           <b>Man Jadda Wajada</b>
-          <small>Lengkap, Terpercaya &amp; Bersahabat · Ps. Pelita Kubu</small>
+          <small id="alamat-toko" class="banner-alamat">Jln. Jend Sudirman, Pasar Pelita Kubu</small>
         </div>
         <div class="banner-tengah">
           <div id="banner-track" class="banner-track"></div>
@@ -60,11 +60,16 @@
         </div>
         <a id="banner-wa-link" class="banner-side-kanan" href="https://wa.me/6281371897171" target="_blank" rel="noopener" aria-label="Scan atau klik untuk WhatsApp Bpk Kamal">
           <div class="banner-qr-box">
-            <img id="banner-qr-img" src="wa-manjadda.svg" alt="QR WhatsApp Bpk Kamal" width="112" height="112">
+            <img id="banner-qr-img" src="wa-manjadda.svg" alt="QR WhatsApp Bpk Kamal" width="102" height="102">
           </div>
           <b>Scan WA di sini</b>
           <small>0813-7189-7171 · Bpk Kamal</small>
+          <span id="jam-toko" class="banner-jam-pill">Setiap hari, 08.00–21.00</span>
         </a>
+      </div>
+      <div class="banner-mobile-info" aria-label="Alamat dan jam buka toko">
+        <span><svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg><b id="alamat-mobile">Ps. Pelita Kubu</b></span>
+        <span><svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><b id="jam-mobile">08.00–21.00</b></span>
       </div>
     </section>
 
@@ -133,6 +138,10 @@
       </div>
       <div class="etalase-kontrol">
         <span id="jumlah-terlihat" class="jumlah-terlihat"></span>
+        <div class="pilih-grid-wrap" role="group" aria-label="Ukuran tampilan kartu">
+          <button type="button" class="btn-grid-mode aktif" data-grid-mode="sedang" title="Tampilan sedang (2 per baris di HP)">2 Kolom</button>
+          <button type="button" class="btn-grid-mode" data-grid-mode="kecil" title="Tampilan kecil (4 per baris di HP)">4 Kolom</button>
+        </div>
         <select id="per-halaman-katalog" class="pilih-halaman" aria-label="Jumlah barang per halaman" hidden>
           <option value="24" selected>24 / hal</option>
           <option value="48">48 / hal</option>
@@ -337,7 +346,7 @@
     </button>
   </nav>
 
-  <script src="../ikon-barang.js?v=85"></script>
-  <script src="katalog.js?v=85"></script>
+  <script src="../ikon-barang.js?v=86"></script>
+  <script src="katalog.js?v=86"></script>
 </body>
 </html>
