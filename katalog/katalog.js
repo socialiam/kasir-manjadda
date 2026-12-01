@@ -332,8 +332,7 @@ mulai();
 const KOLEKSI_BAWAAN = {
   banner: [
     { id: 'bnr-1', judul: 'Spanduk Resmi Toko Man Jadda Wajada · Grosir & Eceran', gambar: 'aset-toko/banner-toko-1.jpg' },
-    { id: 'bnr-2', judul: 'Mitra Merek Resmi: Philips, Miyako, Rinnai, Maspion, Napolly, Lion Star', gambar: 'aset-toko/banner-toko-2.jpg' },
-    { id: 'bnr-3', judul: 'Tampak Depan Toko Man Jadda Wajada · Pasar Pelita Kubu', gambar: 'aset-toko/toko-fisik.jpg' }
+    { id: 'bnr-2', judul: 'Mitra Merek Resmi: Philips, Miyako, Rinnai, Maspion, Napolly, Lion Star', gambar: 'aset-toko/banner-toko-2.jpg' }
   ],
   galeri: [
     { id: 'kol-1', judul: 'Lemari Plastik 4 Susun Anyaman Rotan', kategori: 'Perabot & Lemari', keterangan: 'Lemari susun 4 pintu bermotif anyaman rotan, kokoh, anti rayap, dan mudah dibersihkan.', gambar: 'aset-toko/lemari-rotan-4susun.jpg' },

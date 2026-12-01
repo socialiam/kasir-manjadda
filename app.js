@@ -3703,8 +3703,7 @@ function gambarPembayaranAdmin() {
 const KOLEKSI_BAWAAN = {
   banner: [
     { id: 'bnr-1', judul: 'Spanduk Resmi Toko Man Jadda Wajada (Miyako · Rinnai · Maspion · Lion Star · Napolly)', gambar: 'aset-toko/banner-toko-1.jpg', aktif: true },
-    { id: 'bnr-2', judul: 'Spanduk Mitra Merek Lengkap (Philips · Miyako · Orchid · Rinnai · Maspion · Napolly)', gambar: 'aset-toko/banner-toko-2.jpg', aktif: true },
-    { id: 'bnr-3', judul: 'Tampak Depan Toko Man Jadda Wajada · Pasar Pelita Kubu', gambar: 'aset-toko/toko-fisik.jpg', aktif: true }
+    { id: 'bnr-2', judul: 'Spanduk Mitra Merek Lengkap (Philips · Miyako · Orchid · Rinnai · Maspion · Napolly)', gambar: 'aset-toko/banner-toko-2.jpg', aktif: true }
   ],
   galeri: [
     { id: 'kol-1', judul: 'Lemari Plastik 4 Susun Anyaman Rotan', kategori: 'Perabot & Lemari', keterangan: 'Lemari susun 4 pintu bermotif anyaman rotan, kokoh, anti rayap, dan mudah dibersihkan.', gambar: 'aset-toko/lemari-rotan-4susun.jpg', aktif: true },
