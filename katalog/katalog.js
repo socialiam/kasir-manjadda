@@ -33,15 +33,30 @@ function gambarKategori() {
   $('#kategori').innerHTML = ['Semua', ...semua].map(k => `<button class="${k === kategoriAktif ? 'aktif' : ''}" data-kategori="${aman(k)}">${aman(k)}</button>`).join('');
 }
 
+let statusFilter = 'semua';
+let halamanKatalog = 1;
+let perHalamanKatalog = 24;
+
 function gambarBarang() {
   const q = $('#cari').value.trim().toLowerCase();
-  const daftar = data.barang.filter(b => (kategoriAktif === 'Semua' || kategoriBarang(b) === kategoriAktif)
-    && [b.nama, b.deskripsi, b.merek, b.tipe].join(' ').toLowerCase().includes(q));
+  const urutanStatus = { tersedia: 0, terbatas: 1, konfirmasi: 2, habis: 3 };
+  const daftar = data.barang.filter(b =>
+    (kategoriAktif === 'Semua' || kategoriBarang(b) === kategoriAktif)
+    && (statusFilter === 'semua' || b.statusKetersediaan === statusFilter)
+    && [b.nama, b.deskripsi, b.merek, b.tipe].join(' ').toLowerCase().includes(q)
+  ).sort((a, b) => (urutanStatus[a.statusKetersediaan] ?? 2) - (urutanStatus[b.statusKetersediaan] ?? 2));
+
   const belumAdaPajangan = data.barang.length === 0;
   $('#status').textContent = daftar.length ? `${daftar.length} barang dapat dilihat`
     : (belumAdaPajangan ? 'Etalase sedang disiapkan oleh pemilik toko.' : 'Belum ada barang yang cocok dengan pencarian Anda.');
-  $('#jumlah-terlihat').textContent = daftar.length ? `${daftar.length} pilihan` : '';
+
+  const pilihHal = $('#per-halaman-katalog');
+  const boxPag = $('#paginasi-katalog');
+  if (pilihHal) pilihHal.hidden = daftar.length <= 24;
+
   if (!daftar.length) {
+    $('#jumlah-terlihat').textContent = '';
+    if (boxPag) boxPag.hidden = true;
     const judul = belumAdaPajangan ? 'Barang pilihan akan segera hadir' : 'Barang belum ditemukan';
     const keterangan = belumAdaPajangan
       ? 'Pemilik toko sedang memilih barang yang akan dipajang. Anda tetap dapat menanyakan kebutuhan sekarang melalui WhatsApp.'
@@ -53,7 +68,25 @@ function gambarBarang() {
     </article>`;
     return;
   }
-  $('#grid').innerHTML = daftar.map(b => { const foto = fotoProduk(b); return `<article class="produk">
+
+  const ukuran = perHalamanKatalog > 0 ? perHalamanKatalog : daftar.length;
+  const totalHal = Math.max(1, Math.ceil(daftar.length / ukuran));
+  if (halamanKatalog > totalHal) halamanKatalog = totalHal;
+  if (halamanKatalog < 1) halamanKatalog = 1;
+  const mulaiIdx = (halamanKatalog - 1) * ukuran;
+  const tampil = perHalamanKatalog > 0 ? daftar.slice(mulaiIdx, mulaiIdx + ukuran) : daftar;
+
+  $('#jumlah-terlihat').textContent = `${mulaiIdx + 1}–${mulaiIdx + tampil.length} dari ${daftar.length} pilihan`;
+  if (boxPag) {
+    boxPag.hidden = totalHal <= 1;
+    boxPag.innerHTML = totalHal > 1
+      ? `<button type="button" data-khal="${halamanKatalog - 1}" ${halamanKatalog <= 1 ? 'disabled' : ''}>&larr; Sebelumnya</button>
+         <span class="jumlah-terlihat">Halaman ${halamanKatalog} dari ${totalHal}</span>
+         <button type="button" data-khal="${halamanKatalog + 1}" ${halamanKatalog >= totalHal ? 'disabled' : ''}>Berikutnya &rarr;</button>`
+      : '';
+  }
+
+  $('#grid').innerHTML = tampil.map(b => { const foto = fotoProduk(b); return `<article class="produk">
       <div class="gambar ${foto.kelas}" data-detail="${aman(b.id)}" role="button" tabindex="0" aria-label="Lihat detail ${aman(b.nama)}">${foto.html}</div><div class="produk-isi">
       <span class="tersedia ${b.statusKetersediaan === 'habis' ? 'habis' : ''}">${b.statusKetersediaan === 'tersedia' ? 'Tersedia · konfirmasi lewat WhatsApp' : b.statusKetersediaan === 'terbatas' ? 'Stok terbatas · konfirmasi' : b.statusKetersediaan === 'habis' ? 'Sedang habis' : b.statusKetersediaan === 'konfirmasi' ? 'Perlu konfirmasi' : 'Hubungi toko untuk ketersediaan'}</span>
       <h3>${aman(b.nama)}</h3><p>${aman(b.deskripsi || [b.merek, b.tipe].filter(Boolean).join(' · ') || 'Pilihan barang rumah tangga.')}</p>
@@ -65,6 +98,11 @@ function gambarBarang() {
 function gambarPilihan() {
   $('#jumlah').textContent = dipilih.size;
   $('#panel').classList.toggle('muncul', dipilih.size > 0);
+  const badgeAtas = $('#header-tanya');
+  if (badgeAtas) {
+    badgeAtas.classList.toggle('tersembunyi', dipilih.size === 0);
+    $('#header-jml-tanya').textContent = dipilih.size;
+  }
   $('#daftar').innerHTML = [...dipilih.values()].map(x => `<div class="baris">
     <div><b>${aman(x.barang.nama)}</b><br><span class="eyebrow">Harga dan ketersediaan dibicarakan</span></div>
     <div class="jumlah"><button type="button" data-kurang="${aman(x.barang.id)}">−</button><b>${x.jumlah}</b><button type="button" data-tambah="${aman(x.barang.id)}">+</button></div>
@@ -79,7 +117,10 @@ function bukaDetail(id) {
     <span class="eyebrow">${aman(kategoriBarang(b))}</span><h2>${aman(b.nama)}</h2>
     <div class="detail-meta">${b.statusKetersediaan ? `<span>${b.statusKetersediaan === 'tersedia' ? 'Tersedia, perlu konfirmasi' : b.statusKetersediaan === 'terbatas' ? 'Stok terbatas' : b.statusKetersediaan === 'habis' ? 'Sedang habis' : 'Perlu konfirmasi'}</span>` : ''}${b.merek ? `<span>${aman(b.merek)}</span>` : ''}${b.tipe ? `<span>${aman(b.tipe)}</span>` : ''}</div>
     <p>${aman(b.deskripsi || 'Silakan tanyakan pilihan, ukuran, warna, dan harga terbaik melalui WhatsApp.')}</p>
-    <a class="tombol-wa besar" href="${aman(tautanWa(`Assalamu'alaikum Pak Kamal. Saya ingin menanyakan ${b.nama}. Apakah masih tersedia dan berapa harga terbaiknya?`))}">Tanyakan lewat WhatsApp</a>`;
+    <div class="detail-aksi">
+      <a class="tombol-wa besar" style="flex:1" href="${aman(tautanWa(`Assalamu'alaikum Pak Kamal. Saya ingin menanyakan ${b.nama}. Apakah masih tersedia dan berapa harga terbaiknya?`))}">Tanyakan lewat WhatsApp</a>
+      <button type="button" class="tombol-salin" data-salin-detail="${aman(b.nama)}">Salin Info</button>
+    </div>`;
   $('#detail-dialog').showModal();
 }
 
@@ -92,9 +133,15 @@ async function mulai() {
     $('#nama-toko').textContent = data.toko.nama || 'Man Jadda Wajada';
     $('#nama-footer').textContent = data.toko.nama || 'Toko Man Jadda Wajada Kubu';
     $('#alamat-toko').textContent = data.toko.alamat || 'Kubu, Rokan Hilir';
+    if ($('#alamat-footer')) $('#alamat-footer').textContent = data.toko.alamat || 'Jln. Jend Sudirman, Pasar Pelita Kubu, Rokan Hilir';
     $('#jam-toko').textContent = data.toko.jamBuka ? `Jam buka: ${data.toko.jamBuka}` : '';
+    if ($('#jam-footer')) $('#jam-footer').textContent = data.toko.jamBuka ? `Jam buka: ${data.toko.jamBuka}` : '';
     const wa = tautanWa(pesanUmum());
     $('#wa-atas').href = $('#wa-umum').href = $('#wa-footer').href = wa;
+    if ($('#wa-hero')) $('#wa-hero').href = wa;
+    document.querySelectorAll('[data-wa-model]').forEach(el => {
+      el.href = tautanWa(`Assalamu'alaikum Pak Kamal. Saya melihat ilustrasi ${el.dataset.waModel} di katalog. Apakah tersedia model serupa saat ini?`);
+    });
     const nomor = nomorWa(data.toko.whatsapp);
     // QR dibundel lokal agar nomor WhatsApp tidak dikirim ke layanan pihak ketiga.
     // Jika nomor toko diganti, QR disembunyikan sampai dibuat ulang dari Pengaturan.
@@ -111,8 +158,17 @@ async function mulai() {
   }
 }
 
-$('#cari').addEventListener('input', gambarBarang);
-$('#kategori').addEventListener('click', e => { const b = e.target.closest('[data-kategori]'); if (!b) return; kategoriAktif = b.dataset.kategori; gambarKategori(); gambarBarang(); });
+$('#cari').addEventListener('input', () => { halamanKatalog = 1; gambarBarang(); });
+$('#kategori').addEventListener('click', e => { const b = e.target.closest('[data-kategori]'); if (!b) return; kategoriAktif = b.dataset.kategori; halamanKatalog = 1; gambarKategori(); gambarBarang(); });
+$('#filter-status')?.addEventListener('click', e => { const b = e.target.closest('[data-sstatus]'); if (!b) return; statusFilter = b.dataset.sstatus; halamanKatalog = 1; document.querySelectorAll('#filter-status button').forEach(x => x.classList.toggle('aktif', x === b)); gambarBarang(); });
+$('#per-halaman-katalog')?.addEventListener('change', e => { perHalamanKatalog = Number(e.target.value); halamanKatalog = 1; gambarBarang(); });
+$('#paginasi-katalog')?.addEventListener('click', e => { const b = e.target.closest('[data-khal]'); if (!b || b.disabled) return; halamanKatalog = Number(b.dataset.khal || 1); gambarBarang(); $('#etalase')?.scrollIntoView({ behavior: 'smooth' }); });
+$('#header-tanya')?.addEventListener('click', () => { gambarPilihan(); $('#dialog').showModal(); });
+$('#detail-isi')?.addEventListener('click', async e => {
+  const b = e.target.closest('[data-salin-detail]');
+  if (!b) return;
+  try { await navigator.clipboard.writeText(`${b.dataset.salinDetail} - ${location.href}`); b.textContent = '✓ Tersalin'; } catch {}
+});
 $('#grid').addEventListener('click', e => { const b = e.target.closest('[data-pilih]'); if (!b) return; const barang = data.barang.find(x => x.id === b.dataset.pilih); if (!barang) return; dipilih.has(barang.id) ? dipilih.delete(barang.id) : dipilih.set(barang.id, { barang, jumlah: 1 }); gambarPilihan(); gambarBarang(); });
 $('#grid').addEventListener('click', e => { const b = e.target.closest('[data-detail]'); if (b && !e.target.closest('[data-pilih]')) bukaDetail(b.dataset.detail); });
 $('#grid').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-detail]')) { e.preventDefault(); bukaDetail(e.target.dataset.detail); } });
@@ -121,12 +177,34 @@ $('#detail-tutup').onclick = () => $('#detail-dialog').close();
 $('#daftar').addEventListener('click', e => { const kurang=e.target.closest('[data-kurang]'), tambah=e.target.closest('[data-tambah]'), hapus=e.target.closest('[data-hapus]'); const id=(kurang?.dataset.kurang || tambah?.dataset.tambah || hapus?.dataset.hapus); if (!id || !dipilih.has(id)) return; const x=dipilih.get(id); if (hapus || (kurang && x.jumlah <= 1)) dipilih.delete(id); else x.jumlah += tambah ? 1 : -1; gambarPilihan(); gambarBarang(); });
 mulai();
 
-let manfaatIndex = 0;
-setInterval(() => {
-  const slides = [...document.querySelectorAll('.manfaat-slide')];
-  const dots = [...document.querySelectorAll('.manfaat-lacak span')];
-  if (slides.length < 2) return;
-  slides[manfaatIndex].classList.remove('aktif'); dots[manfaatIndex]?.classList.remove('aktif');
-  manfaatIndex = (manfaatIndex + 1) % slides.length;
-  slides[manfaatIndex].classList.add('aktif'); dots[manfaatIndex]?.classList.add('aktif');
-}, 5000);
+(() => {
+  const slides = [...document.querySelectorAll('.galeri-slide')];
+  const dotsBox = $('#galeri-dots');
+  if (!slides.length || !dotsBox) return;
+  let idx = 0;
+  let jeda = false;
+  dotsBox.innerHTML = slides.map((_, i) => `<button type="button" class="${i === 0 ? 'aktif' : ''}" data-gdot="${i}" aria-label="Slide ${i + 1}"></button>`).join('');
+  const dots = [...dotsBox.querySelectorAll('button')];
+  const tampilSlide = n => {
+    slides[idx].classList.remove('aktif');
+    dots[idx]?.classList.remove('aktif');
+    idx = (n + slides.length) % slides.length;
+    slides[idx].classList.add('aktif');
+    dots[idx]?.classList.add('aktif');
+  };
+  $('#galeri-prev')?.addEventListener('click', () => tampilSlide(idx - 1));
+  $('#galeri-next')?.addEventListener('click', () => tampilSlide(idx + 1));
+  dotsBox.addEventListener('click', e => { const b = e.target.closest('[data-gdot]'); if (b) tampilSlide(Number(b.dataset.gdot)); });
+  const wrap = $('.galeri-inspirasi');
+  wrap?.addEventListener('mouseenter', () => { jeda = true; });
+  wrap?.addEventListener('mouseleave', () => { jeda = false; });
+  wrap?.addEventListener('click', e => {
+    const btn = e.target.closest('[data-cari-galeri]');
+    if (!btn) return;
+    $('#cari').value = btn.dataset.cariGaleri;
+    halamanKatalog = 1;
+    gambarBarang();
+    $('#etalase')?.scrollIntoView({ behavior: 'smooth' });
+  });
+  setInterval(() => { if (!jeda) tampilSlide(idx + 1); }, 5500);
+})();

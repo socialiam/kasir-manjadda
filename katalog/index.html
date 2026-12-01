@@ -7,40 +7,164 @@
   <meta name="description" content="Katalog barang Toko Man Jadda Wajada Kubu. Tanyakan ketersediaan dan harga terbaik melalui WhatsApp.">
   <title>Katalog Man Jadda Wajada</title>
   <link rel="icon" href="../logo-manjadda-192.png">
-  <link rel="stylesheet" href="katalog.css?v=53">
+  <link rel="stylesheet" href="katalog.css?v=55">
 </head>
 <body>
   <header class="kepala">
     <div class="kepala-dalam">
-      <img src="../logo-manjadda-192.png" alt="Logo Man Jadda Wajada" width="62" height="62">
-      <div><span class="eyebrow">KATALOG TOKO</span><h1 id="nama-toko">Man Jadda Wajada</h1><p id="alamat-toko">Kubu, Rokan Hilir</p><p id="jam-toko" class="jam-toko"></p></div>
-      <a id="wa-atas" class="wa-kecil" href="#hubungi">WhatsApp</a>
+      <img src="../logo-manjadda-192.png" alt="Logo Man Jadda Wajada" width="56" height="56">
+      <div class="kepala-judul">
+        <span class="eyebrow">KATALOG TOKO</span>
+        <h1 id="nama-toko">Man Jadda Wajada</h1>
+        <p id="alamat-toko">Kubu, Rokan Hilir</p>
+        <p id="jam-toko" class="jam-toko"></p>
+      </div>
+      <nav class="nav-atas" aria-label="Navigasi katalog">
+        <a href="#etalase">Etalase</a>
+        <a href="#cara-belanja">Cara Belanja</a>
+        <a href="#hubungi">Lokasi &amp; Kontak</a>
+      </nav>
+      <div class="kepala-kanan">
+        <button id="header-tanya" type="button" class="tanya-atas tersembunyi" aria-label="Lihat daftar pertanyaan">
+          Daftar Tanya <b id="header-jml-tanya">0</b>
+        </button>
+        <a id="wa-atas" class="wa-kecil" href="#hubungi">WhatsApp</a>
+      </div>
     </div>
   </header>
 
   <main>
     <section class="hero">
-      <div><span class="pill">Toko pecah belah &amp; kebutuhan rumah</span>
+      <div><span class="pill">Toko pecah belah &amp; kebutuhan rumah · Pasar Pelita Kubu</span>
         <h2>Cari barangnya,<br><em>tanyakan harga terbaiknya.</em></h2>
-        <p>Pilih satu atau beberapa barang. Kami akan melayani pertanyaan, ketersediaan, dan kesepakatan harga langsung melalui WhatsApp.</p></div>
-      <div class="janji"><b>Tidak perlu akun</b><span>Tidak ada checkout yang membingungkan</span><b>Langsung ke pemilik toko</b><span>Harga dan pengambilan dibicarakan bersama</span></div>
+        <p>Pilih satu atau beberapa barang dari etalase. Kami melayani pertanyaan stok, pilihan warna/ukuran, dan kesepakatan harga langsung melalui WhatsApp bersama Bpk Kamal.</p>
+        <div class="hero-cta">
+          <a href="#etalase" class="tombol-hero">Lihat Etalase Barang</a>
+          <a id="wa-hero" href="#hubungi" class="tombol-hero-sekunder">Tanya via WhatsApp</a>
+        </div>
+      </div>
+      <div class="janji">
+        <b>Tidak perlu akun</b><span>Tidak ada checkout yang membingungkan</span>
+        <b>Harga tawar-menawar</b><span>Dibicarakan langsung dengan pemilik toko</span>
+        <b>Ambil di toko</b><span>Lokasi &amp; waktu pengambilan disepakati di WA</span>
+      </div>
     </section>
 
-    <section class="manfaat" aria-label="Cara belanja">
-      <div class="manfaat-lacak" aria-hidden="true"><span class="aktif"></span><span></span><span></span></div>
-      <div class="manfaat-slide aktif"><b>Lihat dulu, tanya kemudian</b><span>Pilih barang yang menarik tanpa perlu membuat akun.</span></div>
-      <div class="manfaat-slide"><b>Harga dibicarakan langsung</b><span>Sesuaikan jumlah dan kebutuhan bersama Bpk Kamal.</span></div>
-      <div class="manfaat-slide"><b>Ambil di toko</b><span>Lokasi dan waktu pengambilan disepakati melalui WhatsApp.</span></div>
+    <section id="cara-belanja" class="galeri-inspirasi" aria-label="Contoh jenis barang toko">
+      <div class="galeri-kepala">
+        <div>
+          <span class="eyebrow">ILUSTRASI JENIS &amp; MODEL TOKO</span>
+          <h3>Contoh perabot &amp; kebutuhan rumah tangga</h3>
+        </div>
+        <div class="galeri-nav">
+          <button id="galeri-prev" type="button" aria-label="Geser kiri">&lsaquo;</button>
+          <div id="galeri-dots" class="galeri-dots" aria-label="Pilih slide"></div>
+          <button id="galeri-next" type="button" aria-label="Geser kanan">&rsaquo;</button>
+        </div>
+      </div>
+      <div id="galeri-track" class="galeri-track">
+        <article class="galeri-slide aktif" data-kata="lemari">
+          <img src="galeri/galeri-1.jpg" alt="Contoh lemari plastik cermin" loading="eager">
+          <div class="galeri-info">
+            <span class="galeri-lencana">Ilustrasi model · stok dicek via WA</span>
+            <h4>Lemari Plastik Cermin &amp; Pakaian</h4>
+            <p>Tersedia berbagai pilihan motif dan ukuran untuk kamar keluarga.</p>
+            <div class="galeri-aksi">
+              <button type="button" class="tombol-galeri" data-cari-galeri="lemari">Cari di Etalase</button>
+              <a class="tautan-galeri-wa" data-wa-model="Lemari Plastik Cermin" href="#hubungi">Tanya Model Ini via WA &rarr;</a>
+            </div>
+          </div>
+        </article>
+        <article class="galeri-slide" data-kata="rak">
+          <img src="galeri/galeri-3.jpg" alt="Contoh rak piring dapur" loading="lazy">
+          <div class="galeri-info">
+            <span class="galeri-lencana">Ilustrasi model · stok dicek via WA</span>
+            <h4>Rak Piring &amp; Peralatan Dapur</h4>
+            <p>Dari rak piring aluminium, piring makan, gelas, hingga perlengkapan masak harian.</p>
+            <div class="galeri-aksi">
+              <button type="button" class="tombol-galeri" data-cari-galeri="rak">Cari di Etalase</button>
+              <a class="tautan-galeri-wa" data-wa-model="Rak Piring Dapur" href="#hubungi">Tanya Model Ini via WA &rarr;</a>
+            </div>
+          </div>
+        </article>
+        <article class="galeri-slide" data-kata="kursi">
+          <img src="galeri/galeri-6.jpg" alt="Contoh kursi plastik" loading="lazy">
+          <div class="galeri-info">
+            <span class="galeri-lencana">Ilustrasi model · stok dicek via WA</span>
+            <h4>Kursi Plastik &amp; Perabot Ruang Tamu</h4>
+            <p>Kursi santai, kursi anak, bangku baso, hingga perlengkapan teras berbagai warna.</p>
+            <div class="galeri-aksi">
+              <button type="button" class="tombol-galeri" data-cari-galeri="kursi">Cari di Etalase</button>
+              <a class="tautan-galeri-wa" data-wa-model="Kursi Plastik" href="#hubungi">Tanya Model Ini via WA &rarr;</a>
+            </div>
+          </div>
+        </article>
+        <article class="galeri-slide" data-kata="lemari">
+          <img src="galeri/galeri-2.jpg" alt="Contoh lemari karakter anak" loading="lazy">
+          <div class="galeri-info">
+            <span class="galeri-lencana">Ilustrasi model · stok dicek via WA</span>
+            <h4>Lemari Plastik Karakter &amp; Klasik</h4>
+            <p>Pilihan motif lengkap untuk anak maupun dewasa. Tanyakan motif yang sedang ready di toko.</p>
+            <div class="galeri-aksi">
+              <button type="button" class="tombol-galeri" data-cari-galeri="lemari">Cari di Etalase</button>
+              <a class="tautan-galeri-wa" data-wa-model="Lemari Plastik Karakter" href="#hubungi">Tanya Model Ini via WA &rarr;</a>
+            </div>
+          </div>
+        </article>
+        <article class="galeri-slide" data-kata="lemari">
+          <img src="galeri/galeri-5.jpg" alt="Contoh lemari pakaian minimalis" loading="lazy">
+          <div class="galeri-info">
+            <span class="galeri-lencana">Ilustrasi model · stok dicek via WA</span>
+            <h4>Lemari Pakaian Minimalis</h4>
+            <p>Kuat, anti rayap, dan mudah dirawat. Hubungi Bpk Kamal untuk cek stok dan harga terbaik.</p>
+            <div class="galeri-aksi">
+              <button type="button" class="tombol-galeri" data-cari-galeri="lemari">Cari di Etalase</button>
+              <a class="tautan-galeri-wa" data-wa-model="Lemari Pakaian Minimalis" href="#hubungi">Tanya Model Ini via WA &rarr;</a>
+            </div>
+          </div>
+        </article>
+        <article class="galeri-slide" data-kata="lemari">
+          <img src="galeri/galeri-4.jpg" alt="Contoh lemari plastik warna" loading="lazy">
+          <div class="galeri-info">
+            <span class="galeri-lencana">Ilustrasi model · stok dicek via WA</span>
+            <h4>Aneka Lemari Serbaguna</h4>
+            <p>Beragam ukuran susun 3 hingga susun 4. Silakan tanyakan langsung ketersediaannya.</p>
+            <div class="galeri-aksi">
+              <button type="button" class="tombol-galeri" data-cari-galeri="lemari">Cari di Etalase</button>
+              <a class="tautan-galeri-wa" data-wa-model="Lemari Plastik Serbaguna" href="#hubungi">Tanya Model Ini via WA &rarr;</a>
+            </div>
+          </div>
+        </article>
+      </div>
+      <p class="galeri-catatan">Foto di atas adalah contoh jenis &amp; model barang yang dijual di toko. Ketersediaan motif &amp; stok terbaru dipastikan langsung lewat WhatsApp Bpk Kamal.</p>
     </section>
 
-    <section class="alat">
+    <section id="etalase" class="alat">
       <label class="cari"><span aria-hidden="true">⌕</span><input id="cari" type="search" placeholder="Cari baskom, piring, ukuran, atau merek…" autocomplete="off"></label>
-      <div id="kategori" class="kategori" aria-label="Kategori barang"></div>
+      <div class="alat-baris-filter">
+        <div id="kategori" class="kategori" aria-label="Kategori barang"></div>
+        <div id="filter-status" class="filter-status" aria-label="Filter ketersediaan">
+          <button type="button" class="aktif" data-sstatus="semua">Semua</button>
+          <button type="button" data-sstatus="tersedia">Tersedia</button>
+          <button type="button" data-sstatus="terbatas">Terbatas</button>
+        </div>
+      </div>
     </section>
 
     <div id="status" class="status">Memuat katalog…</div>
-    <div class="etalase-judul"><div><span class="eyebrow">ETALASE TOKO</span><h2>Pilihan barang untuk rumah</h2></div><span id="jumlah-terlihat" class="jumlah-terlihat"></span></div>
+    <div class="etalase-judul">
+      <div><span class="eyebrow">ETALASE TOKO</span><h2>Pilihan barang untuk rumah</h2></div>
+      <div class="etalase-kontrol">
+        <span id="jumlah-terlihat" class="jumlah-terlihat"></span>
+        <select id="per-halaman-katalog" class="pilih-halaman" aria-label="Jumlah barang per halaman" hidden>
+          <option value="24" selected>24 / hal</option>
+          <option value="48">48 / hal</option>
+          <option value="0">Semua</option>
+        </select>
+      </div>
+    </div>
     <section id="grid" class="grid" aria-live="polite"></section>
+    <div id="paginasi-katalog" class="paginasi-katalog" hidden></div>
 
     <section id="hubungi" class="hubungi">
       <img src="../logo-manjadda-192.png" alt="" width="70" height="70">
@@ -68,8 +192,39 @@
     <div class="detail-dalam"><button id="detail-tutup" class="tutup" type="button" aria-label="Tutup">×</button><div id="detail-isi"></div></div>
   </dialog>
 
-  <footer><span id="nama-footer">Toko Man Jadda Wajada Kubu</span><span>Katalog ini terpisah dari aplikasi kasir dan data internal toko.</span><div class="tautan-footer"><a id="wa-footer" href="#">WhatsApp</a><a id="maps-footer" href="#" target="_blank" rel="noopener">Petunjuk lokasi</a><a id="fb-footer" href="#" target="_blank" rel="noopener" hidden>Facebook</a></div></footer>
-  <script src="../ikon-barang.js?v=53"></script>
-  <script src="katalog.js?v=53"></script>
+  <footer class="footer-modern">
+    <div class="footer-dalam">
+      <div class="footer-kolom">
+        <div class="footer-merek">
+          <img src="../logo-manjadda-192.png" alt="Logo Man Jadda Wajada" width="44" height="44">
+          <div>
+            <b id="nama-footer">Toko Man Jadda Wajada Kubu</b>
+            <small>Toko pecah belah &amp; kebutuhan rumah tangga</small>
+          </div>
+        </div>
+        <p class="footer-desk">Melayani kebutuhan perlengkapan dapur, plastik, perabot rumah tangga, dan grosir/eceran dengan harga tawar-menawar yang bersahabat.</p>
+      </div>
+      <div class="footer-kolom">
+        <h4>Lokasi &amp; Jam Buka</h4>
+        <p id="alamat-footer" class="footer-desk">Jln. Jend Sudirman, Pasar Pelita Kubu, Rokan Hilir</p>
+        <p id="jam-footer" class="footer-desk"></p>
+        <div class="tautan-footer">
+          <a id="maps-footer" href="#" target="_blank" rel="noopener">Petunjuk Lokasi (Maps)</a>
+          <a id="fb-footer" href="#" target="_blank" rel="noopener" hidden>Facebook Toko</a>
+        </div>
+      </div>
+      <div class="footer-kolom">
+        <h4>Hubungi Bpk Kamal</h4>
+        <p class="footer-desk">Tanyakan ketersediaan barang, ukuran, motif, dan kesepakatan harga langsung lewat WhatsApp.</p>
+        <a id="wa-footer" class="tombol-wa" href="#">Chat WhatsApp Sekarang</a>
+      </div>
+    </div>
+    <div class="footer-bawah">
+      <span>&copy; Toko Man Jadda Wajada Kubu</span>
+      <span>Etalase publik ini terpisah aman dari sistem kasir &amp; data internal toko.</span>
+    </div>
+  </footer>
+  <script src="../ikon-barang.js?v=55"></script>
+  <script src="katalog.js?v=55"></script>
 </body>
 </html>
