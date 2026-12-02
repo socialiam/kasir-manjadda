@@ -488,18 +488,28 @@ async function ambilBeritaPublik() {
       }
     });
   }
-  const ambilFeed = async (q, kategori, maks) => {
+  const ambilFeed = async (u, kategori, maks) => {
     try {
-      const u = `https://news.google.com/rss/search?q=${encodeURIComponent(q)}&hl=id&gl=ID&ceid=ID:id`;
-      const r = await fetch(u, { headers: { 'User-Agent': 'ManJaddaKatalog/1.0' } });
+      const r = await fetch(u, {
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
+          'Accept': 'application/rss+xml, application/xml, text/xml, */*'
+        }
+      });
       if (!r.ok) return [];
       return parseRssItems(await r.text(), kategori, maks);
     } catch { return []; }
   };
-  const [lokal, bisnis] = await Promise.all([
-    ambilFeed('Duri Bengkalis Riau', 'Duri · Bengkalis', 5),
-    ambilFeed('UMKM usaha dagang bisnis viral', 'Usaha & Viral', 4)
+  let [lokal, bisnis] = await Promise.all([
+    ambilFeed(`https://news.google.com/rss/search?q=${encodeURIComponent('Duri Bengkalis Riau')}&hl=id&gl=ID&ceid=ID:id`, 'Duri · Bengkalis', 5),
+    ambilFeed(`https://news.google.com/rss/search?q=${encodeURIComponent('UMKM usaha dagang bisnis viral')}&hl=id&gl=ID&ceid=ID:id`, 'Usaha & Viral', 4)
   ]);
+  if (!lokal.length) {
+    lokal = await ambilFeed('https://riau.antaranews.com/rss/terkini.xml', 'Riau · Terkini', 5);
+  }
+  if (!bisnis.length) {
+    bisnis = await ambilFeed('https://www.antaranews.com/rss/ekonomi-bisnis.xml', 'Usaha & Bisnis', 4);
+  }
   const gabung = [];
   const maksLen = Math.max(lokal.length, bisnis.length);
   for (let i = 0; i < maksLen; i++) {
