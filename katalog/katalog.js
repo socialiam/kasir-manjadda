@@ -530,7 +530,7 @@ async function muatBeritaTicker() {
   };
   render(infoToko);
   try {
-    const endpoint = PINTU.replace(/\/katalog$/, '/berita');
+    const endpoint = PINTU.replace(/\/katalog$/, '/berita?v=2');
     const r = await fetch(endpoint, { headers: { Accept: 'application/json' } });
     if (!r.ok) return;
     const j = await r.json();
