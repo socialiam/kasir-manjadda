@@ -314,14 +314,14 @@ test('verifikasi nama saudara di server menghasilkan token dan menolak PIN tanpa
   const kampungTanpaSaudara = await worker.fetch(new Request('https://api.test/kasir', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Origin: 'https://manjadda.pages.dev' },
-    body: JSON.stringify({ aksi: 'cekKampung', kampung: 'durian taleh', saudaraToken: '' })
+    body: JSON.stringify({ aksi: 'cekKampung', kampung: 'cong', saudaraToken: '' })
   }), envKetat);
   assert.equal(kampungTanpaSaudara.status, 403);
 
   const kampungBenar = await worker.fetch(new Request('https://api.test/kasir', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Origin: 'https://manjadda.pages.dev' },
-    body: JSON.stringify({ aksi: 'cekKampung', kampung: 'Durian Taleh', saudaraToken: isi.saudaraToken })
+    body: JSON.stringify({ aksi: 'cekKampung', kampung: 'Si Cong', saudaraToken: isi.saudaraToken })
   }), envKetat);
   assert.equal(kampungBenar.status, 200);
   const isiKampung = await kampungBenar.json();

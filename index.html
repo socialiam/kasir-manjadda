@@ -106,7 +106,7 @@
           <div class="langkah-masuk" aria-hidden="true">
             <span class="langkah-item aktif"><b>1</b> Saudara</span>
             <i class="langkah-garis"></i>
-            <span class="langkah-item"><b>2</b> Kampung</span>
+            <span class="langkah-item"><b>2</b> Mak Uncu</span>
             <i class="langkah-garis"></i>
             <span class="langkah-item"><b>3</b> PIN</span>
           </div>
@@ -115,7 +115,7 @@
           <form id="form-pelapis-nama" style="display:grid;gap:10px;margin-top:10px">
             <input id="input-pelapis-nama" class="input" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" style="text-transform:lowercase" placeholder="Ketik salah satu nama saudara..." required>
             <p id="pelapis-pesan" class="kecil pesan-kunci" style="margin:0"></p>
-            <button id="btn-cek-saudara" type="submit" class="tombol tombol-utama lebar">Periksa &amp; Lanjut ke Kampung &rarr;</button>
+            <button id="btn-cek-saudara" type="submit" class="tombol tombol-utama lebar">Periksa &amp; Lanjut ke Langkah 2 &rarr;</button>
           </form>
           <button id="btn-kembali-portal" type="button" class="tombol-teks" style="margin-top:12px">&larr; Kembali ke Halaman Depan</button>
         </div>
@@ -124,14 +124,14 @@
           <div class="langkah-masuk" aria-hidden="true">
             <span class="langkah-item selesai"><b>&#10003;</b> Saudara</span>
             <i class="langkah-garis selesai"></i>
-            <span class="langkah-item aktif"><b>2</b> Kampung</span>
+            <span class="langkah-item aktif"><b>2</b> Mak Uncu</span>
             <i class="langkah-garis"></i>
             <span class="langkah-item"><b>3</b> PIN</span>
           </div>
-          <p class="pelapis-judul">Langkah 2 dari 3: Kampung Iyak atau Amak</p>
-          <p class="pelapis-arahan">Ketik nama kampung Iyak atau Amak (berawalan D atau L) untuk membuka papan PIN.</p>
+          <p class="pelapis-judul">Langkah 2 dari 3: Nama Panggilan Mak Uncu Bpk Kamal</p>
+          <p class="pelapis-arahan">Ketik nama panggilan Mak Uncu (paman bungsu) Bpk Kamal untuk membuka papan PIN.</p>
           <form id="form-pelapis-kampung" style="display:grid;gap:10px;margin-top:10px">
-            <input id="input-pelapis-kampung" class="input" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" style="text-transform:lowercase" placeholder="Ketik nama kampung (awalan D atau L)..." required>
+            <input id="input-pelapis-kampung" class="input" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" style="text-transform:lowercase" placeholder="Ketik nama panggilan Mak Uncu..." required>
             <p id="kampung-pesan" class="kecil pesan-kunci" style="margin:0"></p>
             <button id="btn-cek-kampung" type="submit" class="tombol tombol-utama lebar">Periksa &amp; Buka Papan PIN &rarr;</button>
           </form>
@@ -142,7 +142,7 @@
           <div class="langkah-masuk" aria-hidden="true">
             <span class="langkah-item selesai"><b>&#10003;</b> Saudara</span>
             <i class="langkah-garis selesai"></i>
-            <span class="langkah-item selesai"><b>&#10003;</b> Kampung</span>
+            <span class="langkah-item selesai"><b>&#10003;</b> Mak Uncu</span>
             <i class="langkah-garis selesai"></i>
             <span class="langkah-item aktif"><b>3</b> PIN</span>
           </div>
@@ -1006,13 +1006,13 @@
 
 <div id="area-cetak"></div>
 
-<script src="ikon-barang.js?v=99"></script>
-<script src="app.js?v=99"></script>
-<script src="pak-kamal.js?v=99"></script>
+<script src="ikon-barang.js?v=100"></script>
+<script src="app.js?v=100"></script>
+<script src="pak-kamal.js?v=100"></script>
 <!-- Data bersama antar perangkat. Sengaja dimuat PALING AKHIR dan
      terpisah: kalau berkas ini gagal, kasir tetap bekerja seperti biasa
      dengan simpanan di perangkat sendiri. -->
-<script src="awan.js?v=99"></script>
+<script src="awan.js?v=100"></script>
 <script>
 /* Penyimpan luring: kasir tetap bisa dibuka walau internet mati. */
 if ('serviceWorker' in navigator) {
