@@ -479,7 +479,41 @@ document.addEventListener('click', async e => {
   }
 });
 $('#daftar').addEventListener('click', e => { const kurang=e.target.closest('[data-kurang]'), tambah=e.target.closest('[data-tambah]'), hapus=e.target.closest('[data-hapus]'); const id=(kurang?.dataset.kurang || tambah?.dataset.tambah || hapus?.dataset.hapus); if (!id || !dipilih.has(id)) return; const x=dipilih.get(id); if (hapus || (kurang && x.jumlah <= 1)) dipilih.delete(id); else x.jumlah += tambah ? 1 : -1; gambarPilihan(); gambarBarang(); });
+async function muatBeritaTicker() {
+  const track = $('#ticker-track');
+  const box = $('#berita-ticker');
+  if (!track || !box) return;
+  const infoToko = [
+    { judul: 'Buka setiap hari 08.00–21.00 · Jl. Jend. Sudirman, Pasar Pelita Kubu', kategori: 'Info Toko', jenis: 'toko' },
+    { judul: 'Melayani eceran rumah tangga, grosir warung, partai hajatan & titip pesan', kategori: 'Layanan', jenis: 'toko' }
+  ];
+  const render = daftar => {
+    const htmlSatu = daftar.map(it => {
+      const kelasTag = it.jenis === 'toko' ? 'toko' : (/usaha|viral|bisnis/i.test(it.kategori || '') ? 'bisnis' : '');
+      const tag = `<span class="ticker-tag ${kelasTag}">${aman(it.kategori || 'Info')}</span>`;
+      const isi = `${tag}<span>${aman(it.judul)}</span>`;
+      return it.url
+        ? `<a class="ticker-item" href="${aman(it.url)}" target="_blank" rel="noopener">${isi}</a>`
+        : `<span class="ticker-item">${isi}</span>`;
+    }).join('<span class="ticker-sep" aria-hidden="true">•</span>');
+    track.innerHTML = `${htmlSatu}<span class="ticker-sep" aria-hidden="true">•</span>${htmlSatu}`;
+    track.style.setProperty('--ticker-dur', `${Math.max(26, daftar.length * 7)}s`);
+  };
+  render(infoToko);
+  try {
+    const endpoint = PINTU.replace(/\/katalog$/, '/berita');
+    const r = await fetch(endpoint, { headers: { Accept: 'application/json' } });
+    if (!r.ok) return;
+    const j = await r.json();
+    const berita = Array.isArray(j?.items) ? j.items : [];
+    if (!berita.length) return;
+    const gabung = [infoToko[0], ...berita.slice(0, 4), infoToko[1], ...berita.slice(4, 8)];
+    render(gabung);
+  } catch {}
+}
+
 mulai();
+muatBeritaTicker();
 
 const KOLEKSI_BAWAAN = {
   banner: [

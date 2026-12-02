@@ -442,7 +442,87 @@ async function routeRequest(request, env) {
     if (request.method === 'OPTIONS') {
       return new Response(null, { status: 204, headers: cors });
     }
+const beritaCache = { data: null, exp: 0 };
+
+function bersihkanEntitasXml(teks) {
+  return String(teks || '')
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/<[^>]+>/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function parseRssItems(xml, kategori, maks = 4) {
+  const hasil = [];
+  const cocokItem = String(xml || '').match(/<item>[\s\S]*?<\/item>/gi) || [];
+  for (const blok of cocokItem) {
+    if (hasil.length >= maks) break;
+    const rawJudul = (blok.match(/<title>([\s\S]*?)<\/title>/i) || [])[1] || '';
+    const rawLink = (blok.match(/<link>([\s\S]*?)<\/link>/i) || [])[1] || '';
+    const rawSumber = (blok.match(/<source[^>]*>([\s\S]*?)<\/source>/i) || [])[1] || '';
+    let judul = bersihkanEntitasXml(rawJudul);
+    const sumber = bersihkanEntitasXml(rawSumber);
+    if (sumber && judul.endsWith(` - ${sumber}`)) judul = judul.slice(0, -(` - ${sumber}`).length).trim();
+    const link = bersihkanEntitasXml(rawLink);
+    if (judul && /^https?:\/\//i.test(link)) {
+      hasil.push({ judul, url: link, sumber: sumber || kategori, kategori });
+    }
+  }
+  return hasil;
+}
+
+async function ambilBeritaPublik() {
+  const kini = Date.now();
+  if (beritaCache.data && kini < beritaCache.exp) {
+    return new Response(JSON.stringify(beritaCache.data), {
+      status: 200,
+      headers: {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Cache-Control': 'public, max-age=1800, stale-while-revalidate=3600',
+        'Access-Control-Allow-Origin': '*'
+      }
+    });
+  }
+  const ambilFeed = async (q, kategori, maks) => {
+    try {
+      const u = `https://news.google.com/rss/search?q=${encodeURIComponent(q)}&hl=id&gl=ID&ceid=ID:id`;
+      const r = await fetch(u, { headers: { 'User-Agent': 'ManJaddaKatalog/1.0' } });
+      if (!r.ok) return [];
+      return parseRssItems(await r.text(), kategori, maks);
+    } catch { return []; }
+  };
+  const [lokal, bisnis] = await Promise.all([
+    ambilFeed('Duri Bengkalis Riau', 'Duri · Bengkalis', 5),
+    ambilFeed('UMKM usaha dagang bisnis viral', 'Usaha & Viral', 4)
+  ]);
+  const gabung = [];
+  const maksLen = Math.max(lokal.length, bisnis.length);
+  for (let i = 0; i < maksLen; i++) {
+    if (lokal[i]) gabung.push(lokal[i]);
+    if (bisnis[i]) gabung.push(bisnis[i]);
+  }
+  const isi = { items: gabung, diperbaruiPada: new Date().toISOString() };
+  if (gabung.length) {
+    beritaCache.data = isi;
+    beritaCache.exp = kini + 30 * 60 * 1000;
+  }
+  return new Response(JSON.stringify(isi), {
+    status: 200,
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'public, max-age=1800, stale-while-revalidate=3600',
+      'Access-Control-Allow-Origin': '*'
+    }
+  });
+}
+
     if (url.pathname === '/katalog' && request.method === 'GET') return publicCatalog(env, request, url);
+    if (url.pathname === '/berita' && request.method === 'GET') return ambilBeritaPublik();
     if (url.pathname === '/admin/import' && request.method === 'POST') {
       const response = await importBackup(request, env);
       const headers = new Headers(response.headers);

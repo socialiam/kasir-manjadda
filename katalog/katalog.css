@@ -467,3 +467,46 @@ body.ada-panel .cs-widget{bottom:84px}
 }
 .katalog-toast[hidden]{display:none}
 @keyframes toastMasuk{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
+
+/* Running Text Ticker (Garis 2: Info Toko, Berita Duri - Bengkalis, & Usaha/Bisnis) */
+.berita-ticker{
+  display:flex;align-items:center;gap:8px;margin:8px 0 4px;padding:6px 10px;
+  border-radius:12px;background:#fff;border:1px solid var(--garis);
+  box-shadow:0 3px 10px rgba(15,23,42,.04);overflow:hidden
+}
+.ticker-lencana{
+  display:inline-flex;align-items:center;gap:5px;flex-shrink:0;
+  padding:3px 9px;border-radius:999px;
+  background:linear-gradient(135deg,#0a58ca,#1877f2);color:#fff;
+  font-size:10px;font-weight:850;letter-spacing:.05em
+}
+.ticker-dot{
+  width:6px;height:6px;border-radius:50%;background:#4ade80;display:inline-block;
+  box-shadow:0 0 0 2px rgba(74,222,128,.28)
+}
+.ticker-viewport{
+  flex:1;min-width:0;overflow:hidden;
+  mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent);
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent)
+}
+.ticker-track{
+  display:flex;align-items:center;gap:22px;width:max-content;
+  animation:tickerJalan var(--ticker-dur,42s) linear infinite
+}
+.berita-ticker:hover .ticker-track,
+.berita-ticker:focus-within .ticker-track{animation-play-state:paused}
+.ticker-item{
+  display:inline-flex;align-items:center;gap:6px;white-space:nowrap;
+  font-size:12px;font-weight:650;color:var(--tinta);text-decoration:none
+}
+a.ticker-item:hover{color:var(--biru);text-decoration:underline}
+.ticker-tag{
+  font-size:10px;font-weight:800;padding:1px 6px;border-radius:6px;
+  background:#eff6ff;color:#1d4ed8;border:1px solid #dbeafe
+}
+.ticker-tag.bisnis{background:#fff7ed;color:#c2410c;border-color:#fed7aa}
+.ticker-tag.toko{background:#ecfdf5;color:#047857;border-color:#a7f3d0}
+.ticker-sep{color:#cbd5e1;font-size:11px;user-select:none}
+@keyframes tickerJalan{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+@media(max-width:650px){.berita-ticker{margin:6px 0 2px;padding:5px 8px}.ticker-item{font-size:11.5px}}
+@media(prefers-reduced-motion:reduce){.ticker-track{animation:none;overflow-x:auto;width:100%}}
