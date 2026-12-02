@@ -491,10 +491,8 @@ body.ada-panel .cs-widget{bottom:84px}
 }
 .ticker-track{
   display:flex;align-items:center;gap:22px;width:max-content;
-  animation:tickerJalan var(--ticker-dur,42s) linear infinite
+  will-change:transform
 }
-.berita-ticker:hover .ticker-track,
-.berita-ticker:focus-within .ticker-track{animation-play-state:paused}
 .ticker-item{
   display:inline-flex;align-items:center;gap:6px;white-space:nowrap;
   font-size:12px;font-weight:650;color:var(--tinta);text-decoration:none
@@ -507,6 +505,4 @@ a.ticker-item:hover{color:var(--biru);text-decoration:underline}
 .ticker-tag.bisnis{background:#fff7ed;color:#c2410c;border-color:#fed7aa}
 .ticker-tag.toko{background:#ecfdf5;color:#047857;border-color:#a7f3d0}
 .ticker-sep{color:#cbd5e1;font-size:11px;user-select:none}
-@keyframes tickerJalan{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
 @media(max-width:650px){.berita-ticker{margin:6px 0 2px;padding:5px 8px}.ticker-item{font-size:11.5px}}
-@media(prefers-reduced-motion:reduce){.ticker-track{animation:none;overflow-x:auto;width:100%}}

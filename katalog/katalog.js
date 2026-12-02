@@ -479,10 +479,39 @@ document.addEventListener('click', async e => {
   }
 });
 $('#daftar').addEventListener('click', e => { const kurang=e.target.closest('[data-kurang]'), tambah=e.target.closest('[data-tambah]'), hapus=e.target.closest('[data-hapus]'); const id=(kurang?.dataset.kurang || tambah?.dataset.tambah || hapus?.dataset.hapus); if (!id || !dipilih.has(id)) return; const x=dipilih.get(id); if (hapus || (kurang && x.jumlah <= 1)) dipilih.delete(id); else x.jumlah += tambah ? 1 : -1; gambarPilihan(); gambarBarang(); });
+let tickerRaf = null;
+let tickerX = 0;
+let tickerJeda = false;
+
+function jalankanAnimasiTicker(track) {
+  if (tickerRaf) cancelAnimationFrame(tickerRaf);
+  tickerX = 0;
+  let terakhir = performance.now();
+  const langkah = sekarang => {
+    const dt = Math.min(0.05, (sekarang - terakhir) / 1000);
+    terakhir = sekarang;
+    if (!tickerJeda && !document.hidden) {
+      const setengah = track.scrollWidth / 2;
+      if (setengah > 0) {
+        tickerX += dt * 46;
+        if (tickerX >= setengah) tickerX -= setengah;
+        track.style.transform = `translate3d(${-tickerX}px, 0, 0)`;
+      }
+    }
+    tickerRaf = requestAnimationFrame(langkah);
+  };
+  tickerRaf = requestAnimationFrame(langkah);
+}
+
 async function muatBeritaTicker() {
   const track = $('#ticker-track');
   const box = $('#berita-ticker');
   if (!track || !box) return;
+  box.onmouseenter = () => { tickerJeda = true; };
+  box.onmouseleave = () => { tickerJeda = false; };
+  box.ontouchstart = () => { tickerJeda = true; };
+  box.ontouchend = () => { setTimeout(() => { tickerJeda = false; }, 1200); };
+
   const infoToko = [
     { judul: 'Buka setiap hari 08.00–21.00 · Jl. Jend. Sudirman, Pasar Pelita Kubu', kategori: 'Info Toko', jenis: 'toko' },
     { judul: 'Melayani eceran rumah tangga, grosir warung, partai hajatan & titip pesan', kategori: 'Layanan', jenis: 'toko' }
@@ -497,7 +526,7 @@ async function muatBeritaTicker() {
         : `<span class="ticker-item">${isi}</span>`;
     }).join('<span class="ticker-sep" aria-hidden="true">•</span>');
     track.innerHTML = `${htmlSatu}<span class="ticker-sep" aria-hidden="true">•</span>${htmlSatu}`;
-    track.style.setProperty('--ticker-dur', `${Math.max(26, daftar.length * 7)}s`);
+    jalankanAnimasiTicker(track);
   };
   render(infoToko);
   try {
