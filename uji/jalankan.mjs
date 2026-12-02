@@ -304,7 +304,7 @@ test('verifikasi nama saudara di server menghasilkan token dan menolak PIN tanpa
   const benar = await worker.fetch(new Request('https://api.test/kasir', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Origin: 'https://manjadda.pages.dev' },
-    body: JSON.stringify({ aksi: 'cekSaudara', nama: 'Ali Munar' })
+    body: JSON.stringify({ aksi: 'cekSaudara', nama: 'Bang Ganti' })
   }), envKetat);
   assert.equal(benar.status, 200);
   const isi = await benar.json();
