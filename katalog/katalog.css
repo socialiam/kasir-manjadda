@@ -168,7 +168,7 @@ body.ada-panel .cs-widget{bottom:84px}
 .kategori button.kat-bulat.aktif .kat-lingkar{background:rgba(255,255,255,.22);border-color:transparent}
 .kategori button.kat-bulat.aktif .kat-lingkar svg{stroke:#fff}
 
-.produk{border-radius:18px;border:1px solid var(--garis);box-shadow:0 6px 20px rgba(15,23,42,.045);transition:transform .16s,box-shadow .16s}
+.produk{border-radius:18px;border:1px solid var(--garis);box-shadow:0 6px 20px rgba(15,23,42,.045);transition:transform .16s,box-shadow .16s;content-visibility:auto;contain-intrinsic-size:240px}
 .produk:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(24,119,242,.09)}
 .produk .gambar{background:linear-gradient(145deg,#f3f7ff,#fff8f5);color:var(--biru)}
 .produk-bawah{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:10px}

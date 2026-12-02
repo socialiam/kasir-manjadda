@@ -138,7 +138,7 @@ async function importBackup(request, env) {
 /** Etalase publik hanya menerima salinan bidang yang memang ditujukan untuk
  * pembeli. Fungsi ini sengaja berada di server: browser katalog tidak pernah
  * mengunduh data toko lalu menyembunyikan harga modal dengan CSS. */
-async function publicCatalog(env) {
+async function publicCatalog(env, request = null, url = null) {
   const data = await d1Store(env.DB).get('toko', { type: 'json' });
   if (!data) return new Response(JSON.stringify({ galat: 'Katalog belum tersedia' }), {
     status: 404, headers: JSON_HEADERS
@@ -196,6 +196,24 @@ async function publicCatalog(env) {
       qris
     };
   })();
+  const halParam = Number(url?.searchParams?.get('hal') || 0);
+  const batasParam = Math.min(96, Math.max(1, Number(url?.searchParams?.get('batas') || 24)));
+  const total = barang.length;
+  const pakaiPaginasi = halParam >= 1;
+  const totalHal = pakaiPaginasi ? Math.max(1, Math.ceil(total / batasParam)) : 1;
+  const hal = pakaiPaginasi ? Math.min(halParam, totalHal) : 1;
+  const barangKirim = pakaiPaginasi ? barang.slice((hal - 1) * batasParam, hal * batasParam) : barang;
+  const etag = `"katalog-v${data.versi || 1}-${total}-${hal}-${pakaiPaginasi ? batasParam : 0}"`;
+  if (request?.headers?.get('If-None-Match') === etag) {
+    return new Response(null, {
+      status: 304,
+      headers: {
+        'ETag': etag,
+        'Cache-Control': 'public, max-age=180, stale-while-revalidate=600',
+        'Access-Control-Allow-Origin': '*'
+      }
+    });
+  }
   return new Response(JSON.stringify({
     toko: {
       nama: String(data.toko?.nama || 'Toko Man Jadda Wajada Kubu'),
@@ -210,11 +228,13 @@ async function publicCatalog(env) {
       pembayaran: pembayaranPublik,
       koleksi: data.toko?.koleksi || null
     },
-    barang,
+    barang: barangKirim,
+    ...(pakaiPaginasi ? { paginasi: { total, hal, batas: batasParam, totalHal } } : {}),
     diperbaruiPada: data.diperbaruiPada || null
   }), { status: 200, headers: {
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': 'public, max-age=180, stale-while-revalidate=600',
+    'ETag': etag,
     'Access-Control-Allow-Origin': '*',
     'X-Content-Type-Options': 'nosniff'
   }});
@@ -422,7 +442,7 @@ async function routeRequest(request, env) {
     if (request.method === 'OPTIONS') {
       return new Response(null, { status: 204, headers: cors });
     }
-    if (url.pathname === '/katalog' && request.method === 'GET') return publicCatalog(env);
+    if (url.pathname === '/katalog' && request.method === 'GET') return publicCatalog(env, request, url);
     if (url.pathname === '/admin/import' && request.method === 'POST') {
       const response = await importBackup(request, env);
       const headers = new Headers(response.headers);

@@ -63,14 +63,27 @@ function infoHargaProduk(b) {
   return { adaHarga: false, teks: 'Tanyakan harga' };
 }
 
+const KUNCI_CACHE_KATALOG = 'mjw_katalog_cache_v1';
+const URUTAN_STATUS = { tersedia: 0, terbatas: 1, konfirmasi: 2, habis: 3 };
+
+function indeksBarangKatalog(list) {
+  return (Array.isArray(list) ? list : [])
+    .map(b => ({
+      ...b,
+      _kat: kategoriBarang(b),
+      _cariTeks: [b.nama, b.deskripsi, b.merek, b.tipe].join(' ').toLowerCase(),
+      _bobotStatus: URUTAN_STATUS[b.statusKetersediaan] ?? 2
+    }))
+    .sort((a, b) => (b.unggulan ? 1 : 0) - (a.unggulan ? 1 : 0) || a._bobotStatus - b._bobotStatus);
+}
+
 function gambarBarang() {
   const q = $('#cari').value.trim().toLowerCase();
-  const urutanStatus = { tersedia: 0, terbatas: 1, konfirmasi: 2, habis: 3 };
   const daftar = data.barang.filter(b =>
-    (kategoriAktif === 'Semua' || kategoriBarang(b) === kategoriAktif)
+    (kategoriAktif === 'Semua' || (b._kat || kategoriBarang(b)) === kategoriAktif)
     && (statusFilter === 'semua' || b.statusKetersediaan === statusFilter)
-    && [b.nama, b.deskripsi, b.merek, b.tipe].join(' ').toLowerCase().includes(q)
-  ).sort((a, b) => (urutanStatus[a.statusKetersediaan] ?? 2) - (urutanStatus[b.statusKetersediaan] ?? 2));
+    && (!q || (b._cariTeks || [b.nama, b.deskripsi, b.merek, b.tipe].join(' ').toLowerCase()).includes(q))
+  );
 
   const belumAdaPajangan = data.barang.length === 0;
   $('#status').textContent = daftar.length ? `${daftar.length} barang dapat dilihat`
@@ -98,13 +111,12 @@ function gambarBarang() {
     return;
   }
 
-  daftar.sort((a, b) => (b.unggulan ? 1 : 0) - (a.unggulan ? 1 : 0));
-  const ukuran = perHalamanKatalog > 0 ? perHalamanKatalog : daftar.length;
+  const ukuran = Math.min(96, Math.max(12, Number(perHalamanKatalog) || 24));
   const totalHal = Math.max(1, Math.ceil(daftar.length / ukuran));
   if (halamanKatalog > totalHal) halamanKatalog = totalHal;
   if (halamanKatalog < 1) halamanKatalog = 1;
   const mulaiIdx = (halamanKatalog - 1) * ukuran;
-  const tampil = perHalamanKatalog > 0 ? daftar.slice(mulaiIdx, mulaiIdx + ukuran) : daftar;
+  const tampil = daftar.slice(mulaiIdx, mulaiIdx + ukuran);
 
   $('#jumlah-terlihat').textContent = `${mulaiIdx + 1}–${mulaiIdx + tampil.length} dari ${daftar.length} pilihan`;
   if (boxPag) {
@@ -223,70 +235,95 @@ function renderPembayaranPublik(p) {
   return catatanHtml + rekHtml + qrisHtml;
 }
 
+function terapkanDataKatalog(payload) {
+  data = {
+    ...payload,
+    toko: payload?.toko || {},
+    barang: indeksBarangKatalog(payload?.barang)
+  };
+  document.title = `Katalog ${data.toko.nama || 'Man Jadda Wajada'}`;
+  $('#nama-toko').textContent = data.toko.nama || 'Man Jadda Wajada';
+  $('#nama-footer').textContent = data.toko.nama || 'Toko Man Jadda Wajada Kubu';
+  const alamatToko = data.toko.alamat || 'Jln. Jend. Sudirman, Pasar Pelita Kubu';
+  const jamToko = data.toko.jamBuka || 'Setiap hari, 08.00–21.00';
+  $('#alamat-toko').textContent = alamatToko;
+  if ($('#alamat-mobile')) $('#alamat-mobile').textContent = alamatToko;
+  if ($('#alamat-footer')) $('#alamat-footer').textContent = data.toko.alamat || 'Jln. Jend Sudirman, Pasar Pelita Kubu, Rokan Hilir';
+  $('#jam-toko').textContent = jamToko;
+  if ($('#jam-mobile')) $('#jam-mobile').textContent = jamToko;
+  if ($('#jam-footer')) $('#jam-footer').textContent = `Jam buka: ${jamToko}`;
+  const banner = $('#banner-pengumuman');
+  if (banner) {
+    const teks = (data.toko.pengumuman || '').trim();
+    banner.hidden = !teks;
+    banner.textContent = teks;
+  }
+  const wa = tautanWa(pesanUmum());
+  if ($('#wa-atas')) $('#wa-atas').href = wa;
+  if ($('#wa-umum')) $('#wa-umum').href = wa;
+  if ($('#wa-footer')) $('#wa-footer').href = wa;
+  const nomor = nomorWa(data.toko.whatsapp);
+  const qrImg = $('#qr-wa');
+  const qrBox = qrImg?.closest('.qr-wa-footer');
+  if (qrBox) {
+    if (nomor !== '6281371897171') qrBox.hidden = true;
+    else if ($('#qr-wa-link')) $('#qr-wa-link').href = `https://wa.me/${nomor}`;
+  }
+  const alamat = data.toko.alamat || 'Pasar Pelita Kubu, Rokan Hilir';
+  $('#maps-footer').href = data.toko.peta || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(alamat)}`;
+  const facebook = data.toko.facebook || 'https://facebook.com/tokopecahbelahkubu/';
+  $('#fb-footer').href = facebook; $('#fb-footer').hidden = false;
+  if ($('#ig-footer')) {
+    const ig = (data.toko.instagram || '').trim();
+    $('#ig-footer').hidden = !ig;
+    if (ig) $('#ig-footer').href = ig;
+  }
+  if ($('#tiktok-footer')) {
+    const tt = (data.toko.tiktok || '').trim();
+    $('#tiktok-footer').hidden = !tt;
+    if (tt) $('#tiktok-footer').href = tt;
+  }
+  const htmlBayar = renderPembayaranPublik(data.toko.pembayaran);
+  const adaBayar = !!htmlBayar;
+  if ($('#panel-pembayaran-dialog')) $('#panel-pembayaran-dialog').hidden = !adaBayar;
+  if ($('#isi-pembayaran-dialog')) $('#isi-pembayaran-dialog').innerHTML = htmlBayar;
+  if ($('#isi-pembayaran-modal')) $('#isi-pembayaran-modal').innerHTML = htmlBayar;
+  if ($('#btn-bayar-footer')) $('#btn-bayar-footer').hidden = !adaBayar;
+  const kol = data.toko.koleksi;
+  if (kol && typeof kol === 'object') {
+    if (Array.isArray(kol.banner)) renderBannerShowcase(kol.banner.filter(x => x && x.aktif !== false && x.gambar));
+  }
+  gambarKategori(); gambarBarang();
+}
+
 async function mulai() {
+  let adaCache = false;
+  try {
+    const cacheRaw = localStorage.getItem(KUNCI_CACHE_KATALOG);
+    if (cacheRaw) {
+      const cache = JSON.parse(cacheRaw);
+      if (cache && Array.isArray(cache.barang)) {
+        terapkanDataKatalog(cache);
+        adaCache = true;
+      }
+    }
+  } catch {}
   try {
     const jawaban = await fetch(PINTU, { headers: { Accept: 'application/json' } });
     if (!jawaban.ok) throw new Error('Katalog belum tersedia');
-    data = await jawaban.json();
-    document.title = `Katalog ${data.toko.nama || 'Man Jadda Wajada'}`;
-    $('#nama-toko').textContent = data.toko.nama || 'Man Jadda Wajada';
-    $('#nama-footer').textContent = data.toko.nama || 'Toko Man Jadda Wajada Kubu';
-    const alamatToko = data.toko.alamat || 'Jln. Jend. Sudirman, Pasar Pelita Kubu';
-    const jamToko = data.toko.jamBuka || 'Setiap hari, 08.00–21.00';
-    $('#alamat-toko').textContent = alamatToko;
-    if ($('#alamat-mobile')) $('#alamat-mobile').textContent = alamatToko;
-    if ($('#alamat-footer')) $('#alamat-footer').textContent = data.toko.alamat || 'Jln. Jend Sudirman, Pasar Pelita Kubu, Rokan Hilir';
-    $('#jam-toko').textContent = jamToko;
-    if ($('#jam-mobile')) $('#jam-mobile').textContent = jamToko;
-    if ($('#jam-footer')) $('#jam-footer').textContent = `Jam buka: ${jamToko}`;
-    const banner = $('#banner-pengumuman');
-    if (banner) {
-      const teks = (data.toko.pengumuman || '').trim();
-      banner.hidden = !teks;
-      banner.textContent = teks;
-    }
-    const wa = tautanWa(pesanUmum());
-    if ($('#wa-atas')) $('#wa-atas').href = wa;
-    if ($('#wa-umum')) $('#wa-umum').href = wa;
-    if ($('#wa-footer')) $('#wa-footer').href = wa;
-    const nomor = nomorWa(data.toko.whatsapp);
-    const qrImg = $('#qr-wa');
-    const qrBox = qrImg?.closest('.qr-wa-footer');
-    if (qrBox) {
-      if (nomor !== '6281371897171') qrBox.hidden = true;
-      else if ($('#qr-wa-link')) $('#qr-wa-link').href = `https://wa.me/${nomor}`;
-    }
-    const alamat = data.toko.alamat || 'Pasar Pelita Kubu, Rokan Hilir';
-    $('#maps-footer').href = data.toko.peta || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(alamat)}`;
-    const facebook = data.toko.facebook || 'https://facebook.com/tokopecahbelahkubu/';
-    $('#fb-footer').href = facebook; $('#fb-footer').hidden = false;
-    if ($('#ig-footer')) {
-      const ig = (data.toko.instagram || '').trim();
-      $('#ig-footer').hidden = !ig;
-      if (ig) $('#ig-footer').href = ig;
-    }
-    if ($('#tiktok-footer')) {
-      const tt = (data.toko.tiktok || '').trim();
-      $('#tiktok-footer').hidden = !tt;
-      if (tt) $('#tiktok-footer').href = tt;
-    }
-    const htmlBayar = renderPembayaranPublik(data.toko.pembayaran);
-    const adaBayar = !!htmlBayar;
-    if ($('#panel-pembayaran-dialog')) $('#panel-pembayaran-dialog').hidden = !adaBayar;
-    if ($('#isi-pembayaran-dialog')) $('#isi-pembayaran-dialog').innerHTML = htmlBayar;
-    if ($('#isi-pembayaran-modal')) $('#isi-pembayaran-modal').innerHTML = htmlBayar;
-    if ($('#btn-bayar-footer')) $('#btn-bayar-footer').hidden = !adaBayar;
-    const kol = data.toko.koleksi;
-    if (kol && typeof kol === 'object') {
-      if (Array.isArray(kol.banner)) renderBannerShowcase(kol.banner.filter(x => x && x.aktif !== false && x.gambar));
-    }
-    gambarKategori(); gambarBarang();
+    const segar = await jawaban.json();
+    terapkanDataKatalog(segar);
+    try { localStorage.setItem(KUNCI_CACHE_KATALOG, JSON.stringify(segar)); } catch {}
   } catch (e) {
-    $('#status').textContent = 'Katalog belum dapat dimuat. Silakan coba lagi atau hubungi toko melalui WhatsApp.';
+    if (!adaCache) $('#status').textContent = 'Katalog belum dapat dimuat. Silakan coba lagi atau hubungi toko melalui WhatsApp.';
   }
 }
 
-$('#cari').addEventListener('input', () => { halamanKatalog = 1; gambarBarang(); });
+let cariTimer = null;
+$('#cari').addEventListener('input', () => {
+  clearTimeout(cariTimer);
+  cariTimer = setTimeout(() => { halamanKatalog = 1; gambarBarang(); }, 150);
+});
 $('#kategori').addEventListener('click', e => { const b = e.target.closest('[data-kategori]'); if (!b) return; kategoriAktif = b.dataset.kategori; halamanKatalog = 1; gambarKategori(); gambarBarang(); });
 $('#filter-status')?.addEventListener('change', e => { statusFilter = e.target.value; halamanKatalog = 1; gambarBarang(); });
 $('#per-halaman-katalog')?.addEventListener('change', e => { perHalamanKatalog = Number(e.target.value); halamanKatalog = 1; gambarBarang(); });
