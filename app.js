@@ -963,10 +963,35 @@ async function cobaBukaKunci() {
     return;
   }
 
+  if (kataServer && kataServer.perluVerifikasi) {
+    sedangMemeriksaPin = false;
+    ketikanPin = '';
+    gambarTitikPin();
+    $('#area-pin-masuk')?.classList.add('tersembunyi');
+    $('#area-pelapis-kampung')?.classList.add('tersembunyi');
+    $('#area-pelapis-nama')?.classList.remove('tersembunyi');
+    if ($('#pelapis-pesan')) $('#pelapis-pesan').textContent = kataServer.galat;
+    return;
+  }
+
+  if (kataServer && kataServer.errorServer) {
+    sedangMemeriksaPin = false;
+    ketikanPin = '';
+    gambarTitikPin();
+    $('#kunci-pesan').textContent = kataServer.galat;
+    return;
+  }
+
   if (kataServer === true) {
     cocok = true;
   } else if (kataServer && kataServer.salah) {
     cocok = false;
+  } else if (typeof awan === 'object' && awan.tersedia && (!petugasMenunggu?.pin || petugasMenunggu?.pinBawaan)) {
+    sedangMemeriksaPin = false;
+    ketikanPin = '';
+    gambarTitikPin();
+    $('#kunci-pesan').textContent = 'Tidak dapat terhubung ke server untuk memeriksa PIN. Periksa koneksi internet Anda.';
+    return;
   } else {
     try { cocok = await pinCocok(); }
     catch (e) {

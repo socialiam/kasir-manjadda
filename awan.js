@@ -543,7 +543,19 @@ async function awanCekKampung(kampung) {
 }
 
 async function awanMasuk(petugas, pin) {
-  if (!awan.tersedia) return null;
+  if (!awan.tersedia) {
+    const cek = await awanPanggil({ aksi: 'keadaan' }, 5000);
+    if (cek.kode === 200 && cek.isi?.terpasang === true) {
+      awan.tersedia = true;
+      awanGambarPenanda();
+      awanSelaraskanPetugas(cek.isi.petugas);
+      petugas = (db.petugas || []).find(x => x.nama === petugas?.nama) || (db.petugas || [])[0] || petugas;
+    } else if (cek.kode === 0) {
+      return null;
+    } else {
+      return null;
+    }
+  }
   const r = await awanPanggil({
     aksi: 'masuk', petugasId: petugas.id, pin,
     saudaraToken: awanSaudaraToken, kampungToken: awanKampungToken
@@ -563,7 +575,13 @@ async function awanMasuk(petugas, pin) {
   if (r.kode === 401) {
     return { salah: true, tungguDetik: r.isi.tungguDetik || 0, sisaPercobaan: r.isi.sisaPercobaan };
   }
-  return null;                                          // keadaan lain: jangan menghalangi
+  if (r.kode === 403) {
+    return { perluVerifikasi: true, galat: r.isi?.galat || 'Sesi verifikasi habis. Ulangi Langkah 1 & 2.' };
+  }
+  if (r.kode >= 400) {
+    return { errorServer: true, galat: r.isi?.galat || 'Gagal memeriksa PIN ke server. Muat ulang halaman.' };
+  }
+  return null;
 }
 
 /* ---------- mengganti PIN di server ----------
