@@ -1095,3 +1095,226 @@ label .input, label select{ margin-top:6px; font-weight:500; color:var(--teks); 
   @keyframes denyut-logo{ to{ transform:scale(1.04); opacity:.82; } }
 }
 
+/* ============================================================
+   WORLD-CLASS FINTECH / PRIVATE BANKING COMMAND CENTER
+   Hierarki permukaan, tipografi tabular presisi, bento grid, & kontras tinggi
+   ============================================================ */
+:root{
+  --bg:#F1F5F9;
+  --bg-hias:#E0EAFF;
+  --kartu:#FFFFFF;
+  --kartu-2:#F8FAFC;
+  --garis:#E2E8F0;
+  --teks:#0B1220;
+  --lemah:#64748B;
+  --lengkung:16px;
+  --lengkung-kecil:11px;
+  --bayang-1:0 1px 2px rgba(15,23,42,.04);
+  --bayang-2:0 1px 3px rgba(15,23,42,.05), 0 8px 24px -12px rgba(15,23,42,.10);
+  --bayang-3:0 12px 32px -12px rgba(15,23,42,.18);
+}
+
+.bilah-atas{
+  background:rgba(255,255,255,.88)!important;
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--garis)!important;
+  box-shadow:0 1px 0 rgba(15,23,42,.03)!important;
+}
+
+.kartu{
+  border-radius:var(--lengkung);
+  border:1px solid var(--garis);
+  box-shadow:var(--bayang-1);
+}
+.tombol{
+  border-radius:11px;
+  font-weight:700;
+  letter-spacing:-.01em;
+}
+.input,select.input{
+  border-radius:11px;
+  border:1px solid var(--garis);
+  background:#FFFFFF;
+}
+.tabel th{
+  background:#F8FAFC;
+  font-size:11px;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  color:var(--lemah);
+  font-weight:800;
+}
+.tabel td{ font-variant-numeric:tabular-nums; }
+
+/* 1. Executive Hero Card (Private Banking / Exchange Header) */
+#sapaan-beranda .sapaan{
+  background:linear-gradient(135deg,#0B1220 0%,#132038 58%,#1B3358 100%)!important;
+  border:1px solid rgba(255,255,255,.08)!important;
+  color:#F8FAFC;
+  padding:22px 24px;
+  border-radius:18px;
+  box-shadow:0 16px 36px -16px rgba(11,18,32,.55);
+}
+#sapaan-beranda .sapaan::before{ display:none; }
+#sapaan-beranda .sapaan::after{
+  content:'';position:absolute;right:-40px;top:-60px;width:240px;height:240px;border-radius:50%;
+  background:radial-gradient(circle,rgba(56,189,248,.18),transparent 70%);pointer-events:none;
+}
+#sapaan-beranda .avatar-sapaan{
+  width:52px;height:52px;border-radius:14px;
+  background:linear-gradient(135deg,#2563EB,#38BDF8);
+  box-shadow:0 8px 20px -6px rgba(37,99,235,.65), inset 0 1px rgba(255,255,255,.35);
+}
+#sapaan-beranda .isi-sapaan b{ font-size:20px;font-weight:800;color:#FFFFFF;letter-spacing:-.02em; }
+#sapaan-beranda .tanggal-sapaan{ color:#94A3B8;font-size:12.5px;font-weight:600;margin-top:2px; }
+#sapaan-beranda .kabar-sapaan{ color:#E2E8F0;font-size:13.5px;font-weight:600;margin-top:6px; }
+#sapaan-beranda .sapaan .lencana{
+  background:rgba(16,185,129,.16);color:#6EE7B7;
+  border:1px solid rgba(52,211,153,.35);
+  font-size:11.5px;font-weight:750;padding:5px 12px;
+}
+
+/* 2. 4 KPI Metric Cards */
+#ringkas-beranda.ringkas-grid{
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:14px;margin-bottom:22px;
+}
+#ringkas-beranda .ringkas{
+  background:#FFFFFF;
+  border:1px solid var(--garis);
+  border-radius:16px;
+  padding:18px 20px;
+  box-shadow:var(--bayang-1);
+  transition:transform .16s ease, box-shadow .18s ease, border-color .16s ease;
+}
+#ringkas-beranda .ringkas::after{ display:none; }
+#ringkas-beranda .ringkas .label{
+  font-size:11px;font-weight:800;letter-spacing:.07em;color:#64748B;
+}
+#ringkas-beranda .ringkas .nilai{
+  font-size:28px;font-weight:800;letter-spacing:-.03em;margin-top:8px;
+  font-variant-numeric:tabular-nums;line-height:1.15;
+}
+#ringkas-beranda .ringkas .sub,
+#ringkas-beranda .ringkas small{
+  display:block;margin-top:6px;font-size:12px;color:#64748B;font-weight:600;
+}
+#ringkas-beranda .ringkas.klik:hover{
+  transform:translateY(-2px);
+  border-color:#93C5FD;
+  box-shadow:var(--bayang-2);
+}
+
+/* 3. Section Heading & Primary Fintech Action Tiles */
+#layar-beranda .kelompok-judul{
+  margin:8px 2px 12px;
+  align-items:center;
+}
+#layar-beranda .kelompok-judul b{
+  font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:#475569;font-weight:800;
+}
+#layar-beranda .kelompok-judul span{ font-size:12.5px;color:#64748B; }
+
+.menu-grid-utama{ gap:14px; }
+.menu-grid-utama .menu-btn{
+  background:#FFFFFF!important;
+  border:1px solid var(--garis)!important;
+  border-left:1px solid var(--garis)!important;
+  border-radius:16px;
+  padding:18px 18px!important;
+  box-shadow:var(--bayang-1)!important;
+  align-items:flex-start;
+  flex-direction:column;
+  gap:14px!important;
+}
+.menu-grid-utama .menu-btn::after{
+  content:'→'!important;
+  display:grid!important;place-items:center;
+  position:absolute;right:16px;top:18px;
+  width:28px;height:28px;border-radius:50%;
+  background:#F8FAFC;color:#94A3B8;font-size:14px;font-weight:700;
+  transition:all .16s ease;
+}
+.menu-grid-utama .menu-btn:hover{
+  transform:translateY(-2px)!important;
+  border-color:#93C5FD!important;
+  background:#FFFFFF!important;
+  box-shadow:var(--bayang-2)!important;
+}
+.menu-grid-utama .menu-btn:hover::after{
+  background:#EFF6FF;color:#1D4ED8;transform:translateX(2px);
+}
+.menu-grid-utama .menu-ikon{
+  width:44px!important;height:44px!important;border-radius:12px!important;
+}
+.menu-grid-utama .menu-btn.biru .menu-ikon{ background:#EFF6FF!important; }
+.menu-grid-utama .menu-btn.biru .menu-ikon svg{ stroke:#1D4ED8!important; }
+.menu-grid-utama .menu-btn.teal .menu-ikon{ background:#ECFEFF!important; }
+.menu-grid-utama .menu-btn.teal .menu-ikon svg{ stroke:#0E7490!important; }
+.menu-grid-utama .menu-btn.hijau .menu-ikon{ background:#ECFDF5!important; }
+.menu-grid-utama .menu-btn.hijau .menu-ikon svg{ stroke:#047857!important; }
+.menu-grid-utama .menu-btn.jingga .menu-ikon{ background:#FFF7ED!important; }
+.menu-grid-utama .menu-btn.jingga .menu-ikon svg{ stroke:#C2410C!important; }
+.menu-grid-utama .menu-teks b{
+  font-size:13.5px!important;font-weight:800;letter-spacing:.01em;color:#0B1220!important;
+}
+.menu-grid-utama .menu-teks small{
+  font-size:12.5px!important;color:#64748B!important;line-height:1.45;margin-top:3px;display:block;
+}
+
+/* 4. 2-Column Bento Bottom Row on Desktop */
+.beranda-bento{
+  display:grid;
+  grid-template-columns:1.15fr 0.85fr;
+  gap:16px;
+  align-items:start;
+  margin-top:18px;
+}
+.beranda-bento .menu-lainnya{
+  margin-top:0;
+  border-radius:16px;
+  border:1px solid var(--garis);
+  background:#FFFFFF;
+  box-shadow:var(--bayang-1);
+}
+.beranda-bento .menu-lainnya>summary{ padding:16px 18px; }
+.beranda-bento .menu-lainnya>summary b{ font-size:14.5px;color:#0B1220; }
+.beranda-bento .menu-lainnya>summary small{ font-size:12.5px;color:#64748B; }
+.beranda-bento .ajakan-katalog-admin{
+  margin-top:0;
+  border:1px solid #BBF7D0;
+  border-left:1px solid #BBF7D0;
+  border-radius:16px;
+  padding:20px;
+  background:linear-gradient(155deg,#FFFFFF 0%,#F0FDF4 100%);
+  box-shadow:var(--bayang-1);
+  flex-direction:column;
+  align-items:stretch;
+  gap:14px;
+}
+.beranda-bento .ajakan-katalog-admin h3{ font-size:17px;font-weight:800;margin:8px 0 4px;color:#0B1220; }
+.beranda-bento .aksi-katalog-beranda{ justify-content:flex-start; }
+
+#catatan-beranda .kartu,
+#catatan-beranda .pemberitahuan-opname{
+  border-radius:14px;
+}
+
+@media (max-width:960px){
+  #ringkas-beranda.ringkas-grid{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .beranda-bento{ grid-template-columns:1fr; }
+}
+@media (max-width:600px){
+  .bilah-atas{ position:static!important; }
+  #sapaan-beranda .sapaan{ padding:16px;border-radius:15px; }
+  #sapaan-beranda .isi-sapaan b{ font-size:17px; }
+  #ringkas-beranda.ringkas-grid{ gap:10px; }
+  #ringkas-beranda .ringkas{ padding:14px;border-radius:14px; }
+  #ringkas-beranda .ringkas .nilai{ font-size:22px; }
+  .menu-grid-utama{ grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px; }
+  .menu-grid-utama .menu-btn{ padding:14px!important;gap:10px!important; }
+  .menu-grid-utama .menu-btn::after{ display:none!important; }
+  .menu-grid-utama .menu-teks b{ font-size:12.5px!important; }
+  .menu-grid-utama .menu-teks small{ font-size:11px!important; }
+}
+
