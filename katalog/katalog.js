@@ -279,9 +279,6 @@ async function mulai() {
     const kol = data.toko.koleksi;
     if (kol && typeof kol === 'object') {
       if (Array.isArray(kol.banner)) renderBannerShowcase(kol.banner.filter(x => x && x.aktif !== false && x.gambar));
-      if (Array.isArray(kol.galeri)) renderGaleriKoleksi(kol.galeri.filter(x => x && x.aktif !== false && x.gambar));
-    } else {
-      renderGaleriKoleksi(KOLEKSI_BAWAAN.galeri);
     }
     gambarKategori(); gambarBarang();
   } catch (e) {
@@ -580,7 +577,6 @@ function renderGaleriKoleksi(list) {
 }
 
 renderBannerShowcase(KOLEKSI_BAWAAN.banner);
-renderGaleriKoleksi(KOLEKSI_BAWAAN.galeri);
 
 (() => {
   const fab = $('#cs-fab');
