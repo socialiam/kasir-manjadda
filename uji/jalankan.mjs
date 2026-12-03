@@ -47,6 +47,19 @@ test('daftar barang memakai render bertahap dan kontrol halaman lengkap', () => 
   assert.match(js, /halamanBarang = 1/);
 });
 
+test('PWA menampilkan tombol instal hanya saat pemasangan tersedia', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const js = readFileSync(new URL('../app.js', import.meta.url), 'utf8');
+  const manifest = JSON.parse(readFileSync(new URL('../manifest.json', import.meta.url), 'utf8'));
+  assert.match(html, /id="btn-install-app"[^>]*hidden/);
+  assert.match(js, /beforeinstallprompt/);
+  assert.match(js, /appinstalled/);
+  assert.match(js, /Tambahkan ke Layar Utama/);
+  assert.equal(manifest.display, 'standalone');
+  assert.ok(manifest.icons.some(ikon => ikon.sizes === '192x192'));
+  assert.ok(manifest.icons.some(ikon => ikon.sizes === '512x512'));
+});
+
 test('alur inti tetap sama: pasang, masuk, ambil, dan simpan', async () => {
   const toko = memoryStore();
   const layanan = { toko, lingkungan: env };

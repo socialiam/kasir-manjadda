@@ -165,6 +165,16 @@ h3{ font-size:17px; font-weight:700; margin-bottom:12px; letter-spacing:-.01em; 
 .bilah-kecil{ font-size:12.5px; color:var(--lemah); }
 .bilah-identitas{display:flex;align-items:center;gap:7px}.lencana-internal{font-size:9px;line-height:1;font-weight:850;letter-spacing:.04em;color:#365a51;background:#e7f3ef;border:1px solid #c6dfd7;border-radius:999px;padding:4px 6px;white-space:nowrap}
 @media(max-width:650px){.lencana-internal{display:none}}
+.tombol-instal-app{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:7px 10px!important;min-height:34px!important;color:#087f5b;
+  border-color:#a7e0c8;background:#f0fdf7;white-space:nowrap
+}
+.tombol-instal-app:hover{background:#dcfce7;border-color:#34b27b}
+.tombol-instal-app svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tombol-instal-app[hidden]{display:none!important}
+.petunjuk-instal-ios{display:grid;grid-template-columns:42px minmax(0,1fr);gap:14px 12px;align-items:start}
+.petunjuk-instal-ios p{margin:4px 0 0}.ikon-petunjuk-instal{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:var(--sorot);color:var(--utama);font-size:23px;font-weight:800}
 
 /* ---------- layar ---------- */
 .layar{ display:none; }
@@ -1024,6 +1034,8 @@ label .input, label select{ margin-top:6px; font-weight:500; color:var(--teks); 
   .bilah-kanan{padding:0;justify-content:flex-end;gap:8px}
   .bilah-kanan .penanda-awan .hanya-besar{display:inline}
   .bilah-kanan #btn-ganti-petugas{margin-left:auto;white-space:nowrap;padding:7px 10px;font-size:11.5px}
+  .bilah-kanan .tombol-instal-app{width:34px;height:34px;padding:0!important;flex:0 0 34px}
+  .bilah-kanan .tombol-instal-app span{display:none}
   .penanda-awan{padding:5px 9px;font-size:11px}
   .kartu{ padding:15px; border-radius:16px; }
   h1{ font-size:25px; }

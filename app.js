@@ -81,6 +81,61 @@ function tutupModal() {
   $('#modal-aksi').innerHTML = '';
 }
 
+/* Tombol instalasi hanya muncul ketika benar-benar berguna. Chrome/Edge
+   menyediakan dialog pemasangan sendiri; Safari iPhone memerlukan petunjuk
+   Tambahkan ke Layar Utama. Saat aplikasi sudah terpasang tombol menghilang. */
+let permintaanInstalAplikasi = null;
+const aplikasiSudahTerpasang = () => window.matchMedia('(display-mode: standalone)').matches
+  || window.navigator.standalone === true;
+const perangkatIOS = () => /iPad|iPhone|iPod/i.test(navigator.userAgent)
+  || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+function perbaruiTombolInstal() {
+  const tombol = $('#btn-install-app');
+  if (!tombol) return;
+  tombol.hidden = aplikasiSudahTerpasang() || (!permintaanInstalAplikasi && !perangkatIOS());
+}
+
+async function pasangAplikasi() {
+  if (aplikasiSudahTerpasang()) {
+    perbaruiTombolInstal();
+    pesan('Aplikasi sudah terpasang di perangkat ini.', 'info');
+    return;
+  }
+  if (permintaanInstalAplikasi) {
+    const permintaan = permintaanInstalAplikasi;
+    permintaanInstalAplikasi = null;
+    await permintaan.prompt();
+    const pilihan = await permintaan.userChoice;
+    perbaruiTombolInstal();
+    if (pilihan.outcome === 'accepted') pesan('Aplikasi sedang dipasang.', 'sukses');
+    return;
+  }
+  if (perangkatIOS()) {
+    bukaModal({
+      judul: 'Pasang aplikasi di iPhone',
+      isi: `<div class="petunjuk-instal-ios">
+        <span class="ikon-petunjuk-instal">&#8679;</span>
+        <div><b>1. Ketuk tombol Bagikan di Safari</b><p class="lemah kecil">Tombol berbentuk kotak dengan panah ke atas.</p></div>
+        <span class="ikon-petunjuk-instal">&#65291;</span>
+        <div><b>2. Pilih “Tambahkan ke Layar Utama”</b><p class="lemah kecil">Lalu ketuk Tambah. Ikon kasir akan muncul seperti aplikasi biasa.</p></div>
+      </div>`,
+      aksi: [{ label: 'Mengerti', kelas: 'tombol-utama', saatKlik: tutupModal }]
+    });
+  }
+}
+
+window.addEventListener('beforeinstallprompt', peristiwa => {
+  peristiwa.preventDefault();
+  permintaanInstalAplikasi = peristiwa;
+  perbaruiTombolInstal();
+});
+window.addEventListener('appinstalled', () => {
+  permintaanInstalAplikasi = null;
+  perbaruiTombolInstal();
+  pesan('Aplikasi berhasil dipasang.', 'sukses');
+});
+
 /** Pertanyaan ya/tidak. Mengembalikan janji (Promise) berisi true atau false. */
 function konfirmasi(judul, teks, labelYa = 'Ya, lanjutkan', bahaya = true) {
   return new Promise(selesai => {
@@ -116,7 +171,7 @@ const KUNCI_SIMPAN = 'kasirToko.v1';
    benar-benar yang terbaru: angkanya terlihat di layar Pengaturan paling bawah.
    Kalau angka di layar tidak sama dengan yang disebutkan, berarti browser masih
    memakai simpanan lama dan perlu dimuat ulang dengan Ctrl+Shift+R. */
-const VERSI_APLIKASI = '1 Desember 2026 - pembaruan 50 (daftar barang bertahap)';
+const VERSI_APLIKASI = '3 Desember 2026 - pembaruan 51 (instalasi aplikasi)';
 
 /** Isi awal saat aplikasi pertama kali dibuka. Semua bisa diubah dari dalam aplikasi. */
 function dataAwal() {
@@ -4158,6 +4213,8 @@ function pasangPendengar() {
   });
 
   $('#btn-ganti-petugas').onclick = gantiPetugas;
+  $('#btn-install-app').onclick = pasangAplikasi;
+  perbaruiTombolInstal();
 
   /* --- layar kunci --- */
   $('#papan-angka').addEventListener('click', e => {

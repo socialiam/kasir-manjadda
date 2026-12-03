@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="logo-manjadda-192.png">
 <link rel="apple-touch-icon" href="logo-manjadda-192.png">
-<link rel="stylesheet" href="style.css?v=103">
+<link rel="stylesheet" href="style.css?v=104">
 <link rel="stylesheet" href="pak-kamal.css?v=103">
 </head>
 <body>
@@ -37,6 +37,11 @@
            perangkat ini saja. Ketiganya sangat berbeda akibatnya. -->
       <span id="penanda-awan" class="penanda-awan mati"></span>
       <span id="bilah-tanggal" class="bilah-kecil"></span>
+      <button id="btn-install-app" class="tombol tombol-netral kecil tombol-instal-app" type="button" hidden
+              title="Pasang aplikasi di perangkat ini" aria-label="Pasang aplikasi">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11"/><path d="m7.5 10 4.5 4.5 4.5-4.5"/><path d="M5 16.5V20h14v-3.5"/></svg>
+        <span>Instal</span>
+      </button>
       <button id="btn-ganti-petugas" class="tombol tombol-netral kecil"
               title="Kunci kasir. Membukanya kembali menuntut PIN.">
         &#128274; Kunci Kasir</button>
@@ -1009,7 +1014,7 @@
 <div id="area-cetak"></div>
 
 <script src="ikon-barang.js?v=103"></script>
-<script src="app.js?v=103"></script>
+<script src="app.js?v=104"></script>
 <script src="pak-kamal.js?v=103"></script>
 <!-- Data bersama antar perangkat. Sengaja dimuat PALING AKHIR dan
      terpisah: kalau berkas ini gagal, kasir tetap bekerja seperti biasa

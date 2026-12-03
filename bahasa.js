@@ -13,6 +13,7 @@
     'Pilih bahasa': 'Choose language',
     'Petugas': 'Staff',
     'Kunci Kasir': 'Lock Register',
+    'Instal': 'Install',
     'Masukkan PIN Anda': 'Enter your PIN',
     'Lupa PIN?': 'Forgot PIN?',
     'Siapa yang jaga toko hari ini?': 'Who is managing the store today?',
