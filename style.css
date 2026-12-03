@@ -1368,15 +1368,15 @@ label .input, label select{ margin-top:6px; font-weight:500; color:var(--teks); 
 .menu-grid-utama .menu-teks b{line-height:1.25}
 .menu-grid-utama .menu-teks small{max-width:24ch}
 
-.beranda-bento{grid-template-columns:minmax(0,1.35fr) minmax(300px,.65fr);gap:var(--dasbor-gap);align-items:stretch;margin-top:var(--dasbor-gap)}
-.beranda-bento .menu-lainnya,.beranda-bento .ajakan-katalog-admin{height:100%;border-radius:var(--dasbor-radius)}
+.beranda-bento{grid-template-columns:minmax(0,1.55fr) minmax(310px,.75fr);gap:var(--dasbor-gap);align-items:start;margin-top:var(--dasbor-gap)}
+.beranda-bento .menu-lainnya,.beranda-bento .ajakan-katalog-admin{border-radius:var(--dasbor-radius)}
 .beranda-bento .menu-lainnya>summary{min-height:78px;padding:16px 18px}
 .beranda-bento .menu-lainnya>summary i{
   width:30px;height:30px;display:grid;place-items:center;border-radius:999px;background:var(--kartu-2)
 }
 .beranda-bento .menu-lainnya>summary i::before{font-size:18px;line-height:1}
 .beranda-bento .menu-grid-sekunder{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:0 12px 12px}
-.beranda-bento .menu-grid-sekunder .menu-btn{min-height:88px;padding:12px;box-shadow:none}
+.beranda-bento .menu-grid-sekunder .menu-btn{min-height:94px;padding:12px;box-shadow:none;align-items:center}
 .beranda-bento .ajakan-katalog-admin{justify-content:space-between;padding:20px}
 .beranda-bento .ajakan-katalog-admin p{margin:0;line-height:1.55}
 .beranda-bento .aksi-katalog-beranda{margin-top:auto}

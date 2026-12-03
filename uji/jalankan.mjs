@@ -71,6 +71,17 @@ test('pengaturan menjelaskan tiga tahap pengaman secara akurat', () => {
   assert.match(html, /PIN petugas/);
 });
 
+test('dashboard membuka alat tambahan dan footer katalog tidak mengulang lokasi', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const katalog = readFileSync(new URL('../katalog/index.html', import.meta.url), 'utf8');
+  assert.match(html, /<details class="menu-lainnya" open>/);
+  assert.doesNotMatch(katalog, /<h4>Lokasi &amp; Jam Buka<\/h4>/);
+  for (const id of ['maps-footer', 'fb-footer', 'ig-footer', 'tiktok-footer', 'wa-footer']) {
+    assert.match(katalog, new RegExp(`id="${id}"[^>]*class="sosial-link`));
+  }
+  assert.match(katalog, /aria-label="Hubungi dan ikuti toko"/);
+});
+
 test('media katalog membatasi empat foto dan satu video singkat', () => {
   const app = readFileSync(new URL('../app.js', import.meta.url), 'utf8');
   const katalog = readFileSync(new URL('../katalog/katalog.js', import.meta.url), 'utf8');
