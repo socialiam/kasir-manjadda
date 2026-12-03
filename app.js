@@ -91,9 +91,10 @@ const perangkatIOS = () => /iPad|iPhone|iPod/i.test(navigator.userAgent)
   || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
 function perbaruiTombolInstal() {
-  const tombol = $('#btn-install-app');
-  if (!tombol) return;
-  tombol.hidden = aplikasiSudahTerpasang() || (!permintaanInstalAplikasi && !perangkatIOS());
+  $$('[data-install-app]').forEach(tombol => {
+    tombol.hidden = aplikasiSudahTerpasang();
+    tombol.classList.toggle('siap-instal', Boolean(permintaanInstalAplikasi));
+  });
 }
 
 async function pasangAplikasi() {
@@ -122,7 +123,17 @@ async function pasangAplikasi() {
       </div>`,
       aksi: [{ label: 'Mengerti', kelas: 'tombol-utama', saatKlik: tutupModal }]
     });
+    return;
   }
+  bukaModal({
+    judul: 'Instal aplikasi Manjadda',
+    isi: `<div class="petunjuk-instal-ios">
+      <span class="ikon-petunjuk-instal">&#8681;</span>
+      <div><b>Gunakan menu pemasangan browser</b>
+      <p>Di Chrome atau Edge, buka menu <b>&#8942;</b>, lalu pilih <b>Instal aplikasi</b> atau <b>Tambahkan ke layar utama</b>. Jika pilihan belum muncul, muat ulang halaman satu kali.</p></div>
+    </div>`,
+    aksi: [{ label: 'Mengerti', kelas: 'tombol-utama', saatKlik: tutupModal }]
+  });
 }
 
 window.addEventListener('beforeinstallprompt', peristiwa => {
@@ -171,7 +182,7 @@ const KUNCI_SIMPAN = 'kasirToko.v1';
    benar-benar yang terbaru: angkanya terlihat di layar Pengaturan paling bawah.
    Kalau angka di layar tidak sama dengan yang disebutkan, berarti browser masih
    memakai simpanan lama dan perlu dimuat ulang dengan Ctrl+Shift+R. */
-const VERSI_APLIKASI = '3 Desember 2026 - pembaruan 51 (instalasi aplikasi)';
+const VERSI_APLIKASI = '3 Desember 2026 - pembaruan 52 (akses instal di halaman depan)';
 
 /** Isi awal saat aplikasi pertama kali dibuka. Semua bisa diubah dari dalam aplikasi. */
 function dataAwal() {
@@ -4213,7 +4224,7 @@ function pasangPendengar() {
   });
 
   $('#btn-ganti-petugas').onclick = gantiPetugas;
-  $('#btn-install-app').onclick = pasangAplikasi;
+  $$('[data-install-app]').forEach(tombol => { tombol.onclick = pasangAplikasi; });
   perbaruiTombolInstal();
 
   /* --- layar kunci --- */

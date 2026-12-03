@@ -9,7 +9,7 @@
 <link rel="icon" href="logo-manjadda-192.png">
 <link rel="apple-touch-icon" href="logo-manjadda-192.png">
 <link rel="stylesheet" href="style.css?v=104">
-<link rel="stylesheet" href="pak-kamal.css?v=103">
+<link rel="stylesheet" href="pak-kamal.css?v=104">
 </head>
 <body>
 
@@ -37,7 +37,7 @@
            perangkat ini saja. Ketiganya sangat berbeda akibatnya. -->
       <span id="penanda-awan" class="penanda-awan mati"></span>
       <span id="bilah-tanggal" class="bilah-kecil"></span>
-      <button id="btn-install-app" class="tombol tombol-netral kecil tombol-instal-app" type="button" hidden
+      <button id="btn-install-app" class="tombol tombol-netral kecil tombol-instal-app" type="button" data-install-app hidden
               title="Pasang aplikasi di perangkat ini" aria-label="Pasang aplikasi">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11"/><path d="m7.5 10 4.5 4.5 4.5-4.5"/><path d="M5 16.5V20h14v-3.5"/></svg>
         <span>Instal</span>
@@ -69,7 +69,14 @@
               <small>Ps. Pelita Kubu · Buka Setiap Hari 08.00–21.00</small>
             </div>
           </div>
-          <span class="portal-jam">Eceran &amp; Grosir</span>
+          <div class="portal-aksi-atas">
+            <button id="btn-install-portal" class="portal-instal" type="button" data-install-app
+                    title="Pasang aplikasi di perangkat ini" aria-label="Instal aplikasi Manjadda">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11"/><path d="m7.5 10 4.5 4.5 4.5-4.5"/><path d="M5 16.5V20h14v-3.5"/></svg>
+              <span>Instal App</span>
+            </button>
+            <span class="portal-jam">Eceran &amp; Grosir</span>
+          </div>
         </div>
 
         <div class="portal-banner-box">
@@ -1014,7 +1021,7 @@
 <div id="area-cetak"></div>
 
 <script src="ikon-barang.js?v=103"></script>
-<script src="app.js?v=104"></script>
+<script src="app.js?v=105"></script>
 <script src="pak-kamal.js?v=103"></script>
 <!-- Data bersama antar perangkat. Sengaja dimuat PALING AKHIR dan
      terpisah: kalau berkas ini gagal, kasir tetap bekerja seperti biasa

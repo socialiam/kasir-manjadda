@@ -47,14 +47,16 @@ test('daftar barang memakai render bertahap dan kontrol halaman lengkap', () => 
   assert.match(js, /halamanBarang = 1/);
 });
 
-test('PWA menampilkan tombol instal hanya saat pemasangan tersedia', () => {
+test('PWA menyediakan akses instal yang terlihat sejak halaman depan', () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   const js = readFileSync(new URL('../app.js', import.meta.url), 'utf8');
   const manifest = JSON.parse(readFileSync(new URL('../manifest.json', import.meta.url), 'utf8'));
   assert.match(html, /id="btn-install-app"[^>]*hidden/);
+  assert.match(html, /id="btn-install-portal"[^>]*data-install-app/);
   assert.match(js, /beforeinstallprompt/);
   assert.match(js, /appinstalled/);
   assert.match(js, /Tambahkan ke Layar Utama/);
+  assert.match(js, /Instal aplikasi|Tambahkan ke layar utama/);
   assert.equal(manifest.display, 'standalone');
   assert.ok(manifest.icons.some(ikon => ikon.sizes === '192x192'));
   assert.ok(manifest.icons.some(ikon => ikon.sizes === '512x512'));
