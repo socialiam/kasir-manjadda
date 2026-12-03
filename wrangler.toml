@@ -18,6 +18,10 @@ binding = "DB"
 database_name = "kasir-manjadda-staging"
 database_id = "7cd84f58-d3ff-49aa-88d5-73cf3558852d"
 
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "manjadda-media"
+
 [[durable_objects.bindings]]
 name = "COORDINATOR"
 class_name = "KasirCoordinator"

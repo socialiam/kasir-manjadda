@@ -3447,6 +3447,42 @@ async function ubahHasilKatalog(tayang) {
 let gambarKatalogSementara = '';
 let galeriKatalogSementara = [];
 let videoKatalogSementara = '';
+const MEDIA_PINTU = 'https://kasir-manjadda-api-staging.kasir-manjadda.workers.dev';
+
+async function unggahMediaKatalog(nilai, jenis) {
+  const sumber = String(nilai || '');
+  if (!/^data:(?:image|video)\//i.test(sumber)) return sumber;
+  if (!awan?.token) throw new Error('Masuk sebagai pemilik dan pastikan tersambung sebelum mengunggah media.');
+  const blob = await (await fetch(sumber)).blob();
+  const jawaban = await fetch(`${MEDIA_PINTU}/media/upload`, {
+    method: 'POST',
+    headers: {
+      'Authorization': `Bearer ${awan.token}`,
+      'Content-Type': blob.type,
+      'X-Media-Kind': jenis
+    },
+    body: blob
+  });
+  const hasil = await jawaban.json().catch(() => ({}));
+  if (!jawaban.ok || !hasil.url) throw new Error(hasil.galat || 'Media gagal diunggah. Coba periksa sambungan lalu ulangi.');
+  return hasil.url;
+}
+
+function mediaR2Katalog(nilai) {
+  const cocok = String(nilai || '').match(/^https:\/\/kasir-manjadda-api-staging\.kasir-manjadda\.workers\.dev(\/media\/produk\/.+)$/i);
+  return cocok ? cocok[1] : '';
+}
+
+async function hapusMediaKatalog(nilai) {
+  const path = mediaR2Katalog(nilai);
+  if (!path || !awan?.token) return;
+  try {
+    await fetch(`${MEDIA_PINTU}${path}`, {
+      method: 'DELETE',
+      headers: { 'Authorization': `Bearer ${awan.token}` }
+    });
+  } catch { /* penghapusan lama boleh dicoba lagi saat perawatan */ }
+}
 
 function fotoKatalogBarang(b) {
   const galeri = (Array.isArray(b?.gambarKatalog) ? b.gambarKatalog : [])
@@ -3477,7 +3513,7 @@ function renderMediaKatalogAdmin(b) {
 function bacaVideoKatalog(file) {
   return new Promise((resolve, reject) => {
     if (!/^video\/(mp4|webm)$/i.test(file?.type || '')) return reject(new Error('Gunakan video MP4 atau WebM.'));
-    if (file.size > 1.5 * 1024 * 1024) return reject(new Error('Video maksimal 1,5 MB agar kasir dan sinkronisasi tetap ringan.'));
+    if (file.size > 8 * 1024 * 1024) return reject(new Error('Video maksimal 8 MB agar cepat dibuka pembeli.'));
     const url = URL.createObjectURL(file);
     const video = document.createElement('video');
     video.preload = 'metadata';
@@ -3575,7 +3611,7 @@ function formTampilanKatalog(id) {
           </div>
           <div id="ka-daftar-media" class="ka-media-grid"></div>
         </label>
-        <label class="lebar-penuh">Video produk <span class="lemah kecil">(opsional, 1 video, maksimal 15 detik dan 1,5 MB)</span>
+        <label class="lebar-penuh">Video produk <span class="lemah kecil">(opsional, 1 video, maksimal 15 detik dan 8 MB)</span>
           <input id="ka-video-file" class="input" type="file" accept="video/mp4,video/webm" style="margin-top:4px">
           <input id="ka-video-url" class="input" type="url" value="${aman(/^https?:\/\//i.test(videoKatalogSementara) ? videoKatalogSementara : '')}" placeholder="Atau tempel tautan YouTube / video HTTPS" style="margin-top:6px">
           <div id="ka-video-info" class="ka-video-info"></div>
@@ -3687,7 +3723,7 @@ function formTampilanKatalog(id) {
   });
 }
 
-function simpanTampilanKatalog(id) {
+async function simpanTampilanKatalog(id) {
   const b = cariBarang(id);
   if (!b) return;
   const modeHarga = ['tanya', 'pasti', 'mulai'].includes($('#ka-mode')?.value) ? $('#ka-mode').value : 'tanya';
@@ -3696,6 +3732,20 @@ function simpanTampilanKatalog(id) {
   const hargaEfektif = ikutInternal ? Math.max(0, Number(b.hargaJual) || 0) : hargaCustom;
   if (modeHarga !== 'tanya' && hargaEfektif <= 0) {
     pesan('Harga jual masih Rp 0. Isi harga tampil dulu atau pilih "Tanyakan harga".', 'peringatan');
+    return;
+  }
+  const mediaLama = [...fotoKatalogBarang(b), b.videoKatalog].filter(Boolean);
+  let galeriTerunggah;
+  let videoTerunggah;
+  try {
+    pesan('Mengunggah media katalogâ€¦', 'info');
+    galeriTerunggah = [];
+    for (const foto of galeriKatalogSementara.slice(0, 4)) {
+      galeriTerunggah.push(await unggahMediaKatalog(foto, 'foto'));
+    }
+    videoTerunggah = await unggahMediaKatalog(videoKatalogSementara || '', 'video');
+  } catch (err) {
+    pesan(err.message || 'Media belum berhasil diunggah.', 'peringatan');
     return;
   }
   b.publik = $('#ka-publik').checked && b.statusBarang !== 'tidak-dijual';
@@ -3708,9 +3758,9 @@ function simpanTampilanKatalog(id) {
     return;
   }
   if (videoUrl) videoKatalogSementara = videoUrl;
-  b.gambarKatalog = galeriKatalogSementara.slice(0, 4);
+  b.gambarKatalog = galeriTerunggah;
   b.gambar = b.gambarKatalog[0] || '';
-  b.videoKatalog = videoKatalogSementara || '';
+  b.videoKatalog = videoTerunggah;
   b.hargaPublikMode = modeHarga;
   b.hargaPublik = modeHarga === 'tanya' ? 0 : hargaCustom;
   b.katalogStokMode = ['otomatis', 'tersedia', 'konfirmasi', 'sembunyikan'].includes($('#ka-stok-mode').value)
@@ -3718,6 +3768,8 @@ function simpanTampilanKatalog(id) {
   tandaiUbah(b, 'publik', 'unggulan', 'namaPublik', 'deskripsiPublik', 'gambar', 'gambarKatalog', 'videoKatalog', 'hargaPublikMode', 'hargaPublik', 'katalogStokMode');
   catat('barang', `Mengatur tampilan katalog ${namaLengkap(b)}`);
   simpanData();
+  const mediaBaru = new Set([...b.gambarKatalog, b.videoKatalog].filter(Boolean));
+  mediaLama.filter(url => !mediaBaru.has(url)).forEach(url => { void hapusMediaKatalog(url); });
   tutupModal();
   gambarAturKatalog();
   pesan('Tampilan katalog disimpan.', 'sukses');
@@ -3755,9 +3807,16 @@ function tambahBarangKatalogCepat() {
       <label class="cek-publik" style="margin-top:10px"><input id="kc-unggulan" type="checkbox"> ★ Tandai sebagai barang unggulan</label>`,
     aksi: [
       { label: 'Batal', kelas: 'tombol-netral', saatKlik: tutupModal },
-      { label: 'Simpan & Pajang', kelas: 'tombol-utama', saatKlik: () => {
+      { label: 'Simpan & Pajang', kelas: 'tombol-utama', saatKlik: async () => {
         const nama = ($('#kc-nama')?.value || '').trim();
         if (!nama) { pesan('Nama barang belum diisi.', 'peringatan'); $('#kc-nama')?.focus(); return; }
+        let gambarTerunggah = '';
+        try {
+          gambarTerunggah = await unggahMediaKatalog(gambarKatalogSementara || '', 'foto');
+        } catch (err) {
+          pesan(err.message || 'Foto belum berhasil diunggah.', 'peringatan');
+          return;
+        }
         const baru = {
           id: idBaru('brg'),
           nama,
@@ -3782,7 +3841,8 @@ function tambahBarangKatalogCepat() {
           hargaJual: 0,
           stok: 0,
           stokMinimum: 0,
-          gambar: gambarKatalogSementara || ''
+          gambar: gambarTerunggah,
+          gambarKatalog: gambarTerunggah ? [gambarTerunggah] : []
         };
         tandaiUbah(baru, ...Object.keys(baru));
         db.barang.unshift(baru);

@@ -67,7 +67,9 @@ test('media katalog membatasi empat foto dan satu video singkat', () => {
   const katalog = readFileSync(new URL('../katalog/katalog.js', import.meta.url), 'utf8');
   assert.match(app, /gambarKatalog.*slice\(0, 4\)/s);
   assert.match(app, /Durasi video maksimal 15 detik/);
-  assert.match(app, /Video maksimal 1,5 MB/);
+  assert.match(app, /Video maksimal 8 MB/);
+  assert.match(app, /\/media\/upload/);
+  assert.match(app, /Bearer \$\{awan\.token\}/);
   assert.match(katalog, /youtube-nocookie\.com\/embed/);
   assert.match(katalog, /video\.currentTime >= 15/);
 });
@@ -121,6 +123,67 @@ class FakeD1 {
   constructor() { this.values = new Map(); }
   prepare(sql) { return new FakeD1Statement(this, sql); }
 }
+
+class FakeR2 {
+  constructor() { this.objects = new Map(); }
+  async put(key, value, options = {}) {
+    this.objects.set(key, { bytes: new Uint8Array(value), options });
+  }
+  async get(key) {
+    const item = this.objects.get(key);
+    if (!item) return null;
+    return {
+      body: item.bytes,
+      size: item.bytes.byteLength,
+      httpEtag: '"uji-etag"',
+      range: null,
+      writeHttpMetadata(headers) {
+        headers.set('Content-Type', item.options.httpMetadata?.contentType || 'application/octet-stream');
+      }
+    };
+  }
+  async delete(key) { this.objects.delete(key); }
+}
+
+test('R2 menerima media pemilik, menyajikannya publik, dan menolak unggahan anonim', async () => {
+  const toko = memoryStore();
+  const data = {
+    toko: { nama: 'Toko Media' },
+    petugas: [{ id: 'p1', nama: 'Pemilik', peran: 'pemilik', pin: '' }],
+    barang: [], transaksi: [], barangMasuk: [], barangKeluar: [], catatan: [], tutupKasir: [], tertahan: []
+  };
+  await tangani({ aksi: 'pasang', kunci: env.KASIR_KUNCI_PASANG, data }, { toko, lingkungan: env });
+  const masuk = await tangani({ aksi: 'masuk', petugasId: 'p1', pin: '' }, { toko, lingkungan: env });
+  const token = body(masuk).token;
+  const cf = { ...env, DB: new FakeD1(), MEDIA: new FakeR2() };
+  const media = new Uint8Array([0xff, 0xd8, 0xff, 0xd9]);
+
+  let response = await worker.fetch(new Request('https://uji.workers.dev/media/upload', {
+    method: 'POST', headers: { 'Content-Type': 'image/jpeg', 'X-Media-Kind': 'foto' }, body: media
+  }), cf);
+  assert.equal(response.status, 401);
+
+  response = await worker.fetch(new Request('https://uji.workers.dev/media/upload', {
+    method: 'POST',
+    headers: { 'Content-Type': 'image/jpeg', 'X-Media-Kind': 'foto', Authorization: `Bearer ${token}` },
+    body: media
+  }), cf);
+  assert.equal(response.status, 201);
+  const unggahan = await response.json();
+  assert.match(unggahan.url, /\/media\/produk\/\d{4}-\d{2}\/[a-f0-9-]+\.jpg$/);
+
+  response = await worker.fetch(new Request(unggahan.url), cf);
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get('Content-Type'), 'image/jpeg');
+  assert.match(response.headers.get('Cache-Control'), /immutable/);
+
+  response = await worker.fetch(new Request(unggahan.url, {
+    method: 'DELETE', headers: { Authorization: `Bearer ${token}` }
+  }), cf);
+  assert.equal(response.status, 200);
+  response = await worker.fetch(new Request(unggahan.url), cf);
+  assert.equal(response.status, 404);
+});
 
 test('Worker menolak origin asing dan impor tidak menimpa data', async () => {
   const cf = { ...env, DB: new FakeD1() };

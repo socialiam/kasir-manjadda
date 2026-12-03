@@ -147,7 +147,7 @@ function buatToken(petugasId, peran, lingkungan = process.env) {
   return `${Buffer.from(isi).toString('base64url')}.${tanda}`;
 }
 
-function bacaToken(token, lingkungan = process.env) {
+export function bacaToken(token, lingkungan = process.env) {
   if (!token) return null;
   const [bagian, tanda] = String(token).split('.');
   if (!bagian || !tanda) return null;

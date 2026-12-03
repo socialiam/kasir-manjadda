@@ -1,4 +1,4 @@
-import { tangani } from '../netlify/functions/kasir.mjs';
+import { tangani, bacaToken } from '../netlify/functions/kasir.mjs';
 
 const JSON_HEADERS = {
   'Content-Type': 'application/json; charset=utf-8',
@@ -12,11 +12,93 @@ function corsHeaders(request, env) {
     .split(',').map(x => x.trim()).filter(Boolean);
   return allowed.includes(origin) ? {
     'Access-Control-Allow-Origin': origin,
-    'Access-Control-Allow-Methods': 'POST, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type',
+    'Access-Control-Allow-Methods': 'GET, HEAD, POST, DELETE, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Media-Kind',
     'Access-Control-Max-Age': '86400',
     'Vary': 'Origin'
   } : {};
+}
+
+const MEDIA_TYPES = new Map([
+  ['image/jpeg', { ext: 'jpg', jenis: 'foto', maks: 5 * 1024 * 1024 }],
+  ['image/png', { ext: 'png', jenis: 'foto', maks: 5 * 1024 * 1024 }],
+  ['image/webp', { ext: 'webp', jenis: 'foto', maks: 5 * 1024 * 1024 }],
+  ['video/mp4', { ext: 'mp4', jenis: 'video', maks: 8 * 1024 * 1024 }],
+  ['video/webm', { ext: 'webm', jenis: 'video', maks: 8 * 1024 * 1024 }]
+]);
+
+function tokenPemilik(request, env) {
+  const header = request.headers.get('Authorization') || '';
+  const token = header.match(/^Bearer\s+(.+)$/i)?.[1] || '';
+  try {
+    const giliran = bacaToken(token, env);
+    return giliran?.peran === 'pemilik' ? giliran : null;
+  } catch { return null; }
+}
+
+function mediaKeyDariPath(pathname) {
+  const mentah = pathname.slice('/media/'.length);
+  let key = '';
+  try { key = decodeURIComponent(mentah); } catch { return ''; }
+  return /^produk\/[0-9]{4}-[0-9]{2}\/[a-f0-9-]+\.(?:jpg|png|webp|mp4|webm)$/i.test(key) ? key : '';
+}
+
+async function bacaMedia(request, env, url) {
+  if (!env.MEDIA) return new Response('Penyimpanan media belum tersedia', { status: 503 });
+  const key = mediaKeyDariPath(url.pathname);
+  if (!key) return new Response('Media tidak ditemukan', { status: 404 });
+  const pilihan = { onlyIf: request.headers };
+  if (request.headers.has('Range')) pilihan.range = request.headers;
+  const objek = await env.MEDIA.get(key, pilihan);
+  if (!objek) return new Response('Media tidak ditemukan', { status: 404 });
+  if (objek.body === null) return new Response(null, { status: 304, headers: { ETag: objek.httpEtag } });
+  const headers = new Headers();
+  objek.writeHttpMetadata(headers);
+  headers.set('ETag', objek.httpEtag);
+  headers.set('Cache-Control', 'public, max-age=31536000, immutable');
+  headers.set('Access-Control-Allow-Origin', '*');
+  headers.set('Accept-Ranges', 'bytes');
+  headers.set('X-Content-Type-Options', 'nosniff');
+  if (objek.range) {
+    const awal = objek.range.offset || 0;
+    const panjang = objek.range.length || objek.size;
+    headers.set('Content-Range', `bytes ${awal}-${awal + panjang - 1}/${objek.size}`);
+  }
+  return new Response(request.method === 'HEAD' ? null : objek.body, {
+    status: objek.range ? 206 : 200, headers
+  });
+}
+
+async function unggahMedia(request, env, cors) {
+  if (!env.MEDIA) return new Response(JSON.stringify({ galat: 'Penyimpanan media belum tersedia' }), { status: 503, headers: { ...JSON_HEADERS, ...cors } });
+  const giliran = tokenPemilik(request, env);
+  if (!giliran) return new Response(JSON.stringify({ galat: 'Masuk sebagai pemilik untuk mengunggah media.' }), { status: 401, headers: { ...JSON_HEADERS, ...cors } });
+  const tipe = String(request.headers.get('Content-Type') || '').split(';')[0].toLowerCase();
+  const aturan = MEDIA_TYPES.get(tipe);
+  const jenisDiminta = request.headers.get('X-Media-Kind') || '';
+  if (!aturan || (jenisDiminta && jenisDiminta !== aturan.jenis)) {
+    return new Response(JSON.stringify({ galat: 'Format media tidak didukung.' }), { status: 415, headers: { ...JSON_HEADERS, ...cors } });
+  }
+  const ukuranHeader = Number(request.headers.get('Content-Length')) || 0;
+  if (ukuranHeader > aturan.maks) return new Response(JSON.stringify({ galat: `Ukuran ${aturan.jenis} terlalu besar.` }), { status: 413, headers: { ...JSON_HEADERS, ...cors } });
+  const isi = await request.arrayBuffer();
+  if (!isi.byteLength || isi.byteLength > aturan.maks) return new Response(JSON.stringify({ galat: `Ukuran ${aturan.jenis} kosong atau terlalu besar.` }), { status: 413, headers: { ...JSON_HEADERS, ...cors } });
+  const bulan = new Date().toISOString().slice(0, 7);
+  const key = `produk/${bulan}/${crypto.randomUUID()}.${aturan.ext}`;
+  await env.MEDIA.put(key, isi, {
+    httpMetadata: { contentType: tipe, cacheControl: 'public, max-age=31536000, immutable' },
+    customMetadata: { jenis: aturan.jenis, pengunggah: giliran.petugasId }
+  });
+  const urlMedia = `${new URL(request.url).origin}/media/${key}`;
+  return new Response(JSON.stringify({ ok: true, key, url: urlMedia }), { status: 201, headers: { ...JSON_HEADERS, ...cors } });
+}
+
+async function hapusMedia(request, env, url, cors) {
+  if (!tokenPemilik(request, env)) return new Response(JSON.stringify({ galat: 'Masuk sebagai pemilik untuk menghapus media.' }), { status: 401, headers: { ...JSON_HEADERS, ...cors } });
+  const key = mediaKeyDariPath(url.pathname);
+  if (!key) return new Response(JSON.stringify({ galat: 'Alamat media tidak sah.' }), { status: 400, headers: { ...JSON_HEADERS, ...cors } });
+  await env.MEDIA.delete(key);
+  return new Response(JSON.stringify({ ok: true }), { status: 200, headers: { ...JSON_HEADERS, ...cors } });
 }
 
 function d1Store(db) {
@@ -437,6 +519,9 @@ async function tanganiInteraksiKatalog(request, env) {
 
 async function routeRequest(request, env) {
     const url = new URL(request.url);
+    if (url.pathname.startsWith('/media/') && ['GET', 'HEAD'].includes(request.method)) {
+      return bacaMedia(request, env, url);
+    }
     if (url.pathname === '/katalog/interaksi') {
       if (request.method === 'OPTIONS') {
         return new Response(null, {
@@ -455,6 +540,8 @@ async function routeRequest(request, env) {
     if (request.method === 'OPTIONS') {
       return new Response(null, { status: 204, headers: cors });
     }
+    if (url.pathname === '/media/upload' && request.method === 'POST') return unggahMedia(request, env, cors);
+    if (url.pathname.startsWith('/media/') && request.method === 'DELETE') return hapusMedia(request, env, url, cors);
 const beritaCache = { data: null, exp: 0 };
 
 function bersihkanEntitasXml(teks) {
@@ -621,6 +708,12 @@ export default {
   async fetch(request, env) {
     /* Preflight tidak membaca/menulis data dan tidak perlu masuk antrean. */
     if (request.method === 'OPTIONS') return routeRequest(request, env);
+
+    /* Berkas R2 tidak mengubah data kasir, jadi tidak perlu memakai antrean
+       Durable Object. Ini menghemat operasi dan mempercepat foto/video. */
+    if (new URL(request.url).pathname.startsWith('/media/')) {
+      return routeRequest(request, env);
+    }
 
     /* Impor hanya dibuka sesaat dengan dua kunci (variabel + secret), dan
        dijalankan langsung agar perubahan konfigurasi sementara tidak
