@@ -528,6 +528,10 @@ let tickerJeda = false;
 function jalankanAnimasiTicker(track) {
   if (tickerRaf) cancelAnimationFrame(tickerRaf);
   tickerX = 0;
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+    track.style.transform = 'none';
+    return;
+  }
   let terakhir = performance.now();
   const langkah = sekarang => {
     const dt = Math.min(0.05, (sekarang - terakhir) / 1000);
@@ -535,7 +539,7 @@ function jalankanAnimasiTicker(track) {
     if (!tickerJeda && !document.hidden) {
       const setengah = track.scrollWidth / 2;
       if (setengah > 0) {
-        tickerX += dt * 46;
+        tickerX += dt * 32;
         if (tickerX >= setengah) tickerX -= setengah;
         track.style.transform = `translate3d(${-tickerX}px, 0, 0)`;
       }
