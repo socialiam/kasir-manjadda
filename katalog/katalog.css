@@ -541,6 +541,26 @@ a.ticker-item:hover{color:var(--biru);text-decoration:underline}
 .detail-media-pilih button.aktif{border-color:var(--biru);background:var(--biru-muda);color:var(--biru-gelap)}
 .gambar.ada-video::after{content:'\25B6  Video';position:absolute;right:8px;bottom:8px;padding:4px 8px;border-radius:999px;background:rgba(15,23,42,.82);color:#fff;font-size:9px;font-weight:850;letter-spacing:.02em;box-shadow:0 2px 8px rgba(0,0,0,.18)}
 
+/* Carousel layanan utama dan slot promosi ringan. */
+.banner-slide{border:0;padding:0;background:#fff;text-align:inherit;cursor:default}
+.banner-slide[data-banner-aksi]:not([data-banner-aksi='']){cursor:pointer}
+.promo-mini{display:flex;align-items:center;gap:7px;min-height:48px;margin:7px 0;padding:5px 8px;border:1px solid #d8e4f4;border-radius:13px;background:linear-gradient(90deg,#f8fbff,#fff);box-shadow:0 3px 12px rgba(15,23,42,.035);overflow:hidden}
+.promo-mini-label{flex:0 0 auto;padding:3px 7px;border-radius:6px;background:#fff3d6;color:#a15300;font-size:9px;font-weight:900;letter-spacing:.07em}
+.promo-mini-track{position:relative;flex:1;min-width:0;min-height:35px}
+.promo-mini-item{display:none;width:100%;min-height:35px;border:0;background:transparent;padding:0 4px;text-align:left;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;color:var(--tinta);cursor:pointer;font:inherit}
+.promo-mini-item.aktif{display:grid}
+.promo-mini-item b{font-size:12px;white-space:nowrap}.promo-mini-item span{font-size:11px;color:var(--lemah);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.promo-mini-item i{font-style:normal;font-size:10px;font-weight:850;color:var(--biru)}
+.promo-mini-nav{flex:0 0 auto;width:25px;height:25px;border:1px solid var(--garis);border-radius:50%;background:#fff;color:var(--biru);font-size:16px;line-height:1;cursor:pointer}
+.promo-mini-dots{display:flex;gap:3px;align-items:center}.promo-mini-dots button{width:5px;height:5px;padding:0;border:0;border-radius:50%;background:#cbd5e1}.promo-mini-dots button.aktif{width:13px;border-radius:4px;background:var(--biru)}
+.promo-mini-detail h2{margin-top:6px}.promo-mini-detail .tombol-wa{margin:4px 0 0}
+.titip-ringkas{cursor:default}
+@media(max-width:650px){
+  .promo-mini{min-height:46px;margin:6px 0;padding:5px 6px;gap:5px}
+  .promo-mini-label{font-size:8px;padding:3px 5px}.promo-mini-nav{width:23px;height:23px}.promo-mini-dots{display:none}
+  .promo-mini-item{grid-template-columns:minmax(0,1fr) auto;gap:5px}.promo-mini-item b{font-size:10.5px;overflow:hidden;text-overflow:ellipsis}.promo-mini-item span{display:none}.promo-mini-item i{font-size:9px}
+  .titip-ringkas{padding:12px 13px;gap:7px;margin:9px 0 12px}.titip-ringkas .titip-kepala h3{font-size:17px;margin-bottom:3px}.titip-ringkas .titip-kepala p{font-size:11.5px}.titip-cta-btn{width:auto;padding:9px 13px;font-size:11.5px;border-radius:10px}
+}
+
 /* Desktop memakai chip kategori; mobile memakai select agar seluruh kontrol tetap utuh. */
 .kategori-mobile{display:none}
 @media(max-width:650px){

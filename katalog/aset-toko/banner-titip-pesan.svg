@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="400" viewBox="0 0 1200 400" role="img" aria-labelledby="t d">
+  <title id="t">Titip Pesan dan Carikan Barang</title><desc id="d">Layanan pencarian barang rumah tangga melalui WhatsApp Toko Man Jadda Wajada.</desc>
+  <defs><linearGradient id="g" x1="0" x2="1"><stop stop-color="#063c35"/><stop offset="1" stop-color="#07906f"/></linearGradient></defs>
+  <rect width="1200" height="400" rx="28" fill="url(#g)"/><circle cx="1030" cy="70" r="190" fill="#fff" opacity=".08"/><circle cx="1110" cy="330" r="160" fill="#ffd76a" opacity=".12"/>
+  <g transform="translate(75 72)" fill="none" stroke="#ffd76a" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"><path d="M20 38h185l-14 143H46z"/><path d="M73 38a52 52 0 0 1 104 0"/><path d="M85 225h75"/><path d="m217 208 34 34 68-84"/></g>
+  <text x="430" y="110" fill="#bff5e5" font-family="Arial,sans-serif" font-size="31" font-weight="700" letter-spacing="4">LAYANAN TOKO</text>
+  <text x="430" y="190" fill="#fff" font-family="Arial,sans-serif" font-size="66" font-weight="900">Barang Belum Ada?</text>
+  <text x="430" y="257" fill="#ffd76a" font-family="Arial,sans-serif" font-size="49" font-weight="800">Titip Pesan, Kami Carikan</text>
+  <text x="430" y="319" fill="#e5fff7" font-family="Arial,sans-serif" font-size="28">Eceran • Grosir • Keperluan hajatan</text>
+</svg>

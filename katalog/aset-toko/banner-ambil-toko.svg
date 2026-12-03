@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="400" viewBox="0 0 1200 400" role="img" aria-labelledby="t d">
+  <title id="t">Ambil di Toko Pasar Pelita Kubu</title><desc id="d">Pesan lewat WhatsApp dan ambil langsung di Toko Man Jadda Wajada.</desc>
+  <defs><linearGradient id="g" x1="0" x2="1"><stop stop-color="#b83216"/><stop offset="1" stop-color="#ee4d2d"/></linearGradient></defs>
+  <rect width="1200" height="400" rx="28" fill="url(#g)"/><circle cx="1125" cy="48" r="210" fill="#fff" opacity=".08"/>
+  <g transform="translate(82 63)" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"><path d="M121 272s112-100 112-176A112 112 0 1 0 9 96c0 76 112 176 112 176z"/><circle cx="121" cy="96" r="39"/><path d="m278 212 42 42 88-104" stroke="#ffd76a"/></g>
+  <text x="475" y="107" fill="#ffe0d8" font-family="Arial,sans-serif" font-size="30" font-weight="700" letter-spacing="4">PESAN DULU, AMBIL MUDAH</text>
+  <text x="475" y="190" fill="#fff" font-family="Arial,sans-serif" font-size="65" font-weight="900">Ambil di Toko</text>
+  <text x="475" y="257" fill="#ffd76a" font-family="Arial,sans-serif" font-size="43" font-weight="800">Pasar Pelita Kubu</text>
+  <text x="475" y="320" fill="#fff" font-family="Arial,sans-serif" font-size="28">Konfirmasi stok melalui WhatsApp sebelum datang</text>
+</svg>

@@ -3967,7 +3967,10 @@ function gambarPembayaranAdmin() {
 const KOLEKSI_BAWAAN = {
   banner: [
     { id: 'bnr-1', judul: 'Spanduk Resmi Toko Man Jadda Wajada (Miyako · Rinnai · Maspion · Lion Star · Napolly)', gambar: 'aset-toko/banner-toko-1.jpg', aktif: true },
-    { id: 'bnr-2', judul: 'Spanduk Mitra Merek Lengkap (Philips · Miyako · Orchid · Rinnai · Maspion · Napolly)', gambar: 'aset-toko/banner-toko-2.jpg', aktif: true }
+    { id: 'bnr-2', judul: 'Spanduk Mitra Merek Lengkap (Philips · Miyako · Orchid · Rinnai · Maspion · Napolly)', gambar: 'aset-toko/banner-toko-2.jpg', aktif: true },
+    { id: 'bnr-3', judul: 'Titip Pesan — barang belum ada, kami bantu carikan', gambar: 'aset-toko/banner-titip-pesan.svg', aktif: true },
+    { id: 'bnr-4', judul: 'Grosir dan partai untuk warung, usaha, dan hajatan', gambar: 'aset-toko/banner-grosir-partai.svg', aktif: true },
+    { id: 'bnr-5', judul: 'Pesan lewat WhatsApp dan ambil di Pasar Pelita Kubu', gambar: 'aset-toko/banner-ambil-toko.svg', aktif: true }
   ],
   galeri: [
     { id: 'kol-1', judul: 'Lemari Plastik 4 Susun Anyaman Rotan', kategori: 'Perabot & Lemari', keterangan: 'Lemari susun 4 pintu bermotif anyaman rotan, kokoh, anti rayap, dan mudah dibersihkan.', gambar: 'aset-toko/lemari-rotan-4susun.jpg', aktif: true },
@@ -4023,6 +4026,10 @@ function renderBarisKoleksiAdmin(jenis) {
 function gambarKoleksiAdmin() {
   const sumber = db.toko.koleksi && typeof db.toko.koleksi === 'object' ? db.toko.koleksi : KOLEKSI_BAWAAN;
   bannerAdminSementara = (Array.isArray(sumber.banner) ? sumber.banner : KOLEKSI_BAWAAN.banner).map(x => ({ ...x }));
+  if (bannerAdminSementara.length <= 2) {
+    const tambahan = KOLEKSI_BAWAAN.banner.filter(x => !bannerAdminSementara.some(y => y.id === x.id));
+    bannerAdminSementara.push(...tambahan.map(x => ({ ...x })));
+  }
   galeriAdminSementara = (Array.isArray(sumber.galeri) ? sumber.galeri : KOLEKSI_BAWAAN.galeri).map(x => ({ ...x }));
   renderBarisKoleksiAdmin('banner');
   renderBarisKoleksiAdmin('galeri');

@@ -469,3 +469,20 @@ test('interaksi WA katalog menormalisasi semua format nomor dan memblokir nomor 
   }), cf);
   assert.equal(ditolak.status, 403);
 });
+
+test('carousel katalog memiliki layanan tambahan dan promosi mini yang dapat dibuka', () => {
+  const html = readFileSync(new URL('../katalog/index.html', import.meta.url), 'utf8');
+  const js = readFileSync(new URL('../katalog/katalog.js', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../katalog/katalog.css', import.meta.url), 'utf8');
+  assert.match(html, /id="promo-mini"/);
+  assert.match(html, /id="promo-mini-dialog"/);
+  assert.match(js, /BANNER_LAYANAN_BAWAAN/);
+  assert.match(js, /renderPromoMini\(\)/);
+  assert.match(js, /touchstart/);
+  assert.match(css, /\.promo-mini-item\.aktif\{display:grid\}/);
+  for (const nama of ['banner-titip-pesan.svg', 'banner-grosir-partai.svg', 'banner-ambil-toko.svg']) {
+    const svg = readFileSync(new URL(`../katalog/aset-toko/${nama}`, import.meta.url), 'utf8');
+    assert.match(svg, /<svg/);
+    assert.match(svg, /<title/);
+  }
+});

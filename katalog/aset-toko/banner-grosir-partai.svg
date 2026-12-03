@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="400" viewBox="0 0 1200 400" role="img" aria-labelledby="t d">
+  <title id="t">Grosir dan Partai</title><desc id="d">Belanja kebutuhan warung, usaha, dan hajatan di Toko Man Jadda Wajada.</desc>
+  <defs><linearGradient id="g" x1="0" x2="1"><stop stop-color="#0a58ca"/><stop offset="1" stop-color="#1877f2"/></linearGradient></defs>
+  <rect width="1200" height="400" rx="28" fill="url(#g)"/><path d="M0 335C280 250 410 450 690 330s330-80 510-15v85H0z" fill="#fff" opacity=".1"/>
+  <g transform="translate(72 76)" fill="none" stroke="#fff" stroke-width="13" stroke-linejoin="round"><path d="M12 86 125 22l113 64v150H12z"/><path d="M47 112h50v44H47zm92 0h64v44h-64zM47 177h66v59H47zm96 0h60v59h-60z"/><path d="M0 236h252"/></g>
+  <text x="390" y="105" fill="#bfe0ff" font-family="Arial,sans-serif" font-size="29" font-weight="700" letter-spacing="4">BELANJA USAHA LEBIH PRAKTIS</text>
+  <text x="390" y="191" fill="#fff" font-family="Arial,sans-serif" font-size="70" font-weight="900">Grosir &amp; Partai</text>
+  <text x="390" y="260" fill="#ffe38b" font-family="Arial,sans-serif" font-size="44" font-weight="800">Warung • Usaha • Hajatan</text>
+  <text x="390" y="323" fill="#fff" font-family="Arial,sans-serif" font-size="28">Tanyakan jumlah dan harga terbaik via WhatsApp</text>
+</svg>

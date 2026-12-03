@@ -6,6 +6,16 @@ const aman = nilai => String(nilai ?? '').replace(/[&<>'"]/g, c => ({'&':'&amp;'
 let data = { toko: {}, barang: [] };
 let kategoriAktif = 'Semua';
 const dipilih = new Map();
+const BANNER_LAYANAN_BAWAAN = [
+  { id: 'bnr-3', judul: 'Titip Pesan — barang belum ada, kami bantu carikan', gambar: 'aset-toko/banner-titip-pesan.svg', aksi: 'titip' },
+  { id: 'bnr-4', judul: 'Grosir dan partai untuk warung, usaha, dan hajatan', gambar: 'aset-toko/banner-grosir-partai.svg', aksi: 'wa' },
+  { id: 'bnr-5', judul: 'Pesan lewat WhatsApp dan ambil di Pasar Pelita Kubu', gambar: 'aset-toko/banner-ambil-toko.svg', aksi: 'lokasi' }
+];
+const PROMO_MINI_BAWAAN = [
+  { judul: 'Ruang promosi usaha lokal tersedia', ringkas: 'Kuliner, jasa, toko, dan UMKM sekitar Kubu–Duri.', deskripsi: 'Pemilik usaha lokal dapat menitipkan promosi singkat di ruang ini. Materi ditampilkan secara ringkas dan pengunjung dapat membuka informasi lengkap dengan sekali klik.' },
+  { judul: 'Kenalkan usaha Anda kepada pelanggan sekitar', ringkas: 'Tampil ringan tanpa mengganggu etalase barang.', deskripsi: 'Slot promosi dibuat kecil agar katalog tetap cepat dan nyaman. Informasi yang dapat ditampilkan meliputi nama usaha, layanan, lokasi, kontak, dan masa promosi.' },
+  { judul: 'Ingin tampil di sini?', ringkas: 'Hubungi Toko Man Jadda Wajada melalui WhatsApp.', deskripsi: 'Tanyakan ketersediaan ruang promosi dan kirimkan materi usaha melalui WhatsApp. Penayangan dilakukan setelah isi dan kontak diperiksa oleh pemilik toko.' }
+];
 
 function nomorWa(nilai) {
   let n = String(nilai || '').replace(/\D/g, '');
@@ -346,7 +356,11 @@ function terapkanDataKatalog(payload) {
   if ($('#btn-bayar-footer')) $('#btn-bayar-footer').hidden = !adaBayar;
   const kol = data.toko.koleksi;
   if (kol && typeof kol === 'object') {
-    if (Array.isArray(kol.banner)) renderBannerShowcase(kol.banner.filter(x => x && x.aktif !== false && x.gambar));
+    if (Array.isArray(kol.banner)) {
+      const bannerToko = kol.banner.filter(x => x && x.aktif !== false && x.gambar);
+      const tambahan = bannerToko.length <= 2 ? BANNER_LAYANAN_BAWAAN.filter(x => !bannerToko.some(y => y.id === x.id)) : [];
+      renderBannerShowcase([...bannerToko, ...tambahan]);
+    }
   }
   gambarKategori(); gambarBarang();
 }
@@ -604,7 +618,8 @@ muatBeritaTicker();
 const KOLEKSI_BAWAAN = {
   banner: [
     { id: 'bnr-1', judul: 'Spanduk Resmi Toko Man Jadda Wajada · Grosir & Eceran', gambar: 'aset-toko/banner-toko-1.jpg' },
-    { id: 'bnr-2', judul: 'Mitra Merek Resmi: Philips, Miyako, Rinnai, Maspion, Napolly, Lion Star', gambar: 'aset-toko/banner-toko-2.jpg' }
+    { id: 'bnr-2', judul: 'Mitra Merek Resmi: Philips, Miyako, Rinnai, Maspion, Napolly, Lion Star', gambar: 'aset-toko/banner-toko-2.jpg' },
+    ...BANNER_LAYANAN_BAWAAN
   ],
   galeri: [
     { id: 'kol-1', judul: 'Lemari Plastik 4 Susun Anyaman Rotan', kategori: 'Perabot & Lemari', keterangan: 'Lemari susun 4 pintu bermotif anyaman rotan, kokoh, anti rayap, dan mudah dibersihkan.', gambar: 'aset-toko/lemari-rotan-4susun.jpg' },
@@ -633,7 +648,8 @@ function renderBannerShowcase(list) {
   sec.hidden = !items.length;
   if (!items.length) return;
   let idx = 0;
-  track.innerHTML = items.map((b, i) => `<div class="banner-slide ${i === 0 ? 'aktif' : ''}"><img src="${aman(b.gambar)}" alt="${aman(b.judul || 'Banner Toko')}" ${i > 0 ? 'loading="lazy"' : ''}></div>`).join('');
+  const aksiBawaan = { 'bnr-3': 'titip', 'bnr-4': 'wa', 'bnr-5': 'lokasi' };
+  track.innerHTML = items.map((b, i) => `<button type="button" class="banner-slide ${i === 0 ? 'aktif' : ''}" data-banner-aksi="${aman(b.aksi || aksiBawaan[b.id] || '')}" aria-label="${aman(b.judul || 'Banner Toko')}"><img src="${aman(b.gambar)}" alt="${aman(b.judul || 'Banner Toko')}" ${i > 0 ? 'loading="lazy"' : ''}></button>`).join('');
   dotsBox.innerHTML = items.map((_, i) => `<button type="button" class="${i === 0 ? 'aktif' : ''}" data-bdot="${i}" aria-label="Banner ${i + 1}"></button>`).join('');
   const slides = [...track.querySelectorAll('.banner-slide')];
   const dots = [...dotsBox.querySelectorAll('button')];
@@ -647,8 +663,53 @@ function renderBannerShowcase(list) {
   $('#banner-prev').onclick = () => tampil(idx - 1);
   $('#banner-next').onclick = () => tampil(idx + 1);
   dotsBox.onclick = e => { const b = e.target.closest('[data-bdot]'); if (b) tampil(Number(b.dataset.bdot)); };
+  track.onclick = e => {
+    const slide = e.target.closest('[data-banner-aksi]');
+    const aksi = slide?.dataset.bannerAksi;
+    if (aksi === 'titip') bukaTitip();
+    else if (aksi === 'wa') window.open(tautanWa('Assalamu\'alaikum Pak Kamal. Saya ingin menanyakan kebutuhan grosir atau partai.'), '_blank', 'noopener');
+    else if (aksi === 'lokasi') document.querySelector('#lokasi-toko')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
   if (bannerTimer) clearInterval(bannerTimer);
   if (items.length > 1) bannerTimer = setInterval(() => { if (!document.hidden) tampil(idx + 1); }, 12000);
+}
+
+let promoMiniTimer = null;
+function renderPromoMini(list = PROMO_MINI_BAWAAN) {
+  const track = $('#promo-mini-track');
+  const dotsBox = $('#promo-mini-dots');
+  const dialog = $('#promo-mini-dialog');
+  if (!track || !dotsBox || !dialog) return;
+  const items = (Array.isArray(list) ? list : []).filter(x => x?.judul && x?.ringkas);
+  if (!items.length) { $('#promo-mini').hidden = true; return; }
+  let idx = 0;
+  let jeda = false;
+  track.innerHTML = items.map((x, i) => `<button type="button" class="promo-mini-item ${i === 0 ? 'aktif' : ''}" data-promo-mini="${i}"><b>${aman(x.judul)}</b><span>${aman(x.ringkas)}</span><i aria-hidden="true">Buka &rarr;</i></button>`).join('');
+  dotsBox.innerHTML = items.map((_, i) => `<button type="button" class="${i === 0 ? 'aktif' : ''}" data-promo-dot="${i}" aria-label="Promosi ${i + 1}"></button>`).join('');
+  const slides = [...track.querySelectorAll('.promo-mini-item')];
+  const dots = [...dotsBox.querySelectorAll('button')];
+  const tampil = n => {
+    slides[idx]?.classList.remove('aktif'); dots[idx]?.classList.remove('aktif');
+    idx = (n + items.length) % items.length;
+    slides[idx]?.classList.add('aktif'); dots[idx]?.classList.add('aktif');
+  };
+  const buka = n => {
+    const x = items[n]; if (!x) return;
+    $('#promo-mini-judul').textContent = x.judul;
+    $('#promo-mini-deskripsi').textContent = x.deskripsi || x.ringkas;
+    $('#promo-mini-aksi').href = tautanWa(`Assalamu'alaikum Pak Kamal. Saya ingin bertanya tentang ruang promosi usaha lokal di katalog.`);
+    dialog.showModal();
+  };
+  track.onclick = e => { const b = e.target.closest('[data-promo-mini]'); if (b) buka(Number(b.dataset.promoMini)); };
+  dotsBox.onclick = e => { const b = e.target.closest('[data-promo-dot]'); if (b) tampil(Number(b.dataset.promoDot)); };
+  $('#promo-mini-prev').onclick = () => tampil(idx - 1);
+  $('#promo-mini-next').onclick = () => tampil(idx + 1);
+  $('#promo-mini-tutup').onclick = () => dialog.close();
+  const box = $('#promo-mini');
+  ['mouseenter', 'focusin', 'touchstart'].forEach(ev => box.addEventListener(ev, () => { jeda = true; }, { passive: true }));
+  ['mouseleave', 'focusout', 'touchend'].forEach(ev => box.addEventListener(ev, () => { jeda = false; }, { passive: true }));
+  if (promoMiniTimer) clearInterval(promoMiniTimer);
+  if (items.length > 1) promoMiniTimer = setInterval(() => { if (!jeda && !document.hidden) tampil(idx + 1); }, 9000);
 }
 
 let galeriTimer = null;
@@ -734,6 +795,7 @@ function renderGaleriKoleksi(list) {
 }
 
 renderBannerShowcase(KOLEKSI_BAWAAN.banner);
+renderPromoMini();
 
 (() => {
   const fab = $('#cs-fab');

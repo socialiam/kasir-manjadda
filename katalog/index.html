@@ -7,7 +7,7 @@
   <meta name="description" content="Katalog barang Toko Man Jadda Wajada Kubu. Tanyakan ketersediaan dan harga terbaik melalui WhatsApp.">
   <title>Katalog Man Jadda Wajada</title>
   <link rel="icon" href="../logo-manjadda-192.png">
-  <link rel="stylesheet" href="katalog.css?v=109">
+  <link rel="stylesheet" href="katalog.css?v=110">
 </head>
 <body>
   <header class="kepala">
@@ -78,6 +78,14 @@
 
     <div id="banner-pengumuman" class="banner-pengumuman" hidden></div>
 
+    <section id="promo-mini" class="promo-mini" aria-label="Promosi usaha lokal">
+      <span class="promo-mini-label">PROMO</span>
+      <button id="promo-mini-prev" class="promo-mini-nav" type="button" aria-label="Promosi sebelumnya">&lsaquo;</button>
+      <div id="promo-mini-track" class="promo-mini-track" aria-live="polite"></div>
+      <div id="promo-mini-dots" class="promo-mini-dots" aria-label="Pilih promosi"></div>
+      <button id="promo-mini-next" class="promo-mini-nav" type="button" aria-label="Promosi berikutnya">&rsaquo;</button>
+    </section>
+
     <section id="etalase" class="alat">
       <label class="cari"><span aria-hidden="true">&#8981;</span><input id="cari" type="search" placeholder="Cari baskom, piring, blender, lemari, ukuran, atau merek…" autocomplete="off"></label>
     </section>
@@ -119,11 +127,11 @@
 
     <section id="titip-pesan" class="titip-pesan titip-ringkas" aria-label="Titip pesan atau carikan barang">
       <div class="titip-kepala">
-        <span class="eyebrow">LAYANAN TITIP PESAN / INDENT</span>
-        <h3>Barang yang dicari belum ada di etalase?</h3>
-        <p>Eceran, grosir warung, atau partai hajatan — titipkan kebutuhan Anda agar dicarikan Bpk Kamal.</p>
+        <span class="eyebrow">TITIP PESAN / INDENT</span>
+        <h3>Barang belum ada? Kami bantu carikan.</h3>
+        <p>Untuk kebutuhan rumah, warung, atau hajatan.</p>
       </div>
-      <button id="btn-buka-titip" type="button" class="tombol-hero titip-cta-btn">Isi Formulir Titip Pesan &rarr;</button>
+      <button id="btn-buka-titip" type="button" class="tombol-hero titip-cta-btn">Buka Formulir &rarr;</button>
     </section>
   </main>
 
@@ -159,6 +167,16 @@
 
   <dialog id="detail-dialog">
     <div class="detail-dalam"><button id="detail-tutup" class="tutup" type="button" aria-label="Tutup">×</button><div id="detail-isi"></div></div>
+  </dialog>
+
+  <dialog id="promo-mini-dialog">
+    <div class="detail-dalam promo-mini-detail">
+      <button id="promo-mini-tutup" class="tutup" type="button" aria-label="Tutup">&times;</button>
+      <span class="eyebrow">PROMOSI LOKAL</span>
+      <h2 id="promo-mini-judul"></h2>
+      <p id="promo-mini-deskripsi"></p>
+      <a id="promo-mini-aksi" class="tombol-wa" href="#" target="_blank" rel="noopener">Tanyakan melalui WhatsApp</a>
+    </div>
   </dialog>
 
   <dialog id="pembayaran-dialog">
@@ -311,6 +329,6 @@
   </nav>
 
   <script src="../ikon-barang.js?v=103"></script>
-  <script src="katalog.js?v=107"></script>
+  <script src="katalog.js?v=108"></script>
 </body>
 </html>
