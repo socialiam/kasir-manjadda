@@ -685,15 +685,18 @@ function renderPromoMini(list = PROMO_MINI_BAWAAN) {
   const aktif = (Array.isArray(list) ? list : []).filter(x => x?.aktif !== false && x?.judul);
   const kosong = !aktif.length;
   const items = kosong ? [{ judul: 'Ruang promosi tersedia', ringkas: 'Promosikan usaha lokal Anda di sini.', deskripsi: 'Hubungi Toko Man Jadda Wajada untuk menanyakan ruang promosi katalog.', _kosong: true }] : aktif;
-  let idx = 0;
+  const jumlahPerHalaman = 2;
+  const jumlahHalaman = Math.ceil(items.length / jumlahPerHalaman);
+  let halaman = 0;
   let jeda = false;
   const urlAman = nilai => { try { const u = new URL(String(nilai || ''), location.href); return /^https?:$/.test(u.protocol) ? u.href : ''; } catch { return ''; } };
-  track.innerHTML = items.map((x, i) => `<button type="button" class="promo-mini-item ${i === 0 ? 'aktif' : ''} ${x._kosong ? 'kosong' : ''}" data-promo-mini="${i}">${x.gambar ? `<img src="${aman(x.gambar)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}<span class="promo-mini-copy"><b>${aman(x.judul)}</b><small>${aman(x.ringkas || '')}</small></span><i aria-hidden="true">Buka &rarr;</i></button>`).join('');
+  track.innerHTML = items.map((x, i) => `<button type="button" class="promo-mini-item ${i < jumlahPerHalaman ? 'aktif' : ''} ${x._kosong ? 'kosong' : ''}" data-promo-mini="${i}">${x.gambar ? `<img src="${aman(x.gambar)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}<span class="promo-mini-copy"><b>${aman(x.judul)}</b><small>${aman(x.ringkas || '')}</small></span><i aria-hidden="true">Buka &rarr;</i></button>`).join('');
   const slides = [...track.querySelectorAll('.promo-mini-item')];
   const tampil = n => {
-    slides[idx]?.classList.remove('aktif');
-    idx = (n + items.length) % items.length;
-    slides[idx]?.classList.add('aktif');
+    slides.forEach(x => x.classList.remove('aktif'));
+    halaman = (n + jumlahHalaman) % jumlahHalaman;
+    const awal = halaman * jumlahPerHalaman;
+    slides.slice(awal, awal + jumlahPerHalaman).forEach(x => x.classList.add('aktif'));
   };
   const buka = n => {
     const x = items[n]; if (!x) return;
@@ -710,7 +713,7 @@ function renderPromoMini(list = PROMO_MINI_BAWAAN) {
   ['mouseenter', 'focusin', 'touchstart'].forEach(ev => box.addEventListener(ev, () => { jeda = true; }, { passive: true }));
   ['mouseleave', 'focusout', 'touchend'].forEach(ev => box.addEventListener(ev, () => { jeda = false; }, { passive: true }));
   if (promoMiniTimer) clearInterval(promoMiniTimer);
-  if (items.length > 1) promoMiniTimer = setInterval(() => { if (!jeda && !document.hidden) tampil(idx + 1); }, 5000);
+  if (jumlahHalaman > 1) promoMiniTimer = setInterval(() => { if (!jeda && !document.hidden) tampil(halaman + 1); }, 5000);
 }
 
 let galeriTimer = null;
