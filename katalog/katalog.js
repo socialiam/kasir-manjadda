@@ -23,9 +23,37 @@ function pesanUmum() {
 }
 
 function fotoProduk(b) {
-  const src = String(b.gambar || '');
-  if (!/^https?:\/\//i.test(src) && !/^data:image\//i.test(src)) return { html: ikonBarang(b), kelas: 'tanpa-foto' };
-  return { html: `<img src="${aman(src)}" alt="" loading="lazy" decoding="async">`, kelas: 'dengan-foto' };
+  const galeri = (Array.isArray(b.gambarGaleri) ? b.gambarGaleri : [])
+    .filter(x => /^(https?:\/\/|data:image\/)/i.test(String(x || ''))).slice(0, 4);
+  const lama = String(b.gambar || '');
+  if (!galeri.length && /^(https?:\/\/|data:image\/)/i.test(lama)) galeri.push(lama);
+  let src = galeri[0] || '';
+  const yt = idYoutube(b.video);
+  if (!src && yt) src = `https://i.ytimg.com/vi/${yt}/hqdefault.jpg`;
+  if (!src) return { html: ikonBarang(b), kelas: `tanpa-foto${b.video ? ' ada-video' : ''}`, jumlah: galeri.length, video: !!b.video };
+  return { html: `<img src="${aman(src)}" alt="" loading="lazy" decoding="async">`, kelas: `dengan-foto${b.video ? ' ada-video' : ''}`, jumlah: galeri.length, video: !!b.video };
+}
+
+function idYoutube(url) {
+  const cocok = String(url || '').match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?v=|shorts\/|embed\/))([A-Za-z0-9_-]{11})/i);
+  return cocok ? cocok[1] : '';
+}
+
+function mediaProduk(b) {
+  const foto = (Array.isArray(b.gambarGaleri) ? b.gambarGaleri : [])
+    .filter(x => /^(https?:\/\/|data:image\/)/i.test(String(x || ''))).slice(0, 4)
+    .map((src, i) => ({ jenis: 'foto', src: String(src), label: `Foto ${i + 1}` }));
+  if (!foto.length && /^(https?:\/\/|data:image\/)/i.test(String(b.gambar || ''))) foto.push({ jenis: 'foto', src: String(b.gambar), label: 'Foto 1' });
+  if (/^(https:\/\/|data:video\/)/i.test(String(b.video || ''))) foto.push({ jenis: 'video', src: String(b.video), label: 'Video' });
+  return foto;
+}
+
+function isiMediaDetail(media, b) {
+  if (!media) return ikonBarang(b);
+  if (media.jenis === 'foto') return `<img src="${aman(media.src)}" alt="${aman(b.nama)}" loading="eager" decoding="async">`;
+  const yt = idYoutube(media.src);
+  if (yt) return `<iframe src="https://www.youtube-nocookie.com/embed/${yt}?start=0&end=15&rel=0" title="Video ${aman(b.nama)}" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+  return `<video src="${aman(media.src)}" controls playsinline preload="metadata" aria-label="Video ${aman(b.nama)}"></video>`;
 }
 
 function ikonKategoriSvg(k) {
@@ -176,7 +204,9 @@ function bukaDetail(id) {
   const b = data.barang.find(x => x.id === id); if (!b) return;
   let qty = dipilih.get(id)?.jumlah || 1;
   const h = infoHargaProduk(b);
-  $('#detail-isi').innerHTML = `<div class="detail-gambar">${fotoProduk(b).html}</div>
+  const media = mediaProduk(b);
+  $('#detail-isi').innerHTML = `<div id="detail-media-utama" class="detail-gambar">${media.length ? isiMediaDetail(media[0], b) : fotoProduk(b).html}</div>
+    ${media.length > 1 ? `<div class="detail-media-pilih">${media.map((m, i) => `<button type="button" data-media-detail="${i}" class="${i === 0 ? 'aktif' : ''}">${m.jenis === 'video' ? '&#9654; Video' : aman(m.label)}</button>`).join('')}</div>` : ''}
     <span class="eyebrow">${aman(kategoriBarang(b))}</span><h2>${aman(b.nama)}</h2>
     ${h.adaHarga ? `<div class="detail-harga-box"><b>${aman(h.teks)}</b><small>Harga grosir / partai besar dapat dinegosiasikan via WhatsApp.</small></div>` : ''}
     <div class="detail-meta">${b.statusKetersediaan ? `<span>${b.statusKetersediaan === 'tersedia' ? 'Tersedia, perlu konfirmasi' : b.statusKetersediaan === 'terbatas' ? 'Stok terbatas' : b.statusKetersediaan === 'habis' ? 'Sedang habis' : 'Perlu konfirmasi'}</span>` : ''}${b.merek ? `<span>${aman(b.merek)}</span>` : ''}${b.tipe ? `<span>${aman(b.tipe)}</span>` : ''}</div>
@@ -194,11 +224,23 @@ function bukaDetail(id) {
       <a class="tombol-wa" style="margin:0" href="${aman(tautanWa(`Assalamu'alaikum Pak Kamal. Saya ingin menanyakan ${b.nama} (${qty} ${b.satuan || 'pcs'}). Apakah tersedia dan berapa harga terbaiknya?`))}">Tanya WA</a>
       <button type="button" class="tombol-salin" data-salin-detail="${aman(b.nama)}">Salin</button>
     </div>`;
+  const videoAwal = $('#detail-media-utama video');
+  if (videoAwal) videoAwal.addEventListener('timeupdate', () => { if (videoAwal.currentTime >= 15) videoAwal.pause(); });
   $('#detail-kurang')?.addEventListener('click', () => {
     if (qty > 1) { qty -= 1; $('#detail-qty').textContent = qty; }
   });
   $('#detail-tambah')?.addEventListener('click', () => {
     qty += 1; $('#detail-qty').textContent = qty;
+  });
+  $('#detail-isi')?.querySelector('.detail-media-pilih')?.addEventListener('click', e => {
+    const tombol = e.target.closest('[data-media-detail]');
+    if (!tombol) return;
+    const dipilihMedia = media[Number(tombol.dataset.mediaDetail)];
+    if (!dipilihMedia) return;
+    $('#detail-media-utama').innerHTML = isiMediaDetail(dipilihMedia, b);
+    document.querySelectorAll('#detail-isi [data-media-detail]').forEach(x => x.classList.toggle('aktif', x === tombol));
+    const video = $('#detail-media-utama video');
+    if (video) video.addEventListener('timeupdate', () => { if (video.currentTime >= 15) video.pause(); });
   });
   $('#detail-masuk-daftar')?.addEventListener('click', () => {
     dipilih.set(b.id, { barang: b, jumlah: qty });

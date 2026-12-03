@@ -182,7 +182,7 @@ const KUNCI_SIMPAN = 'kasirToko.v1';
    benar-benar yang terbaru: angkanya terlihat di layar Pengaturan paling bawah.
    Kalau angka di layar tidak sama dengan yang disebutkan, berarti browser masih
    memakai simpanan lama dan perlu dimuat ulang dengan Ctrl+Shift+R. */
-const VERSI_APLIKASI = '3 Desember 2026 - pembaruan 53 (posisi ikon instal)';
+const VERSI_APLIKASI = '3 Desember 2026 - pembaruan 54 (galeri dan video produk)';
 
 /** Isi awal saat aplikasi pertama kali dibuka. Semua bisa diubah dari dalam aplikasi. */
 function dataAwal() {
@@ -341,6 +341,10 @@ function lengkapi(data) {
     b.supplier ??= '';               // dari mana harga modal yang berlaku sekarang
     b.riwayatModal ??= [];           // { tanggal, supplier, harga, asal }
     b.gambar ??= '';   // kosong berarti ikon ditebak dari nama barang
+    b.gambarKatalog = (Array.isArray(b.gambarKatalog) ? b.gambarKatalog : [])
+      .filter(x => /^(data:image\/|https?:\/\/)/i.test(String(x || ''))).slice(0, 4);
+    b.videoKatalog = /^(data:video\/|https?:\/\/)/i.test(String(b.videoKatalog || ''))
+      ? String(b.videoKatalog) : '';
     // Harga borongan dibuang pada pembaruan 27. Sisa bidangnya di data lama
     // dibersihkan supaya cadangan tidak membawa yang tidak dipakai lagi.
     delete b.grosirJumlah; delete b.grosirSatuan; delete b.grosirHarga;
@@ -3441,6 +3445,61 @@ async function ubahHasilKatalog(tayang) {
 }
 
 let gambarKatalogSementara = '';
+let galeriKatalogSementara = [];
+let videoKatalogSementara = '';
+
+function fotoKatalogBarang(b) {
+  const galeri = (Array.isArray(b?.gambarKatalog) ? b.gambarKatalog : [])
+    .filter(x => /^(data:image\/|https?:\/\/)/i.test(String(x || ''))).slice(0, 4);
+  if (!galeri.length && /^(data:image\/|https?:\/\/)/i.test(String(b?.gambar || ''))) galeri.push(b.gambar);
+  return galeri;
+}
+
+function renderMediaKatalogAdmin(b) {
+  const kotak = $('#ka-daftar-media');
+  if (kotak) {
+    kotak.innerHTML = galeriKatalogSementara.length
+      ? galeriKatalogSementara.map((src, i) => `<div class="ka-media-item"><img src="${aman(src)}" alt="Foto ${i + 1}"><button type="button" data-hapus-foto-katalog="${i}" aria-label="Hapus foto ${i + 1}">&times;</button><small>${i === 0 ? 'Sampul' : `Foto ${i + 1}`}</small></div>`).join('')
+      : '<span class="lemah kecil">Belum ada foto. Jika kosong, katalog memakai ikon barang.</span>';
+  }
+  const videoInfo = $('#ka-video-info');
+  if (videoInfo) videoInfo.innerHTML = videoKatalogSementara
+    ? `<span class="lencana lencana-baik">Video siap</span> <button id="ka-hapus-video" type="button" class="tombol tombol-netral kecil">Hapus video</button>`
+    : '<span class="lemah kecil">Belum ada video.</span>';
+  gambarKatalogSementara = galeriKatalogSementara[0] || '';
+  const utama = galeriKatalogSementara[0];
+  if ($('#ka-pratinjau-foto')) $('#ka-pratinjau-foto').innerHTML = utama
+    ? `<img src="${aman(utama)}" alt="" style="width:52px;height:52px;object-fit:cover;border-radius:10px">`
+    : ikonBarang(b);
+  renderPratinjauKartuKatalog(b);
+}
+
+function bacaVideoKatalog(file) {
+  return new Promise((resolve, reject) => {
+    if (!/^video\/(mp4|webm)$/i.test(file?.type || '')) return reject(new Error('Gunakan video MP4 atau WebM.'));
+    if (file.size > 1.5 * 1024 * 1024) return reject(new Error('Video maksimal 1,5 MB agar kasir dan sinkronisasi tetap ringan.'));
+    const url = URL.createObjectURL(file);
+    const video = document.createElement('video');
+    video.preload = 'metadata';
+    video.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Video tidak dapat dibaca.')); };
+    video.onloadedmetadata = () => {
+      const durasi = Number(video.duration) || 0;
+      URL.revokeObjectURL(url);
+      if (!durasi || durasi > 15.05) { reject(new Error('Durasi video maksimal 15 detik.')); return; }
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('Gagal membaca video.'));
+      reader.onload = () => resolve(String(reader.result || ''));
+      reader.readAsDataURL(file);
+    };
+    video.src = url;
+  });
+}
+
+function tautanVideoKatalogValid(nilai) {
+  const url = String(nilai || '').trim();
+  return !url || /^https:\/\/(?:www\.)?(?:youtube\.com\/(?:watch\?v=|shorts\/)|youtu\.be\/)[A-Za-z0-9_-]{11}(?:[?&].*)?$/i.test(url)
+    || /^https:\/\/[^?#]+\.(?:mp4|webm)(?:[?#].*)?$/i.test(url);
+}
 
 function kompresFotoKatalog(file, maxSisi = 420, kualitas = 0.74) {
   return new Promise((resolve, reject) => {
@@ -3479,8 +3538,9 @@ function renderPratinjauKartuKatalog(b) {
   const teksHarga = (modeHarga !== 'tanya' && angkaHarga > 0)
     ? `${modeHarga === 'mulai' ? 'Mulai ' : ''}${rupiah(angkaHarga)}`
     : 'Tanyakan harga';
-  const imgHtml = gambarKatalogSementara && (/^data:image\//i.test(gambarKatalogSementara) || /^https?:\/\//i.test(gambarKatalogSementara))
-    ? `<img src="${aman(gambarKatalogSementara)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:10px">`
+  const sampul = galeriKatalogSementara[0] || gambarKatalogSementara;
+  const imgHtml = sampul && (/^data:image\//i.test(sampul) || /^https?:\/\//i.test(sampul))
+    ? `<img src="${aman(sampul)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:10px">`
     : ikonBarang(b);
   box.innerHTML = `<div class="ka-preview-card">
     <div class="ka-preview-thumb">${imgHtml}${unggulan ? '<span class="ka-preview-star">★ Unggulan</span>' : ''}</div>
@@ -3491,7 +3551,9 @@ function renderPratinjauKartuKatalog(b) {
 function formTampilanKatalog(id) {
   const b = cariBarang(id);
   if (!b) return;
-  gambarKatalogSementara = b.gambar || '';
+  galeriKatalogSementara = fotoKatalogBarang(b);
+  gambarKatalogSementara = galeriKatalogSementara[0] || '';
+  videoKatalogSementara = /^(data:video\/|https?:\/\/)/i.test(String(b.videoKatalog || '')) ? b.videoKatalog : '';
   const modeAwal = ['tanya', 'pasti', 'mulai'].includes(b.hargaPublikMode) ? b.hargaPublikMode : 'tanya';
   const hargaInternal = Math.max(0, Number(b.hargaJual) || 0);
   const pakaiInternalAwal = !(Number(b.hargaPublik) > 0);
@@ -3506,11 +3568,17 @@ function formTampilanKatalog(id) {
         <label class="cek-publik" style="margin:0"><input id="ka-unggulan" type="checkbox" ${b.unggulan ? 'checked' : ''}> ★ Tandai barang unggulan (paling atas)</label>
       </div>
       <div class="form-grid">
-        <label class="lebar-penuh">Foto produk untuk katalog <span class="lemah kecil">(opsional, otomatis diperkecil agar hemat ruang)</span>
+        <label class="lebar-penuh">Galeri foto produk <span class="lemah kecil">(maksimal 4 foto, foto pertama menjadi sampul)</span>
           <div class="baris-alat" style="margin-top:4px">
-            <input id="ka-gambar-file" class="input" type="file" accept="image/*">
-            <button id="ka-hapus-gambar" type="button" class="tombol tombol-netral kecil">Hapus Foto</button>
+            <input id="ka-gambar-file" class="input" type="file" accept="image/*" multiple>
+            <button id="ka-hapus-gambar" type="button" class="tombol tombol-netral kecil">Hapus Semua Foto</button>
           </div>
+          <div id="ka-daftar-media" class="ka-media-grid"></div>
+        </label>
+        <label class="lebar-penuh">Video produk <span class="lemah kecil">(opsional, 1 video, maksimal 15 detik dan 1,5 MB)</span>
+          <input id="ka-video-file" class="input" type="file" accept="video/mp4,video/webm" style="margin-top:4px">
+          <input id="ka-video-url" class="input" type="url" value="${aman(/^https?:\/\//i.test(videoKatalogSementara) ? videoKatalogSementara : '')}" placeholder="Atau tempel tautan YouTube / video HTTPS" style="margin-top:6px">
+          <div id="ka-video-info" class="ka-video-info"></div>
         </label>
         <label class="lebar-penuh">Nama untuk pembeli <span class="lemah kecil">(kosong = nama internal)</span>
           <input id="ka-nama" class="input" value="${aman(b.namaPublik || '')}"></label>
@@ -3543,6 +3611,7 @@ function formTampilanKatalog(id) {
       { label: 'Simpan Tampilan', kelas: 'tombol-utama', saatKlik: () => simpanTampilanKatalog(id) }
     ]
   });
+  renderMediaKatalogAdmin(b);
   const sinkronHargaInput = () => {
     const mode = $('#ka-mode')?.value || 'tanya';
     const kotak = $('#ka-kotak-harga');
@@ -3563,22 +3632,58 @@ function formTampilanKatalog(id) {
   $('#ka-ikut-internal')?.addEventListener('change', sinkronHargaInput);
   $('#ka-harga')?.addEventListener('input', () => renderPratinjauKartuKatalog(b));
   $('#ka-gambar-file')?.addEventListener('change', async e => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+    const files = [...(e.target.files || [])];
+    if (!files.length) return;
     try {
-      gambarKatalogSementara = await kompresFotoKatalog(file);
-      $('#ka-pratinjau-foto').innerHTML = `<img src="${aman(gambarKatalogSementara)}" alt="" style="width:52px;height:52px;object-fit:cover;border-radius:10px">`;
-      renderPratinjauKartuKatalog(b);
-      pesan('Foto siap disimpan untuk katalog.', 'sukses');
+      const ruang = Math.max(0, 4 - galeriKatalogSementara.length);
+      if (!ruang) throw new Error('Galeri sudah berisi 4 foto. Hapus salah satu untuk mengganti.');
+      const terpilih = files.slice(0, ruang);
+      const baru = [];
+      for (const file of terpilih) baru.push(await kompresFotoKatalog(file, 720, 0.78));
+      galeriKatalogSementara.push(...baru);
+      renderMediaKatalogAdmin(b);
+      pesan(`${baru.length} foto siap disimpan.`, 'sukses');
     } catch (err) {
       pesan(err.message || 'Gagal memproses foto.', 'peringatan');
     }
+    e.target.value = '';
+  });
+  $('#ka-daftar-media')?.addEventListener('click', e => {
+    const tombol = e.target.closest('[data-hapus-foto-katalog]');
+    if (!tombol) return;
+    galeriKatalogSementara.splice(Number(tombol.dataset.hapusFotoKatalog), 1);
+    renderMediaKatalogAdmin(b);
   });
   $('#ka-hapus-gambar')?.addEventListener('click', () => {
+    galeriKatalogSementara = [];
     gambarKatalogSementara = '';
     if ($('#ka-gambar-file')) $('#ka-gambar-file').value = '';
-    $('#ka-pratinjau-foto').innerHTML = ikonBarang(b);
-    renderPratinjauKartuKatalog(b);
+    renderMediaKatalogAdmin(b);
+  });
+  $('#ka-video-file')?.addEventListener('change', async e => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      videoKatalogSementara = await bacaVideoKatalog(file);
+      if ($('#ka-video-url')) $('#ka-video-url').value = '';
+      renderMediaKatalogAdmin(b);
+      pesan('Video 15 detik atau kurang siap disimpan.', 'sukses');
+    } catch (err) {
+      e.target.value = '';
+      pesan(err.message || 'Gagal memproses video.', 'peringatan');
+    }
+  });
+  $('#ka-video-url')?.addEventListener('input', e => {
+    const url = e.target.value.trim();
+    if (!url || tautanVideoKatalogValid(url)) videoKatalogSementara = url;
+    renderMediaKatalogAdmin(b);
+  });
+  $('#ka-video-info')?.addEventListener('click', e => {
+    if (!e.target.closest('#ka-hapus-video')) return;
+    videoKatalogSementara = '';
+    if ($('#ka-video-file')) $('#ka-video-file').value = '';
+    if ($('#ka-video-url')) $('#ka-video-url').value = '';
+    renderMediaKatalogAdmin(b);
   });
 }
 
@@ -3597,12 +3702,20 @@ function simpanTampilanKatalog(id) {
   b.unggulan = !!$('#ka-unggulan')?.checked;
   b.namaPublik = $('#ka-nama').value.trim();
   b.deskripsiPublik = $('#ka-deskripsi').value.trim();
-  b.gambar = gambarKatalogSementara || '';
+  const videoUrl = ($('#ka-video-url')?.value || '').trim();
+  if (videoUrl && !tautanVideoKatalogValid(videoUrl)) {
+    pesan('Gunakan tautan YouTube atau tautan langsung video MP4/WebM yang aman (https).', 'peringatan');
+    return;
+  }
+  if (videoUrl) videoKatalogSementara = videoUrl;
+  b.gambarKatalog = galeriKatalogSementara.slice(0, 4);
+  b.gambar = b.gambarKatalog[0] || '';
+  b.videoKatalog = videoKatalogSementara || '';
   b.hargaPublikMode = modeHarga;
   b.hargaPublik = modeHarga === 'tanya' ? 0 : hargaCustom;
   b.katalogStokMode = ['otomatis', 'tersedia', 'konfirmasi', 'sembunyikan'].includes($('#ka-stok-mode').value)
     ? $('#ka-stok-mode').value : 'otomatis';
-  tandaiUbah(b, 'publik', 'unggulan', 'namaPublik', 'deskripsiPublik', 'gambar', 'hargaPublikMode', 'hargaPublik', 'katalogStokMode');
+  tandaiUbah(b, 'publik', 'unggulan', 'namaPublik', 'deskripsiPublik', 'gambar', 'gambarKatalog', 'videoKatalog', 'hargaPublikMode', 'hargaPublik', 'katalogStokMode');
   catat('barang', `Mengatur tampilan katalog ${namaLengkap(b)}`);
   simpanData();
   tutupModal();

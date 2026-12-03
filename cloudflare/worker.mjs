@@ -153,6 +153,19 @@ async function publicCatalog(env, request = null, url = null) {
       tipe: String(b.tipe || ''),
       satuan: String(b.satuan || 'pcs'),
       gambar: String(b.gambar || ''),
+      gambarGaleri: (() => {
+        const sumber = Array.isArray(b.gambarKatalog) ? b.gambarKatalog : [];
+        const aman = sumber.filter(x => /^(data:image\/|https:\/\/)/i.test(String(x || ''))).slice(0, 4).map(String);
+        if (!aman.length && /^(data:image\/|https:\/\/)/i.test(String(b.gambar || ''))) aman.push(String(b.gambar));
+        return aman;
+      })(),
+      video: (() => {
+        const nilai = String(b.videoKatalog || '');
+        if (/^https:\/\/(?:www\.)?(?:youtube\.com\/(?:watch\?v=|shorts\/)|youtu\.be\/)[A-Za-z0-9_-]{11}/i.test(nilai) && nilai.length <= 2048) return nilai;
+        if (/^https:\/\/[^?#]+\.(?:mp4|webm)(?:[?#].*)?$/i.test(nilai) && nilai.length <= 2048) return nilai;
+        if (/^data:video\/(mp4|webm);base64,/i.test(nilai) && nilai.length <= 2.1 * 1024 * 1024) return nilai;
+        return '';
+      })(),
       statusKetersediaan: (() => {
         const mode = ['otomatis', 'tersedia', 'konfirmasi', 'sembunyikan'].includes(b.katalogStokMode) ? b.katalogStokMode : 'otomatis';
         if (mode === 'sembunyikan') return '';

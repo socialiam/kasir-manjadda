@@ -506,3 +506,8 @@ a.ticker-item:hover{color:var(--biru);text-decoration:underline}
 .ticker-tag.toko{background:#ecfdf5;color:#047857;border-color:#a7f3d0}
 .ticker-sep{color:#cbd5e1;font-size:11px;user-select:none}
 @media(max-width:650px){.berita-ticker{margin:6px 0 2px;padding:5px 8px}.ticker-item{font-size:11.5px}}
+.detail-gambar iframe,.detail-gambar video{width:100%;height:100%;border:0;border-radius:12px;background:#0f172a;object-fit:contain}
+.detail-media-pilih{display:flex;gap:7px;overflow-x:auto;margin:-9px 0 14px;padding:4px 1px;scrollbar-width:thin}
+.detail-media-pilih button{flex:0 0 auto;border:1px solid var(--garis);background:#fff;color:var(--lemah);padding:6px 10px;border-radius:999px;font:inherit;font-size:11px;font-weight:750;cursor:pointer}
+.detail-media-pilih button.aktif{border-color:var(--biru);background:var(--biru-muda);color:var(--biru-gelap)}
+.gambar.ada-video::after{content:'\25B6  Video';position:absolute;right:8px;bottom:8px;padding:4px 8px;border-radius:999px;background:rgba(15,23,42,.82);color:#fff;font-size:9px;font-weight:850;letter-spacing:.02em;box-shadow:0 2px 8px rgba(0,0,0,.18)}

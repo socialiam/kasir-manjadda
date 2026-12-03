@@ -62,6 +62,16 @@ test('PWA menyediakan akses instal yang terlihat sejak halaman depan', () => {
   assert.ok(manifest.icons.some(ikon => ikon.sizes === '512x512'));
 });
 
+test('media katalog membatasi empat foto dan satu video singkat', () => {
+  const app = readFileSync(new URL('../app.js', import.meta.url), 'utf8');
+  const katalog = readFileSync(new URL('../katalog/katalog.js', import.meta.url), 'utf8');
+  assert.match(app, /gambarKatalog.*slice\(0, 4\)/s);
+  assert.match(app, /Durasi video maksimal 15 detik/);
+  assert.match(app, /Video maksimal 1,5 MB/);
+  assert.match(katalog, /youtube-nocookie\.com\/embed/);
+  assert.match(katalog, /video\.currentTime >= 15/);
+});
+
 test('alur inti tetap sama: pasang, masuk, ambil, dan simpan', async () => {
   const toko = memoryStore();
   const layanan = { toko, lingkungan: env };
@@ -147,7 +157,9 @@ test('katalog publik hanya mengirim bidang aman dan barang yang dipilih', async 
     petugas: [{ id: 'p1', nama: 'Pemilik', pin: 'rahasia-pin' }],
     barang: [
       { id: 'b1', nama: 'Baskom', publik: true, stokDiperiksa: true, stok: 3,
-        hargaBeli: 5000, hargaJual: 9000, supplier: 'Pemasok Rahasia', gambar: 'baskom' },
+        hargaBeli: 5000, hargaJual: 9000, supplier: 'Pemasok Rahasia', gambar: 'baskom',
+        gambarKatalog: ['https://contoh.test/a.jpg', 'javascript:alert(1)'],
+        videoKatalog: 'https://www.youtube.com/watch?v=contoh12345' },
       { id: 'b2', nama: 'Barang Internal', publik: false, stok: 7, hargaBeli: 10 }
     ], transaksi: [{ id: 'trx-rahasia' }]
   };
@@ -163,6 +175,8 @@ test('katalog publik hanya mengirim bidang aman dan barang yang dipilih', async 
   assert.equal(katalog.barang.length, 1);
   assert.equal(katalog.barang[0].nama, 'Baskom');
   assert.equal(katalog.barang[0].tersedia, true);
+  assert.deepEqual(katalog.barang[0].gambarGaleri, ['https://contoh.test/a.jpg']);
+  assert.equal(katalog.barang[0].video, 'https://www.youtube.com/watch?v=contoh12345');
   assert.equal(katalog.toko.facebook, 'https://facebook.com/tokopecahbelahkubu/');
   assert.equal(katalog.toko.jamBuka, 'Setiap hari, 08.00–21.00');
   const teks = JSON.stringify(katalog);

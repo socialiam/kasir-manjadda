@@ -378,3 +378,10 @@
   .baris-pelanggan-katalog { grid-template-columns: 1fr; }
   .pelanggan-aksi { justify-content: flex-start; }
 }
+.ka-media-grid { display:grid; grid-template-columns:repeat(4,minmax(64px,1fr)); gap:8px; margin-top:8px; }
+.ka-media-item { position:relative; min-width:0; padding:5px; border:1px solid var(--garis); border-radius:10px; background:var(--kartu); }
+.ka-media-item img { display:block; width:100%; aspect-ratio:1; object-fit:cover; border-radius:7px; }
+.ka-media-item button { position:absolute; top:0; right:0; width:24px; height:24px; padding:0; border:0; border-radius:50%; background:#b42318; color:#fff; font-size:17px; cursor:pointer; }
+.ka-media-item small { display:block; margin-top:3px; text-align:center; color:var(--lemah); font-size:10px; }
+.ka-video-info { min-height:32px; display:flex; align-items:center; gap:8px; margin-top:6px; }
+@media (max-width:650px) { .ka-media-grid { grid-template-columns:repeat(2,minmax(72px,1fr)); } }
