@@ -12,11 +12,14 @@ const BANNER_LAYANAN_BAWAAN = [
   { id: 'bnr-5', judul: 'Pesan lewat WhatsApp dan ambil di Pasar Pelita Kubu', gambar: 'aset-toko/banner-ambil-toko.svg', aksi: 'lokasi' }
 ];
 const PROMO_MINI_BAWAAN = [
-  { id: 'promo-dehayuk', judul: 'Dehayuk — 18 Game Nusantara', ringkas: 'Mainkan congklak, catur, ludo, dan puzzle langsung di browser.', deskripsi: 'Dehayuk menghadirkan koleksi game kasual bertema Nusantara yang dapat dimainkan langsung melalui browser.', gambar: 'aset-toko/dehayuk-utama.webp', url: 'https://dehayuk.online/#semua', aktif: true }
+  { id: 'promo-dehayuk', judul: 'Dehayuk — 18 Game Nusantara', ringkas: 'Mainkan congklak, catur, ludo, dan puzzle langsung di browser.', deskripsi: 'Dehayuk menghadirkan koleksi game kasual bertema Nusantara yang dapat dimainkan langsung melalui browser.', gambar: 'aset-toko/dehayuk-utama.webp', url: 'https://dehayuk.online/#semua', aktif: true },
+  { id: 'promo-m-nur', judul: 'Toko Pecah Belah M. Nur', ringkas: 'Jl. Sudirman, Duri', deskripsi: 'Toko Pecah Belah M. Nur menyediakan berbagai kebutuhan pecah belah di Jl. Sudirman, Duri.', gambar: 'aset-toko/pecah-belah-m-nur.webp', url: '', aktif: true }
 ];
 
 function promoDenganAsetTerbaru(list) {
-  return list.map(x => x?.id === 'promo-dehayuk' ? { ...x, gambar: 'aset-toko/dehayuk-utama.webp' } : x);
+  const hasil = list.map(x => x?.id === 'promo-dehayuk' ? { ...x, gambar: 'aset-toko/dehayuk-utama.webp' } : x);
+  PROMO_MINI_BAWAAN.forEach(x => { if (!hasil.some(y => y?.id === x.id)) hasil.push({ ...x }); });
+  return hasil;
 }
 
 function nomorWa(nilai) {

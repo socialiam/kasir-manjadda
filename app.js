@@ -3973,7 +3973,8 @@ const KOLEKSI_BAWAAN = {
     { id: 'bnr-5', judul: 'Pesan lewat WhatsApp dan ambil di Pasar Pelita Kubu', gambar: 'aset-toko/banner-ambil-toko.svg', aktif: true }
   ],
   promo: [
-    { id: 'promo-dehayuk', judul: 'Dehayuk — 18 Game Nusantara', ringkas: 'Mainkan congklak, catur, ludo, dan puzzle langsung di browser.', deskripsi: 'Koleksi game kasual bertema Nusantara yang dapat dimainkan langsung melalui browser.', gambar: 'aset-toko/dehayuk-utama.webp', url: 'https://dehayuk.online/#semua', aktif: true }
+    { id: 'promo-dehayuk', judul: 'Dehayuk — 18 Game Nusantara', ringkas: 'Mainkan congklak, catur, ludo, dan puzzle langsung di browser.', deskripsi: 'Koleksi game kasual bertema Nusantara yang dapat dimainkan langsung melalui browser.', gambar: 'aset-toko/dehayuk-utama.webp', url: 'https://dehayuk.online/#semua', aktif: true },
+    { id: 'promo-m-nur', judul: 'Toko Pecah Belah M. Nur', ringkas: 'Jl. Sudirman, Duri', deskripsi: 'Toko Pecah Belah M. Nur menyediakan berbagai kebutuhan pecah belah di Jl. Sudirman, Duri.', gambar: 'aset-toko/pecah-belah-m-nur.webp', url: '', aktif: true }
   ],
   galeri: [
     { id: 'kol-1', judul: 'Lemari Plastik 4 Susun Anyaman Rotan', kategori: 'Perabot & Lemari', keterangan: 'Lemari susun 4 pintu bermotif anyaman rotan, kokoh, anti rayap, dan mudah dibersihkan.', gambar: 'aset-toko/lemari-rotan-4susun.jpg', aktif: true },
@@ -4042,6 +4043,9 @@ function gambarKoleksiAdmin() {
     ...x,
     gambar: x?.id === 'promo-dehayuk' ? 'aset-toko/dehayuk-utama.webp' : x.gambar
   }));
+  KOLEKSI_BAWAAN.promo.forEach(x => {
+    if (!promoAdminSementara.some(y => y.id === x.id)) promoAdminSementara.push({ ...x });
+  });
   renderBarisKoleksiAdmin('banner');
   renderBarisKoleksiAdmin('galeri');
   renderBarisKoleksiAdmin('promo');

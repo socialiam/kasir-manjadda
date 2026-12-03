@@ -482,6 +482,8 @@ test('carousel katalog memiliki layanan tambahan dan promosi mini yang dapat dib
   assert.match(js, /renderPromoMini\(\)/);
   assert.match(js, /dehayuk\.online\/#semua/);
   assert.match(js, /aset-toko\/dehayuk-utama\.webp/);
+  assert.match(js, /Toko Pecah Belah M\. Nur/);
+  assert.match(js, /aset-toko\/pecah-belah-m-nur\.webp/);
   assert.match(js, /5000/);
   assert.match(js, /const jumlahPerHalaman = 2/);
   assert.match(css, /grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
