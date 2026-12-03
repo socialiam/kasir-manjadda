@@ -70,6 +70,8 @@ function ikonKategoriSvg(k) {
 function gambarKategori() {
   const semua = [...new Set(data.barang.map(kategoriBarang))].sort((a, b) => a.localeCompare(b, 'id'));
   $('#kategori').innerHTML = ['Semua', ...semua].map(k => `<button class="kat-bulat ${k === kategoriAktif ? 'aktif' : ''}" data-kategori="${aman(k)}"><span class="kat-lingkar">${ikonKategoriSvg(k)}</span><span>${aman(k)}</span></button>`).join('');
+  const pilihMobile = $('#kategori-mobile');
+  if (pilihMobile) pilihMobile.innerHTML = ['Semua', ...semua].map(k => `<option value="${aman(k)}" ${k === kategoriAktif ? 'selected' : ''}>${k === 'Semua' ? 'Semua kategori' : aman(k)}</option>`).join('');
 }
 
 let statusFilter = 'semua';
@@ -378,6 +380,7 @@ $('#cari').addEventListener('input', () => {
   cariTimer = setTimeout(() => { halamanKatalog = 1; gambarBarang(); }, 150);
 });
 $('#kategori').addEventListener('click', e => { const b = e.target.closest('[data-kategori]'); if (!b) return; kategoriAktif = b.dataset.kategori; halamanKatalog = 1; gambarKategori(); gambarBarang(); });
+$('#kategori-mobile')?.addEventListener('change', e => { kategoriAktif = e.target.value; halamanKatalog = 1; gambarKategori(); gambarBarang(); });
 $('#filter-status')?.addEventListener('change', e => { statusFilter = e.target.value; halamanKatalog = 1; gambarBarang(); });
 $('#per-halaman-katalog')?.addEventListener('change', e => { perHalamanKatalog = Number(e.target.value); halamanKatalog = 1; gambarBarang(); });
 (() => {
