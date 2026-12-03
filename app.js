@@ -3972,6 +3972,9 @@ const KOLEKSI_BAWAAN = {
     { id: 'bnr-4', judul: 'Grosir dan partai untuk warung, usaha, dan hajatan', gambar: 'aset-toko/banner-grosir-partai.svg', aktif: true },
     { id: 'bnr-5', judul: 'Pesan lewat WhatsApp dan ambil di Pasar Pelita Kubu', gambar: 'aset-toko/banner-ambil-toko.svg', aktif: true }
   ],
+  promo: [
+    { id: 'promo-dehayuk', judul: 'Dehayuk — 18 Game Nusantara', ringkas: 'Mainkan congklak, catur, ludo, dan puzzle langsung di browser.', deskripsi: 'Koleksi game kasual bertema Nusantara yang dapat dimainkan langsung melalui browser.', gambar: 'https://dehayuk.online/og-coffee-20261128.png', url: 'https://dehayuk.online/#semua', aktif: true }
+  ],
   galeri: [
     { id: 'kol-1', judul: 'Lemari Plastik 4 Susun Anyaman Rotan', kategori: 'Perabot & Lemari', keterangan: 'Lemari susun 4 pintu bermotif anyaman rotan, kokoh, anti rayap, dan mudah dibersihkan.', gambar: 'aset-toko/lemari-rotan-4susun.jpg', aktif: true },
     { id: 'kol-2', judul: 'Lemari Plastik Karakter Napolly (BCBC-X48)', kategori: 'Perabot & Lemari', keterangan: 'Pilihan lemari karakter berlisensi resmi Napolly (Howl, MGP, Suba, Princess), kuat & mudah dirakit.', gambar: 'aset-toko/lemari-napolly-karakter.jpg', aktif: true },
@@ -3991,6 +3994,7 @@ const KOLEKSI_BAWAAN = {
 
 let bannerAdminSementara = [];
 let galeriAdminSementara = [];
+let promoAdminSementara = [];
 
 function srcPratinjauKoleksi(g) {
   if (!g) return '';
@@ -3999,8 +4003,8 @@ function srcPratinjauKoleksi(g) {
 }
 
 function renderBarisKoleksiAdmin(jenis) {
-  const wadah = $(jenis === 'banner' ? '#daftar-banner-admin' : '#daftar-galeri-admin');
-  const daftar = jenis === 'banner' ? bannerAdminSementara : galeriAdminSementara;
+  const wadah = $({ banner: '#daftar-banner-admin', galeri: '#daftar-galeri-admin', promo: '#daftar-promo-admin' }[jenis]);
+  const daftar = jenis === 'banner' ? bannerAdminSementara : jenis === 'promo' ? promoAdminSementara : galeriAdminSementara;
   if (!wadah) return;
   if (!daftar.length) {
     wadah.innerHTML = '<p class="lemah kecil" style="margin:4px 0 10px">Daftar kosong.</p>';
@@ -4014,6 +4018,9 @@ function renderBarisKoleksiAdmin(jenis) {
         <input class="input" type="text" data-kol-field="kategori" placeholder="Kategori" value="${aman(item.kategori || '')}">
         <input class="input" type="text" data-kol-field="keterangan" placeholder="Keterangan singkat" value="${aman(item.keterangan || '')}">
       </div>` : ''}
+      ${jenis === 'promo' ? `<input class="input" type="text" data-kol-field="ringkas" placeholder="Kalimat singkat iklan" value="${aman(item.ringkas || '')}">
+        <input class="input" type="text" data-kol-field="deskripsi" placeholder="Keterangan lengkap" value="${aman(item.deskripsi || '')}">
+        <input class="input" type="url" data-kol-field="url" placeholder="https://alamat-tujuan.com" value="${aman(item.url || '')}">` : ''}
       <input class="input" type="file" accept="image/*" data-kol-file>
     </div>
     <div class="koleksi-admin-aksi">
@@ -4031,8 +4038,10 @@ function gambarKoleksiAdmin() {
     bannerAdminSementara.push(...tambahan.map(x => ({ ...x })));
   }
   galeriAdminSementara = (Array.isArray(sumber.galeri) ? sumber.galeri : KOLEKSI_BAWAAN.galeri).map(x => ({ ...x }));
+  promoAdminSementara = (Array.isArray(sumber.promo) ? sumber.promo : KOLEKSI_BAWAAN.promo).map(x => ({ ...x }));
   renderBarisKoleksiAdmin('banner');
   renderBarisKoleksiAdmin('galeri');
+  renderBarisKoleksiAdmin('promo');
 }
 
 function simpanKoleksiToko() {
@@ -4050,24 +4059,33 @@ function simpanKoleksiToko() {
       keterangan: (x.keterangan || '').trim(),
       gambar: x.gambar,
       aktif: x.aktif !== false
+    })),
+    promo: promoAdminSementara.filter(x => (x.judul || '').trim()).map(x => ({
+      id: x.id || idBaru('promo'),
+      judul: (x.judul || '').trim(),
+      ringkas: (x.ringkas || '').trim(),
+      deskripsi: (x.deskripsi || '').trim(),
+      gambar: x.gambar || '',
+      url: /^https?:\/\//i.test((x.url || '').trim()) ? (x.url || '').trim() : '',
+      aktif: x.aktif !== false
     }))
   };
   tandaiMeta();
-  catat('sistem', 'Memperbarui banner & galeri koleksi katalog publik');
+  catat('sistem', 'Memperbarui banner, galeri, dan iklan mini katalog publik');
   simpanData();
   gambarKoleksiAdmin();
-  pesan('Banner & galeri koleksi katalog disimpan.', 'sukses');
+  pesan('Banner, galeri, dan iklan mini katalog disimpan.', 'sukses');
 }
 
 async function resetKoleksiToko() {
-  const ya = await konfirmasi('Kembalikan ke Banner & Koleksi Bawaan?',
-    'Pengaturan banner dan galeri koleksi akan dikembalikan ke daftar bawaan asli toko.', 'Ya, kembalikan');
+  const ya = await konfirmasi('Kembalikan Konten Visual ke Bawaan?',
+    'Banner, galeri, dan iklan mini akan dikembalikan ke daftar bawaan toko.', 'Ya, kembalikan');
   if (!ya) return;
   delete db.toko.koleksi;
   tandaiMeta();
   simpanData();
   gambarKoleksiAdmin();
-  pesan('Banner & galeri koleksi dikembalikan ke bawaan.', 'sukses');
+  pesan('Konten visual katalog dikembalikan ke bawaan.', 'sukses');
 }
 
 let pelangganKatalogCache = [];
@@ -4885,21 +4903,25 @@ function pasangPendengar() {
     galeriAdminSementara.unshift({ id: idBaru('kol'), judul: '', kategori: 'Koleksi Toko', keterangan: '', gambar: 'aset-toko/toko-fisik.jpg', aktif: true });
     renderBarisKoleksiAdmin('galeri');
   });
-  ['#daftar-banner-admin', '#daftar-galeri-admin'].forEach(sel => {
+  $('#btn-tambah-promo')?.addEventListener('click', () => {
+    promoAdminSementara.push({ id: idBaru('promo'), judul: '', ringkas: '', deskripsi: '', gambar: 'https://dehayuk.online/og-coffee-20261128.png', url: '', aktif: true });
+    renderBarisKoleksiAdmin('promo');
+  });
+  ['#daftar-banner-admin', '#daftar-galeri-admin', '#daftar-promo-admin'].forEach(sel => {
     const el = $(sel);
     if (!el) return;
     el.addEventListener('input', e => {
       const b = e.target.closest('[data-kol-idx]');
       const f = e.target.dataset.kolField;
       if (!b || !f || f === 'aktif') return;
-      const arr = b.dataset.kolJenis === 'banner' ? bannerAdminSementara : galeriAdminSementara;
+      const arr = b.dataset.kolJenis === 'banner' ? bannerAdminSementara : b.dataset.kolJenis === 'promo' ? promoAdminSementara : galeriAdminSementara;
       const it = arr[Number(b.dataset.kolIdx)];
       if (it) it[f] = e.target.value;
     });
     el.addEventListener('change', async e => {
       const b = e.target.closest('[data-kol-idx]');
       if (!b) return;
-      const arr = b.dataset.kolJenis === 'banner' ? bannerAdminSementara : galeriAdminSementara;
+      const arr = b.dataset.kolJenis === 'banner' ? bannerAdminSementara : b.dataset.kolJenis === 'promo' ? promoAdminSementara : galeriAdminSementara;
       const idx = Number(b.dataset.kolIdx);
       const it = arr[idx];
       if (!it) return;
@@ -4911,7 +4933,7 @@ function pasangPendengar() {
         const file = e.target.files?.[0];
         if (!file) return;
         try {
-          it.gambar = await kompresFotoKatalog(file, b.dataset.kolJenis === 'banner' ? 900 : 640, 0.78);
+          it.gambar = await kompresFotoKatalog(file, b.dataset.kolJenis === 'banner' ? 900 : b.dataset.kolJenis === 'promo' ? 720 : 640, 0.78);
           renderBarisKoleksiAdmin(b.dataset.kolJenis);
           pesan('Gambar diperbarui, klik Simpan Banner & Koleksi.', 'sukses');
         } catch (err) {
@@ -4923,7 +4945,7 @@ function pasangPendengar() {
       if (!e.target.closest('[data-kol-hapus]')) return;
       const b = e.target.closest('[data-kol-idx]');
       if (!b) return;
-      const arr = b.dataset.kolJenis === 'banner' ? bannerAdminSementara : galeriAdminSementara;
+      const arr = b.dataset.kolJenis === 'banner' ? bannerAdminSementara : b.dataset.kolJenis === 'promo' ? promoAdminSementara : galeriAdminSementara;
       arr.splice(Number(b.dataset.kolIdx), 1);
       renderBarisKoleksiAdmin(b.dataset.kolJenis);
     });

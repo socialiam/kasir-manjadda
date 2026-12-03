@@ -888,8 +888,8 @@
       </div>
 
       <div class="kartu" id="kartu-koleksi-katalog">
-        <h3>Banner &amp; Galeri Koleksi Katalog</h3>
-        <p class="lemah kecil">Kelola spanduk toko, foto lapak, dan galeri produk koleksi di katalog publik (terpisah dari stok internal). Bisa diganti, ditambah, disembunyikan, atau dikembalikan ke bawaan kapan saja.</p>
+        <h3>Konten Visual Katalog</h3>
+        <p class="lemah kecil">Kelola banner, galeri, dan iklan mini katalog publik. Semuanya terpisah dari stok internal serta dapat ditambah, diedit, disembunyikan, atau dihapus.</p>
         <div class="kepala-sub-admin">
           <b>Banner &amp; Foto Toko</b>
           <button id="btn-tambah-banner" type="button" class="tombol tombol-netral kecil">+ Tambah Banner</button>
@@ -900,8 +900,13 @@
           <button id="btn-tambah-galeri" type="button" class="tombol tombol-netral kecil">+ Tambah Koleksi</button>
         </div>
         <div id="daftar-galeri-admin" class="daftar-koleksi-admin"></div>
+        <div class="kepala-sub-admin">
+          <div><b>Iklan Mini Katalog</b><div class="lemah kecil">Berganti otomatis setiap 5 detik. Klik iklan membuka tautan tujuan.</div></div>
+          <button id="btn-tambah-promo" type="button" class="tombol tombol-netral kecil">+ Tambah Iklan</button>
+        </div>
+        <div id="daftar-promo-admin" class="daftar-koleksi-admin"></div>
         <div class="baris-alat" style="margin-top:12px">
-          <button id="btn-simpan-koleksi" type="button" class="tombol tombol-utama">Simpan Banner &amp; Koleksi</button>
+          <button id="btn-simpan-koleksi" type="button" class="tombol tombol-utama">Simpan Semua Konten</button>
           <button id="btn-reset-koleksi" type="button" class="tombol tombol-netral kecil">Kembalikan ke Bawaan</button>
         </div>
       </div>
@@ -1024,7 +1029,7 @@
 <div id="area-cetak"></div>
 
 <script src="ikon-barang.js?v=103"></script>
-<script src="app.js?v=110"></script>
+<script src="app.js?v=111"></script>
 <script src="pak-kamal.js?v=103"></script>
 <!-- Data bersama antar perangkat. Sengaja dimuat PALING AKHIR dan
      terpisah: kalau berkas ini gagal, kasir tetap bekerja seperti biasa

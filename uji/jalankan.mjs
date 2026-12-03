@@ -476,8 +476,12 @@ test('carousel katalog memiliki layanan tambahan dan promosi mini yang dapat dib
   const css = readFileSync(new URL('../katalog/katalog.css', import.meta.url), 'utf8');
   assert.match(html, /id="promo-mini"/);
   assert.match(html, /id="promo-mini-dialog"/);
+  assert.doesNotMatch(html, /promo-mini-(prev|next|dots)/);
   assert.match(js, /BANNER_LAYANAN_BAWAAN/);
   assert.match(js, /renderPromoMini\(\)/);
+  assert.match(js, /dehayuk\.online\/#semua/);
+  assert.match(js, /5000/);
+  assert.match(js, /\^https\?:\$/);
   assert.match(js, /touchstart/);
   assert.match(css, /\.promo-mini-item\.aktif\{display:grid\}/);
   for (const nama of ['banner-titip-pesan.svg', 'banner-grosir-partai.svg', 'banner-ambil-toko.svg']) {
