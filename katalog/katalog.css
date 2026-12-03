@@ -548,7 +548,7 @@ a.ticker-item:hover{color:var(--biru);text-decoration:underline}
 .promo-mini-track{position:relative;width:100%;min-width:0;min-height:36px}
 .promo-mini-item{display:none;width:100%;min-height:38px;border:0;background:transparent;padding:1px 0;text-align:left;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;color:var(--tinta);cursor:pointer;font:inherit}
 .promo-mini-item.aktif{display:grid}
-.promo-mini-item img{width:52px;height:36px;border-radius:7px;object-fit:cover;background:#08100e;box-shadow:0 2px 7px rgba(15,23,42,.13)}
+.promo-mini-item img{width:78px;height:34px;border-radius:7px;object-fit:contain;background:transparent;box-shadow:0 2px 7px rgba(15,23,42,.13)}
 .promo-mini-copy{display:flex;flex-direction:column;min-width:0}.promo-mini-item b{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.promo-mini-item small{font-size:10.5px;color:var(--lemah);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.promo-mini-item i{font-style:normal;font-size:10px;font-weight:850;color:var(--biru);white-space:nowrap}
 .promo-mini-item.kosong::before{content:'PROMO';padding:3px 6px;border-radius:6px;background:#fff3d6;color:#a15300;font-size:8px;font-weight:900;letter-spacing:.07em}
 .promo-mini-detail h2{margin-top:6px}.promo-mini-detail .tombol-wa{margin:4px 0 0}
@@ -557,7 +557,7 @@ a.ticker-item:hover{color:var(--biru);text-decoration:underline}
   .banner-showcase{margin:0 0 1px}
   .promo-mini{min-height:40px;margin:0 0 2px;padding:1px 0}
   .promo-mini-track{min-height:38px}
-  .promo-mini-item{gap:7px}.promo-mini-item img{width:48px;height:36px}.promo-mini-item b{font-size:10.5px}.promo-mini-item small{font-size:9px}.promo-mini-item i{font-size:9px}
+  .promo-mini-item{gap:7px}.promo-mini-item img{width:72px;height:32px}.promo-mini-item b{font-size:10.5px}.promo-mini-item small{font-size:9px}.promo-mini-item i{font-size:9px}
   .alat{padding:2px 0 3px}
   .etalase-judul{margin:2px 0 5px}
   .titip-ringkas{padding:12px 13px;gap:7px;margin:9px 0 12px}.titip-ringkas .titip-kepala h3{font-size:17px;margin-bottom:3px}.titip-ringkas .titip-kepala p{font-size:11.5px}.titip-cta-btn{width:auto;padding:9px 13px;font-size:11.5px;border-radius:10px}

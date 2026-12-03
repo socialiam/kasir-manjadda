@@ -3973,7 +3973,7 @@ const KOLEKSI_BAWAAN = {
     { id: 'bnr-5', judul: 'Pesan lewat WhatsApp dan ambil di Pasar Pelita Kubu', gambar: 'aset-toko/banner-ambil-toko.svg', aktif: true }
   ],
   promo: [
-    { id: 'promo-dehayuk', judul: 'Dehayuk — 18 Game Nusantara', ringkas: 'Mainkan congklak, catur, ludo, dan puzzle langsung di browser.', deskripsi: 'Koleksi game kasual bertema Nusantara yang dapat dimainkan langsung melalui browser.', gambar: 'https://dehayuk.online/og-coffee-20261128.png', url: 'https://dehayuk.online/#semua', aktif: true }
+    { id: 'promo-dehayuk', judul: 'Dehayuk — 18 Game Nusantara', ringkas: 'Mainkan congklak, catur, ludo, dan puzzle langsung di browser.', deskripsi: 'Koleksi game kasual bertema Nusantara yang dapat dimainkan langsung melalui browser.', gambar: 'aset-toko/dehayuk-utama.webp', url: 'https://dehayuk.online/#semua', aktif: true }
   ],
   galeri: [
     { id: 'kol-1', judul: 'Lemari Plastik 4 Susun Anyaman Rotan', kategori: 'Perabot & Lemari', keterangan: 'Lemari susun 4 pintu bermotif anyaman rotan, kokoh, anti rayap, dan mudah dibersihkan.', gambar: 'aset-toko/lemari-rotan-4susun.jpg', aktif: true },
@@ -4038,7 +4038,10 @@ function gambarKoleksiAdmin() {
     bannerAdminSementara.push(...tambahan.map(x => ({ ...x })));
   }
   galeriAdminSementara = (Array.isArray(sumber.galeri) ? sumber.galeri : KOLEKSI_BAWAAN.galeri).map(x => ({ ...x }));
-  promoAdminSementara = (Array.isArray(sumber.promo) ? sumber.promo : KOLEKSI_BAWAAN.promo).map(x => ({ ...x }));
+  promoAdminSementara = (Array.isArray(sumber.promo) ? sumber.promo : KOLEKSI_BAWAAN.promo).map(x => ({
+    ...x,
+    gambar: x?.id === 'promo-dehayuk' ? 'aset-toko/dehayuk-utama.webp' : x.gambar
+  }));
   renderBarisKoleksiAdmin('banner');
   renderBarisKoleksiAdmin('galeri');
   renderBarisKoleksiAdmin('promo');

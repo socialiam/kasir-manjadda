@@ -12,8 +12,12 @@ const BANNER_LAYANAN_BAWAAN = [
   { id: 'bnr-5', judul: 'Pesan lewat WhatsApp dan ambil di Pasar Pelita Kubu', gambar: 'aset-toko/banner-ambil-toko.svg', aksi: 'lokasi' }
 ];
 const PROMO_MINI_BAWAAN = [
-  { id: 'promo-dehayuk', judul: 'Dehayuk — 18 Game Nusantara', ringkas: 'Mainkan congklak, catur, ludo, dan puzzle langsung di browser.', deskripsi: 'Dehayuk menghadirkan koleksi game kasual bertema Nusantara yang dapat dimainkan langsung melalui browser.', gambar: 'https://dehayuk.online/og-coffee-20261128.png', url: 'https://dehayuk.online/#semua', aktif: true }
+  { id: 'promo-dehayuk', judul: 'Dehayuk — 18 Game Nusantara', ringkas: 'Mainkan congklak, catur, ludo, dan puzzle langsung di browser.', deskripsi: 'Dehayuk menghadirkan koleksi game kasual bertema Nusantara yang dapat dimainkan langsung melalui browser.', gambar: 'aset-toko/dehayuk-utama.webp', url: 'https://dehayuk.online/#semua', aktif: true }
 ];
+
+function promoDenganAsetTerbaru(list) {
+  return list.map(x => x?.id === 'promo-dehayuk' ? { ...x, gambar: 'aset-toko/dehayuk-utama.webp' } : x);
+}
 
 function nomorWa(nilai) {
   let n = String(nilai || '').replace(/\D/g, '');
@@ -359,7 +363,7 @@ function terapkanDataKatalog(payload) {
       const tambahan = bannerToko.length <= 2 ? BANNER_LAYANAN_BAWAAN.filter(x => !bannerToko.some(y => y.id === x.id)) : [];
       renderBannerShowcase([...bannerToko, ...tambahan]);
     }
-    if (Array.isArray(kol.promo)) renderPromoMini(kol.promo);
+    if (Array.isArray(kol.promo)) renderPromoMini(promoDenganAsetTerbaru(kol.promo));
   }
   gambarKategori(); gambarBarang();
 }

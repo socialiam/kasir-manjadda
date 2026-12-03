@@ -481,6 +481,7 @@ test('carousel katalog memiliki layanan tambahan dan promosi mini yang dapat dib
   assert.match(js, /BANNER_LAYANAN_BAWAAN/);
   assert.match(js, /renderPromoMini\(\)/);
   assert.match(js, /dehayuk\.online\/#semua/);
+  assert.match(js, /aset-toko\/dehayuk-utama\.webp/);
   assert.match(js, /5000/);
   assert.match(js, /\^https\?:\$/);
   assert.match(js, /touchstart/);
