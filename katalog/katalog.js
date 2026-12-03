@@ -205,12 +205,17 @@ function bukaDetail(id) {
   let qty = dipilih.get(id)?.jumlah || 1;
   const h = infoHargaProduk(b);
   const media = mediaProduk(b);
+  const deskripsi = b.deskripsi || 'Silakan tanyakan pilihan, ukuran, warna, dan harga terbaik melalui WhatsApp.';
+  const deskripsiPanjang = deskripsi.length > 110;
   $('#detail-isi').innerHTML = `<div id="detail-media-utama" class="detail-gambar">${media.length ? isiMediaDetail(media[0], b) : fotoProduk(b).html}</div>
     ${media.length > 1 ? `<div class="detail-media-pilih">${media.map((m, i) => `<button type="button" data-media-detail="${i}" class="${i === 0 ? 'aktif' : ''}">${m.jenis === 'video' ? '&#9654; Video' : aman(m.label)}</button>`).join('')}</div>` : ''}
     <span class="eyebrow">${aman(kategoriBarang(b))}</span><h2>${aman(b.nama)}</h2>
     ${h.adaHarga ? `<div class="detail-harga-box"><b>${aman(h.teks)}</b><small>Harga grosir / partai besar dapat dinegosiasikan via WhatsApp.</small></div>` : ''}
     <div class="detail-meta">${b.statusKetersediaan ? `<span>${b.statusKetersediaan === 'tersedia' ? 'Tersedia, perlu konfirmasi' : b.statusKetersediaan === 'terbatas' ? 'Stok terbatas' : b.statusKetersediaan === 'habis' ? 'Sedang habis' : 'Perlu konfirmasi'}</span>` : ''}${b.merek ? `<span>${aman(b.merek)}</span>` : ''}${b.tipe ? `<span>${aman(b.tipe)}</span>` : ''}</div>
-    <p>${aman(b.deskripsi || 'Silakan tanyakan pilihan, ukuran, warna, dan harga terbaik melalui WhatsApp.')}</p>
+    <div class="detail-deskripsi ${deskripsiPanjang ? 'bisa-dibuka' : ''}">
+      <p>${aman(deskripsi)}</p>
+      ${deskripsiPanjang ? '<button type="button" class="detail-deskripsi-toggle" aria-expanded="false">Selengkapnya</button>' : ''}
+    </div>
     <div class="detail-stepper">
       <span class="eyebrow" style="font-size:11px">PERKIRAAN JUMLAH</span>
       <div class="jumlah">
@@ -231,6 +236,12 @@ function bukaDetail(id) {
   });
   $('#detail-tambah')?.addEventListener('click', () => {
     qty += 1; $('#detail-qty').textContent = qty;
+  });
+  $('#detail-isi')?.querySelector('.detail-deskripsi-toggle')?.addEventListener('click', e => {
+    const kotak = e.currentTarget.closest('.detail-deskripsi');
+    const terbuka = kotak.classList.toggle('terbuka');
+    e.currentTarget.textContent = terbuka ? 'Lebih ringkas' : 'Selengkapnya';
+    e.currentTarget.setAttribute('aria-expanded', String(terbuka));
   });
   $('#detail-isi')?.querySelector('.detail-media-pilih')?.addEventListener('click', e => {
     const tombol = e.target.closest('[data-media-detail]');
@@ -528,10 +539,7 @@ let tickerJeda = false;
 function jalankanAnimasiTicker(track) {
   if (tickerRaf) cancelAnimationFrame(tickerRaf);
   tickerX = 0;
-  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
-    track.style.transform = 'none';
-    return;
-  }
+  const kecepatanTicker = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 14 : 32;
   let terakhir = performance.now();
   const langkah = sekarang => {
     const dt = Math.min(0.05, (sekarang - terakhir) / 1000);
@@ -539,7 +547,7 @@ function jalankanAnimasiTicker(track) {
     if (!tickerJeda && !document.hidden) {
       const setengah = track.scrollWidth / 2;
       if (setengah > 0) {
-        tickerX += dt * 32;
+        tickerX += dt * kecepatanTicker;
         if (tickerX >= setengah) tickerX -= setengah;
         track.style.transform = `translate3d(${-tickerX}px, 0, 0)`;
       }
