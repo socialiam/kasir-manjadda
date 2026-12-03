@@ -500,7 +500,7 @@ body.ada-panel .cs-widget{bottom:84px}
 
 /* Running Text Ticker (Garis 2: Info Toko, Berita Duri - Bengkalis, & Usaha/Bisnis) */
 .berita-ticker{
-  display:flex;align-items:center;gap:10px;margin:8px 2px 5px;padding:3px 2px;
+  display:flex;align-items:center;gap:10px;margin:2px 2px 1px;padding:2px;
   background:transparent;border:0;box-shadow:none;overflow:hidden
 }
 .ticker-lencana{
@@ -533,7 +533,7 @@ a.ticker-item:hover{color:var(--biru);text-decoration:underline}
 .ticker-tag.bisnis{background:transparent;color:#c2410c;border:0}
 .ticker-tag.toko{background:transparent;color:#047857;border:0}
 .ticker-sep{color:#cbd5e1;font-size:11px;user-select:none}
-@media(max-width:650px){.berita-ticker{margin:6px 1px 3px;padding:3px 1px;gap:8px}.ticker-item{font-size:11px}.ticker-viewport{mask-image:linear-gradient(90deg,transparent,#000 10px,#000 calc(100% - 10px),transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 10px,#000 calc(100% - 10px),transparent)}}
+@media(max-width:650px){.berita-ticker{margin:1px 1px 0;padding:2px 1px;gap:7px;min-height:22px}.ticker-item{font-size:10.5px}.ticker-viewport{mask-image:linear-gradient(90deg,transparent,#000 10px,#000 calc(100% - 10px),transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 10px,#000 calc(100% - 10px),transparent)}}
 @media(prefers-reduced-motion:reduce){.ticker-track{will-change:auto}}
 .detail-gambar iframe,.detail-gambar video{width:100%;height:100%;border:0;border-radius:12px;background:#0f172a;object-fit:contain}
 .detail-media-pilih{display:flex;gap:7px;overflow-x:auto;margin:-9px 0 14px;padding:4px 1px;scrollbar-width:thin}
@@ -544,18 +544,22 @@ a.ticker-item:hover{color:var(--biru);text-decoration:underline}
 /* Carousel layanan utama dan slot promosi ringan. */
 .banner-slide{border:0;padding:0;background:#fff;text-align:inherit;cursor:default}
 .banner-slide[data-banner-aksi]:not([data-banner-aksi='']){cursor:pointer}
-.promo-mini{display:block;min-height:48px;margin:7px 0;padding:5px 7px;border:1px solid #d8e4f4;border-radius:13px;background:#fff;box-shadow:0 3px 12px rgba(15,23,42,.035);overflow:hidden}
+.promo-mini{display:block;min-height:42px;margin:1px 0 2px;padding:2px 1px;border:0;border-radius:0;background:transparent;box-shadow:none;overflow:hidden}
 .promo-mini-track{position:relative;width:100%;min-width:0;min-height:36px}
-.promo-mini-item{display:none;width:100%;min-height:36px;border:0;background:transparent;padding:0;text-align:left;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;color:var(--tinta);cursor:pointer;font:inherit}
+.promo-mini-item{display:none;width:100%;min-height:38px;border:0;background:transparent;padding:1px 0;text-align:left;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;color:var(--tinta);cursor:pointer;font:inherit}
 .promo-mini-item.aktif{display:grid}
-.promo-mini-item img{width:46px;height:34px;border-radius:7px;object-fit:cover;background:#08100e}
+.promo-mini-item img{width:52px;height:36px;border-radius:7px;object-fit:cover;background:#08100e;box-shadow:0 2px 7px rgba(15,23,42,.13)}
 .promo-mini-copy{display:flex;flex-direction:column;min-width:0}.promo-mini-item b{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.promo-mini-item small{font-size:10.5px;color:var(--lemah);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.promo-mini-item i{font-style:normal;font-size:10px;font-weight:850;color:var(--biru);white-space:nowrap}
 .promo-mini-item.kosong::before{content:'PROMO';padding:3px 6px;border-radius:6px;background:#fff3d6;color:#a15300;font-size:8px;font-weight:900;letter-spacing:.07em}
 .promo-mini-detail h2{margin-top:6px}.promo-mini-detail .tombol-wa{margin:4px 0 0}
 .titip-ringkas{cursor:default}
 @media(max-width:650px){
-  .promo-mini{min-height:46px;margin:6px 0;padding:5px 6px}
-  .promo-mini-item{gap:6px}.promo-mini-item img{width:40px;height:32px}.promo-mini-item b{font-size:10.5px}.promo-mini-item small{font-size:9px}.promo-mini-item i{font-size:9px}
+  .banner-showcase{margin:0 0 1px}
+  .promo-mini{min-height:40px;margin:0 0 2px;padding:1px 0}
+  .promo-mini-track{min-height:38px}
+  .promo-mini-item{gap:7px}.promo-mini-item img{width:48px;height:36px}.promo-mini-item b{font-size:10.5px}.promo-mini-item small{font-size:9px}.promo-mini-item i{font-size:9px}
+  .alat{padding:2px 0 3px}
+  .etalase-judul{margin:2px 0 5px}
   .titip-ringkas{padding:12px 13px;gap:7px;margin:9px 0 12px}.titip-ringkas .titip-kepala h3{font-size:17px;margin-bottom:3px}.titip-ringkas .titip-kepala p{font-size:11.5px}.titip-cta-btn{width:auto;padding:9px 13px;font-size:11.5px;border-radius:10px}
 }
 

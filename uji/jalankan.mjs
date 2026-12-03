@@ -476,6 +476,7 @@ test('carousel katalog memiliki layanan tambahan dan promosi mini yang dapat dib
   const css = readFileSync(new URL('../katalog/katalog.css', import.meta.url), 'utf8');
   assert.match(html, /id="promo-mini"/);
   assert.match(html, /id="promo-mini-dialog"/);
+  assert.ok(html.indexOf('id="berita-ticker"') < html.indexOf('id="banner-showcase"'), 'info berjalan harus berada sebelum banner toko');
   assert.doesNotMatch(html, /promo-mini-(prev|next|dots)/);
   assert.match(js, /BANNER_LAYANAN_BAWAAN/);
   assert.match(js, /renderPromoMini\(\)/);
@@ -484,6 +485,7 @@ test('carousel katalog memiliki layanan tambahan dan promosi mini yang dapat dib
   assert.match(js, /\^https\?:\$/);
   assert.match(js, /touchstart/);
   assert.match(css, /\.promo-mini-item\.aktif\{display:grid\}/);
+  assert.match(css, /\.promo-mini\{[^}]*border:0[^}]*background:transparent[^}]*box-shadow:none/);
   for (const nama of ['banner-titip-pesan.svg', 'banner-grosir-partai.svg', 'banner-ambil-toko.svg']) {
     const svg = readFileSync(new URL(`../katalog/aset-toko/${nama}`, import.meta.url), 'utf8');
     assert.match(svg, /<svg/);
