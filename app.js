@@ -213,8 +213,8 @@ function dataAwal() {
        dasarnya mudah dipahami lebih dulu; menambahkannya nanti jauh lebih
        mudah daripada membongkar yang sudah terlanjur rumit.
 
-       PIN tetap ada, dan di sinilah gunanya: data toko bisa dibuka dari
-       mana saja, jadi PIN adalah satu-satunya yang menjaganya. */
+       PIN tetap ada sebagai tahap terakhir setelah dua pemeriksaan identitas.
+       Ketiga lapisan ini menjaga data ketika aplikasi dibuka dari perangkat lain. */
     petugas: [
       { id: idBaru(), nama: 'Bpk Kamal', peran: 'pemilik', pin: acakPin('123456'),
         panjangPin: 6, pinBawaan: true, gagalPin: 0, kunciSampai: 0 }

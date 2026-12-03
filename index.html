@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="logo-manjadda-192.png">
 <link rel="apple-touch-icon" href="logo-manjadda-192.png">
-<link rel="stylesheet" href="style.css?v=104">
+<link rel="stylesheet" href="style.css?v=105">
 <link rel="stylesheet" href="pak-kamal.css?v=106">
 </head>
 <body>
@@ -29,7 +29,7 @@
       <img class="bilah-logo" src="logo-manjadda-192.png" alt="Logo Manjadda Wajada" width="40" height="40">
       <div>
         <div id="bilah-nama-toko" class="bilah-toko">Toko</div>
-        <div class="bilah-identitas"><span id="bilah-petugas" class="bilah-kecil">Petugas</span><span class="lencana-internal">Area Internal · Dilindungi PIN</span></div>
+        <div class="bilah-identitas"><span id="bilah-petugas" class="bilah-kecil">Petugas</span><span class="lencana-internal">Area Internal · 3 Tahap Pengaman</span></div>
       </div>
     </div>
     <div class="bilah-kanan">
@@ -192,7 +192,7 @@
       <div id="ringkas-beranda" class="ringkas-grid"></div>
       <!-- Hanya muncul di hari pertama, saat toko masih kosong. -->
       <div id="langkah-pertama" class="ajakan tersembunyi"></div>
-      <div class="kelompok-judul"><b>Pekerjaan Harian Pak Kamal</b><span>4 menu inti untuk memantau stok, kulakan ke Duri, jualan, dan untung</span></div>
+      <div class="kelompok-judul"><b>Pekerjaan Utama</b><span>Akses cepat untuk stok, kulakan, penjualan, dan laporan toko</span></div>
       <div class="menu-grid menu-grid-utama">
         <button class="menu-btn biru" data-buka="layar-barang">
           <span class="menu-ikon"><svg viewBox="0 0 24 24"><path d="M8 5h12M8 12h12M8 19h12"/><circle cx="3.6" cy="5" r="1.3"/><circle cx="3.6" cy="12" r="1.3"/><circle cx="3.6" cy="19" r="1.3"/></svg></span>
@@ -926,16 +926,19 @@
         </div>
       </div>
 
-      <div class="kartu">
-        <h3>PIN Petugas</h3>
-        <p class="lemah">PIN adalah satu-satunya yang menjaga data toko ini. Karena datanya
-          bisa dibuka dari mana saja, siapa pun yang tahu alamatnya tetap tidak bisa melihat
-          apa pun tanpa PIN yang benar.</p>
-        <p class="lemah kecil"><b>PIN tetap:</b> angka PIN yang sudah berlaku dipertahankan dan
-          tidak dapat diganti dari aplikasi. Kebijakan ini mencegah perubahan tanpa sepengetahuan
-          pemilik dan menjaga kepercayaan pengguna.</p>
-        <div id="ringkas-pin" class="lemah kecil" style="margin:12px 0"></div>
-        <div class="baris-alat">
+      <div class="kartu keamanan-akses">
+        <div class="keamanan-kepala">
+          <div class="keamanan-ikon" aria-hidden="true">&#128274;</div>
+          <div><h3>Keamanan Akses</h3><p class="lemah">Area internal dilindungi pemeriksaan berurutan sebelum data toko dapat dibuka.</p></div>
+        </div>
+        <ol class="keamanan-tahap" aria-label="Tiga tahap pengaman aplikasi">
+          <li><span>1</span><div><b>Nama saudara</b><small>Pemeriksaan identitas awal</small></div></li>
+          <li><span>2</span><div><b>Nama paman (Mak Uncu)</b><small>Pemeriksaan keluarga kedua</small></div></li>
+          <li><span>3</span><div><b>PIN petugas</b><small>Membuka hak akses sesuai peran</small></div></li>
+        </ol>
+        <p class="keamanan-catatan"><b>PIN tetap aman.</b> PIN yang berlaku tidak dapat diubah dari aplikasi. Percobaan yang salah dibatasi dan ketiga tahap harus diulang jika sesi pemeriksaan berakhir.</p>
+        <div id="ringkas-pin" class="ringkas-keamanan"></div>
+        <div class="baris-alat keamanan-aksi">
           <button id="btn-ganti-pin" class="tombol tombol-netral" disabled
                   aria-disabled="true">&#128274; PIN tetap</button>
           <button id="btn-lupa-pin" class="tombol tombol-netral kecil">Lupa PIN?</button>
@@ -1021,7 +1024,7 @@
 <div id="area-cetak"></div>
 
 <script src="ikon-barang.js?v=103"></script>
-<script src="app.js?v=108"></script>
+<script src="app.js?v=109"></script>
 <script src="pak-kamal.js?v=103"></script>
 <!-- Data bersama antar perangkat. Sengaja dimuat PALING AKHIR dan
      terpisah: kalau berkas ini gagal, kasir tetap bekerja seperti biasa

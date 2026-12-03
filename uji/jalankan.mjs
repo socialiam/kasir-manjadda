@@ -62,6 +62,15 @@ test('PWA menyediakan akses instal yang terlihat sejak halaman depan', () => {
   assert.ok(manifest.icons.some(ikon => ikon.sizes === '512x512'));
 });
 
+test('pengaturan menjelaskan tiga tahap pengaman secara akurat', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.doesNotMatch(html, /PIN adalah satu-satunya yang menjaga/);
+  assert.match(html, /Area Internal · 3 Tahap Pengaman/);
+  assert.match(html, /Nama saudara/);
+  assert.match(html, /Nama paman \(Mak Uncu\)/);
+  assert.match(html, /PIN petugas/);
+});
+
 test('media katalog membatasi empat foto dan satu video singkat', () => {
   const app = readFileSync(new URL('../app.js', import.meta.url), 'utf8');
   const katalog = readFileSync(new URL('../katalog/katalog.js', import.meta.url), 'utf8');
