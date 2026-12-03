@@ -487,6 +487,9 @@ test('carousel katalog memiliki layanan tambahan dan promosi mini yang dapat dib
   assert.match(js, /5000/);
   assert.match(js, /const jumlahPerHalaman = 2/);
   assert.match(css, /grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+  assert.match(css, /@keyframes cincinIklan/);
+  assert.match(css, /conic-gradient\(from var\(--sudut-iklan\),#ff6a1a/);
+  assert.match(css, /prefers-reduced-motion:reduce\)\{\.promo-mini-item::before\{animation:none\}/);
   assert.match(js, /\^https\?:\$/);
   assert.match(js, /touchstart/);
   assert.match(css, /\.promo-mini-item\.aktif\{display:grid\}/);
