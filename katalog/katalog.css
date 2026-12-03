@@ -544,12 +544,12 @@ a.ticker-item:hover{color:var(--biru);text-decoration:underline}
 /* Desktop memakai chip kategori; mobile memakai select agar seluruh kontrol tetap utuh. */
 .kategori-mobile{display:none}
 @media(max-width:650px){
-  .etalase-judul{grid-template-columns:minmax(0,.9fr) minmax(0,1.45fr)}
+  .etalase-judul{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) auto;grid-template-areas:'judul judul judul' 'kategori status density';column-gap:5px;row-gap:8px}
   .etalase-judul>.kategori{display:none}
   .kategori-mobile{grid-area:kategori;display:block;width:100%;min-width:0;min-height:32px;border:1px solid var(--garis);border-radius:9px;background:#fff;color:var(--tinta);padding:4px 24px 4px 7px;font:inherit;font-size:10px;font-weight:750}
-  .etalase-kontrol{grid-template-columns:minmax(0,1fr) auto;min-width:0}
-  .etalase-kontrol .pilih-halaman{min-width:0}
-  .pilih-grid-wrap{flex-shrink:0}
+  .etalase-kontrol{display:contents}
+  .etalase-kontrol #filter-status{grid-area:status;width:100%;min-width:0}
+  .etalase-kontrol .pilih-grid-wrap{grid-area:density;align-self:stretch;flex-shrink:0}
   .btn-grid-mode{min-width:31px!important;padding:4px 6px!important;font-size:0!important}
   .btn-grid-mode span{font-size:0!important}
   .btn-grid-mode[data-grid-mode='sedang'] span::after{content:'2×';font-size:10px!important}
