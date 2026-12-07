@@ -10,6 +10,18 @@
 <link rel="apple-touch-icon" href="logo-manjadda-192.png">
 <link rel="stylesheet" href="style.css?v=107">
 <link rel="stylesheet" href="pak-kamal.css?v=106">
+<script>
+/* Pintu kasir tunggal: alamat Netlify tidak lagi boleh menjadi tempat masuk.
+   Ini hanya mengalihkan halaman UI; Netlify Blobs, fungsi, dan data lama tidak
+   disentuh. Katalog publik di /katalog/ tetap boleh dibuka dari alamat lama. */
+(function () {
+  var host = String(location.hostname || '').toLowerCase();
+  var jalurKasir = location.pathname === '/' || location.pathname === '/index.html';
+  if (jalurKasir && (host === 'kasir-manjadda.netlify.app' || host.endsWith('.netlify.app'))) {
+    location.replace('https://manjadda.pages.dev/');
+  }
+})();
+</script>
 </head>
 <body>
 
