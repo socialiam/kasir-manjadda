@@ -16,7 +16,8 @@
    disentuh. Katalog publik di /katalog/ tetap boleh dibuka dari alamat lama. */
 (function () {
   var host = String(location.hostname || '').toLowerCase();
-  var jalurKasir = location.pathname === '/' || location.pathname === '/index.html';
+  var jalurKatalog = location.pathname === '/katalog' || location.pathname.indexOf('/katalog/') === 0;
+  var jalurKasir = !jalurKatalog;
   if (jalurKasir && (host === 'kasir-manjadda.netlify.app' || host.endsWith('.netlify.app'))) {
     location.replace('https://manjadda.pages.dev/');
   }
